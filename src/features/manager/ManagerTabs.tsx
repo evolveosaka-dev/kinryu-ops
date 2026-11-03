@@ -26,7 +26,7 @@ export function ManagerTabs() {
     { to: '/manager/sales', label: `${t('tabs.sales')}` },
     { to: '/manager/analysis', label: `${t('tabs.analysis')}` },
     { to: '/manager/reports', label: `${t('tabs.reports')}` },
-    ...(payroll ? [{ to: '/manager/payroll', label: `${t('tabs.payroll')}` }] : []),
+    ...(payroll ? [{ to: '/manager/payroll', label: `${t('tabs.payroll')}` }, { to: '/manager/paid-leave', label: `${t('tabs.paidLeave')}` }] : []),
     { to: '/manager/settings', label: `${t('tabs.settings')}`, settings: true },
   ]
   return (

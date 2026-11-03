@@ -74,7 +74,8 @@
     "incidents": "Incidents",
     "payroll": "Payroll",
     "reports": "Reports",
-    "lost": "Lost & found"
+    "lost": "Lost & found",
+    "paidLeave": "Paid leave"
   },
   "period": {
     "weekMode": "Week",
@@ -1475,5 +1476,75 @@
     "rolling": "Any 7 days in a row",
     "help": "Monday–Sunday: worked hours from each Monday to Sunday.\nAny 7 days in a row: 7 days counted from any day (this is how the Immigration Services Agency explains it).\nAfter a change, warnings, mails and cover checks use the new way at once.",
     "adminOnly": "Only a system admin can change this."
+  },
+  "paidLeave": {
+    "title": "Paid leave",
+    "subtitle": "Days left in KING OF TIME and a value estimated from work in {{from}}–{{to}}",
+    "synced": "From KING OF TIME: {{at}} (daily 3:00)",
+    "syncNow": "Fetch now",
+    "syncing": "Fetching…",
+    "noData": "No KING OF TIME data yet. Tap “Fetch now”.",
+    "people": "People",
+    "days": "Days left (total)",
+    "estimate": "Estimated value",
+    "fulltimeDays": "Incl. {{n}} days of full-time staff (no value calculated)",
+    "howTitle": "How it is calculated (average wage, Labour Standards Act art. 12)",
+    "how": "From the last 3 closed months.\nWage of a month (estimate) = (work hours − night) × {{normal}} + night × {{night}} (payroll unit rates)\nA (rule) = 3-month wage ÷ calendar days of the 3 months\nB (minimum) = 3-month wage ÷ days worked × 60%\nValue of 1 day = the larger of A and B (yen, rounded down)\nEstimate = days left × value of 1 day\n※ KING OF TIME has no pay amounts, so allowances, overtime rates and transport are not included. Full-time staff: days only.\n※ People with no work in 2 months in a row or with a leaving date are listed under “To check” and left out of the totals.",
+    "rowDays": "Worked {{days}} days",
+    "left": "{{n}} days left",
+    "daysOnly": "Days only",
+    "checkTitle": "To check: {{n}} people ({{days}} days, not in the totals)",
+    "checkHint": "If someone has left, enter the leaving date in KING OF TIME. If on leave or back home for a while, nothing to do.",
+    "check": {
+      "noWork": "No work for 2 months in a row. Check whether this person has left or is on leave.",
+      "resigned": "Leaving date {{date}} is registered."
+    },
+    "hired": "Joined {{date}}",
+    "balanceAt": "{{n}} days of paid leave left (as of {{date}})",
+    "col": {
+      "month": "Month",
+      "days": "Days worked",
+      "hours": "Hours",
+      "night": "Night",
+      "wage": "Wage (est.)",
+      "total": "Total"
+    },
+    "fulltimeNote": "Full-time staff have no hourly data, so no value is calculated.",
+    "noValue": "No work in the 3 months, so no value can be calculated.",
+    "wageFormula": "Wage of a month = (hours − night) × {{normal}} + night × {{night}}",
+    "dayValue": "Value of 1 day",
+    "value": "Estimate",
+    "source": "Source: KING OF TIME (monthly attendance, leave left), payroll unit rates",
+    "export": "Export to Excel",
+    "m": "M{{m}}",
+    "d": "{{n}} d",
+    "x": {
+      "code": "Employee code",
+      "name": "Name",
+      "type": "Employment type",
+      "group": "To check",
+      "wage3": "3-month wage (est.)",
+      "balance": "Days left",
+      "noWork": "No work 2 months",
+      "resigned": "Leaving date"
+    },
+    "noRoster": "(no shift-table name)"
+  },
+  "kotLinks": {
+    "title": "Shift-table names ↔ KING OF TIME",
+    "summary": "{{linked}}/{{all}} linked",
+    "how": "Links the short names of the shift table to KING OF TIME people.\n① Payroll code EVO000xxx number = KING OF TIME code number (5-xxx, 1-xxx)\n② Without a code, by name when exactly one person fits (full-time staff also checked by KOT employment type)\nEach month compares “shift-table days / KOT days worked”; a month that differs by {{n}} days or more shows ⚠️ (wrong link, work outside the shift table, missed clock-ins).\nLinks changed by hand are never changed automatically.",
+    "none": "Not linked",
+    "method": {
+      "code": "Code",
+      "name": "Name",
+      "manual": "Manual"
+    },
+    "diff": "{{n}} days apart",
+    "edit": "Change",
+    "unlink": "— not linked —",
+    "save": "Save this link",
+    "free": "KING OF TIME people with no shift-table name",
+    "refresh": "Link again automatically (manual links stay)"
   }
 }

@@ -58,6 +58,7 @@ const LostItemsPage = page(() => import('../features/lost/LostItemsPage'), 'Lost
 const LostItemsAdminPage = page(() => import('../features/lost/LostItemsPage'), 'LostItemsAdminPage')
 const ReportsPage = page(() => import('../features/manager/ReportsPage'), 'ReportsPage')
 const PayrollPage = page(() => import('../features/manager/payroll/PayrollPage'), 'PayrollPage')
+const PaidLeavePage = page(() => import('../features/manager/payroll/PaidLeavePage'), 'PaidLeavePage')
 
 /** Decides which screen a visitor may see: login → approval → privacy notice → app. */
 function Gate() {
@@ -128,6 +129,7 @@ function Gate() {
             <Route path="lost-items" element={<LostItemsAdminPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="payroll" element={<PayrollPage />} />
+            <Route path="paid-leave" element={<PaidLeavePage />} />
             <Route path="analysis" element={<AnalysisPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="targets" element={<TargetsPage />} />

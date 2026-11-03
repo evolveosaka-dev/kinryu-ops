@@ -195,7 +195,11 @@ serve(async (req) => {
       balances += out.length
     }
 
-    const result = { at, ok: true, employees: empRows.length, monthly, balances, calls }
+    // new shift-table names ↔ KOT people (by 給与計算 code, else a unique name); manual links are kept
+    const { data: linked, error: le } = await admin.rpc('refresh_kot_links')
+    if (le) console.error('refresh_kot_links', le.message)
+
+    const result = { at, ok: true, employees: empRows.length, monthly, balances, linked: linked ?? null, calls }
     await kvSet(admin, 'kot_sync_status', JSON.stringify(result))
     return result
   } catch (err) {

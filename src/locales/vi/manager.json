@@ -74,7 +74,8 @@
     "incidents": "Khiếu nại・Sự cố",
     "payroll": "Tính lương",
     "reports": "Báo cáo",
-    "lost": "Đồ thất lạc"
+    "lost": "Đồ thất lạc",
+    "paidLeave": "Nghỉ phép"
   },
   "period": {
     "weekMode": "Tuần",
@@ -1475,5 +1476,75 @@
     "rolling": "7 ngày liên tiếp (tính từ ngày nào cũng được)",
     "help": "Thứ Hai〜Chủ nhật: tổng giờ làm thực tế từ thứ Hai đến Chủ nhật mỗi tuần.\n7 ngày liên tiếp: tổng 7 ngày tính từ bất kỳ ngày nào (Cục Xuất nhập cảnh giải thích theo cách này).\nSau khi đổi, cảnh báo・email・kiểm tra người thay áp dụng cách mới ngay.",
     "adminOnly": "Chỉ quản trị hệ thống mới đổi được."
+  },
+  "paidLeave": {
+    "title": "Nghỉ phép có lương (有給)",
+    "subtitle": "Số ngày còn lại trên KING OF TIME và số tiền ước tính từ giờ làm {{from}}–{{to}}",
+    "synced": "Lấy từ KING OF TIME: {{at}} (mỗi ngày 3:00)",
+    "syncNow": "Lấy ngay",
+    "syncing": "Đang lấy…",
+    "noData": "Chưa có dữ liệu KING OF TIME. Bấm “Lấy ngay”.",
+    "people": "Số người",
+    "days": "Tổng ngày còn lại",
+    "estimate": "Tổng tiền ước tính",
+    "fulltimeDays": "Trong đó {{n}} ngày của nhân viên chính thức (không tính tiền)",
+    "howTitle": "Cách tính (lương bình quân, Điều 12 Luật Tiêu chuẩn Lao động)",
+    "how": "Tính từ 3 tháng đã chốt gần nhất.\nLương tháng (ước tính) = (giờ làm − giờ đêm) × {{normal}} + giờ đêm × {{night}} (đơn giá trong tính lương)\nA (nguyên tắc) = lương 3 tháng ÷ số ngày lịch của 3 tháng\nB (mức tối thiểu) = lương 3 tháng ÷ số ngày đi làm × 60%\nTiền 1 ngày = số lớn hơn giữa A và B (bỏ phần lẻ dưới 1 yên)\nTiền ước tính = số ngày còn lại × tiền 1 ngày\n※ KING OF TIME không có số tiền lương nên chưa tính phụ cấp, giờ vượt và tiền đi lại. Nhân viên chính thức chỉ hiện số ngày.\n※ Người không đi làm 2 tháng liên tiếp hoặc đã có ngày nghỉ việc được tách vào “Cần xác nhận” và không cộng vào tổng.",
+    "rowDays": "Đi làm {{days}} ngày",
+    "left": "Còn {{n}} ngày",
+    "daysOnly": "Chỉ số ngày",
+    "checkTitle": "Cần xác nhận: {{n}} người ({{days}} ngày, không cộng vào tổng)",
+    "checkHint": "Nếu người đó đã nghỉ việc, hãy nhập ngày nghỉ việc trong KING OF TIME. Nếu đang tạm nghỉ hoặc về nước một thời gian thì để nguyên.",
+    "check": {
+      "noWork": "Không đi làm 2 tháng liên tiếp. Hãy kiểm tra xem đã nghỉ việc hay đang tạm nghỉ.",
+      "resigned": "Đã đăng ký ngày nghỉ việc {{date}}."
+    },
+    "hired": "Vào làm {{date}}",
+    "balanceAt": "Còn {{n}} ngày phép (tính đến {{date}})",
+    "col": {
+      "month": "Tháng",
+      "days": "Ngày làm",
+      "hours": "Giờ làm",
+      "night": "Giờ đêm",
+      "wage": "Lương (ước tính)",
+      "total": "Tổng"
+    },
+    "fulltimeNote": "Nhân viên chính thức không có dữ liệu lương giờ nên không tính tiền.",
+    "noValue": "Không đi làm trong 3 tháng nên không tính được tiền.",
+    "wageFormula": "Lương tháng = (giờ làm − giờ đêm) × {{normal}} + giờ đêm × {{night}}",
+    "dayValue": "Tiền 1 ngày",
+    "value": "Tiền ước tính",
+    "source": "Nguồn: KING OF TIME (chấm công theo tháng, phép còn lại), đơn giá tính lương",
+    "export": "Xuất Excel",
+    "m": "Tháng {{m}}",
+    "d": "{{n}} ngày",
+    "x": {
+      "code": "Mã nhân viên",
+      "name": "Họ tên",
+      "type": "Loại hợp đồng",
+      "group": "Cần xác nhận",
+      "wage3": "Lương 3 tháng (ước tính)",
+      "balance": "Ngày còn lại",
+      "noWork": "2 tháng không đi làm",
+      "resigned": "Có ngày nghỉ việc"
+    },
+    "noRoster": "(chưa có tên trong bảng ca)"
+  },
+  "kotLinks": {
+    "title": "Tên trong bảng ca ↔ KING OF TIME",
+    "summary": "Đã liên kết {{linked}}/{{all}} người",
+    "how": "Liên kết tên ngắn trong bảng ca với nhân viên trong KING OF TIME.\n① Số của mã nhân viên tính lương EVO000xxx = số của mã KING OF TIME (5-xxx, 1-xxx)\n② Người không có mã thì ghép theo tên, khi chỉ có đúng 1 người khớp (正社員 còn kiểm tra loại hợp đồng trong KOT)\nMỗi tháng so “số ngày trong bảng ca / số ngày đi làm trên KOT”; tháng nào lệch từ {{n}} ngày trở lên sẽ hiện ⚠️ (ghép nhầm, làm ngoài ca, quên chấm công).\nLiên kết sửa tay sẽ không bị thay đổi tự động.",
+    "none": "Chưa liên kết",
+    "method": {
+      "code": "Mã",
+      "name": "Tên",
+      "manual": "Thủ công"
+    },
+    "diff": "lệch {{n}} ngày",
+    "edit": "Sửa",
+    "unlink": "— không liên kết —",
+    "save": "Lưu liên kết này",
+    "free": "Người trong KING OF TIME chưa liên kết với bảng ca",
+    "refresh": "Tự động liên kết lại (giữ nguyên liên kết thủ công)"
   }
 }
