@@ -784,5 +784,15 @@
     "whoManager": "quản lý",
     "finished": "Đã xử lý xong",
     "seeSteps": "Xem các bước xử lý"
+  },
+  "breaks": {
+    "title": "Bảng giờ làm và giờ nghỉ",
+    "intro": "Giờ nghỉ của từng ca (giống 「勤務時間リスト」 dùng để tính lương). Giờ làm thực tế = giờ ca − giờ nghỉ. 28 giờ/tuần của visa du học・gia đình cũng tính bằng giờ làm thực tế này.",
+    "time": "Giờ",
+    "length": "Ca",
+    "break": "Nghỉ",
+    "worked": "Thực làm",
+    "other": "Giờ không có trong bảng (kéo dài ca, về sớm, …): lấy giờ nghỉ nào nhiều hơn giữa giờ nghỉ của ca gốc và mức tối thiểu theo luật.\nMức tối thiểu theo luật: trên 6 giờ → 45 phút, trên 8 giờ → 1 giờ, đến 6 giờ → không có.",
+    "unit": "(giờ:phút)"
   }
 }

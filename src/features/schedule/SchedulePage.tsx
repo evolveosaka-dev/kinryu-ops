@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '../../app/auth'
+import { BreakList } from '../../components/BreakList'
 import { Sheet } from '../../components/Sheet'
 import { Card, ErrorBox, PageTitle, Segmented, Spinner } from '../../components/ui'
 import { chainMinutes, LONG_CHAIN_MIN, weekDates } from '../../domain/schedule'
@@ -140,6 +141,8 @@ export function SchedulePage() {
       ) : (
         <p className="font-bold">{t('schedule.summary', { days, hours: hours(totalMin) })}</p>
       )}
+
+      <BreakList />
 
       {view === 'list' && rows.length > 0 && (
         <ul className="flex flex-col gap-2">

@@ -784,5 +784,15 @@
     "whoManager": "a manager",
     "finished": "Handling is finished",
     "seeSteps": "See the steps"
+  },
+  "breaks": {
+    "title": "Working hours and breaks",
+    "intro": "The break of each shift (the 「勤務時間リスト」 used for the payroll). Worked hours = shift time − break. The 28 h per week of student / dependent visas is counted with these worked hours.",
+    "time": "Time",
+    "length": "Shift",
+    "break": "Break",
+    "worked": "Worked",
+    "other": "Times not in the list (extended shift, leaving early, …): the larger of the original shift's break and the legal minimum.\nLegal minimum: over 6 h → 45 min, over 8 h → 1 h, up to 6 h → none.",
+    "unit": "(h:min)"
   }
 }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { BreakList } from '../../components/BreakList'
 import { Sheet } from '../../components/Sheet'
 import { Spinner } from '../../components/ui'
 import { workedMin } from '../../domain/breaks'
@@ -50,6 +51,7 @@ export function VisaSheet({ windows, dismiss, onClose }: { windows: VisaWindow[]
   return (
     <Sheet title={t('dashboard.visaOver')} onClose={onClose}>
       <p className="rounded-xl bg-sky-50 p-3 text-sm font-bold whitespace-pre-line text-sky-900">{t('dashboard.visaHow')}</p>
+      <BreakList />
       {shifts.isLoading && <Spinner />}
       <ul className="flex flex-col gap-2">
         {runs.map((r) => {
