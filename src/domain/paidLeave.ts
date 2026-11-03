@@ -1,12 +1,15 @@
-// 有給 (paid leave) from KING OF TIME: remaining days and an ESTIMATE of what they are worth (労基法 第12条 平均賃金).
-// KOT's API has no pay amounts, so the wage of a month is estimated from KOT's hours × the 給与計算 unit rates:
-//   月の賃金（推定） = (労働時間 − 深夜) × 通常時給 + 深夜 × 深夜時給
+// 有給 (paid leave) from KING OF TIME: remaining days and what they are worth (労基法 第12条 平均賃金).
+// Wage of a month (owner 2026-11-03: use the pay really paid — the hourly rate changed in October):
+//   1. KING OF TIME 給与 確定 支給合計 (pay_actuals source kot)
+//   2. else the 給与計算 workbook on Office 365 (pay_actuals source o365: people not paid through KOT 給与)
+//   3. else an estimate: (労働時間 − 深夜) × 通常時給 + 深夜 × 深夜時給, with the 給与計算 unit rates of THAT month
+// Days worked, hours and night hours always come from KOT 勤怠 (night minutes are part of the total).
 //   A = 3か月の賃金 ÷ 3か月の暦日数            (原則)
 //   B = 3か月の賃金 ÷ 3か月の労働日数 × 60%     (最低保障: 時給・日給の人)
 //   1日の金額 = max(A, B)（円未満切り捨て）, 推定額 = 残日数 × 1日の金額
-// The 3 months are the last three finished months before `refMonth`.
-// 正社員 have no hourly data here → days only. People with no work in two months in a row, or with a 退職日,
-// go to 要確認 and are left out of the totals (owner 2026-11-03).
+// The 3 months are the last three finished months before `refMonth` (months before the 入社日 are skipped).
+// 正社員 have no pay data here → days only. People with no work in two months in a row, or with a 退職日,
+// go to 要確認 and are left out of the totals.
 
 export interface KotEmployee {
   key: string
@@ -40,6 +43,19 @@ export interface LeaveRates {
   night: number
 }
 
+export interface DatedRates extends LeaveRates {
+  valid_from: string
+}
+
+export interface PayActual {
+  kot_code: string
+  month: string // YYYY-MM-01
+  amount: number
+  source: 'kot' | 'o365'
+}
+
+export type WageSource = 'kot' | 'o365' | 'estimate'
+
 export const FULLTIME_TYPE = '1000'
 
 export interface MonthUse {
@@ -48,8 +64,11 @@ export interface MonthUse {
   workDays: number
   workMin: number
   nightMin: number
-  /** estimated wage of the month (yen, not rounded) */
+  /** wage of the month (yen, not rounded) */
   wage: number
+  source: WageSource
+  /** unit rates used when estimated */
+  rates: LeaveRates | null
   paidLeaveDays: number
 }
 
@@ -94,7 +113,13 @@ export function personName(e: Pick<KotEmployee, 'last_name' | 'first_name' | 'co
   return [e.last_name, e.first_name].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || e.code
 }
 
-export function paidLeaveRows(emps: KotEmployee[], months: KotMonth[], balances: KotBalance[], rates: LeaveRates | null, refMonth: string): LeaveRow[] {
+/** The unit rates valid in `month` (latest valid_from ≤ month); before the first row, the earliest row. */
+export function ratesFor(rates: DatedRates[], month: string): LeaveRates | null {
+  const sorted = [...rates].sort((a, b) => a.valid_from.localeCompare(b.valid_from))
+  return [...sorted].reverse().find((r) => r.valid_from <= month) ?? sorted[0] ?? null
+}
+
+export function paidLeaveRows(emps: KotEmployee[], months: KotMonth[], balances: KotBalance[], rates: DatedRates[], refMonth: string, actuals: PayActual[] = []): LeaveRow[] {
   const span = lastThreeMonths(refMonth)
   return emps.map((emp) => {
     const fulltime = emp.type_code === FULLTIME_TYPE
@@ -107,15 +132,29 @@ export function paidLeaveRows(emps: KotEmployee[], months: KotMonth[], balances:
       const r = months.find((x) => x.employee_key === emp.key && x.month === month)
       const workMin = r?.total_work_min ?? 0
       const nightMin = Math.min(r?.night_min ?? 0, workMin)
-      const wage = rates ? ((workMin - nightMin) / 60) * rates.normal + (nightMin / 60) * rates.night : 0
-      return [{ month, calendarDays: daysInMonth(month) - from + 1, workDays: r?.working_days ?? 0, workMin, nightMin, wage, paidLeaveDays: r?.paid_leave_days ?? 0 }]
+      const paid = actuals.find((p) => p.kot_code === emp.code && p.month === month)
+      const mr = paid ? null : ratesFor(rates, month)
+      const wage = paid ? paid.amount : mr ? ((workMin - nightMin) / 60) * mr.normal + (nightMin / 60) * mr.night : 0
+      return [
+        {
+          month,
+          calendarDays: daysInMonth(month) - from + 1,
+          workDays: r?.working_days ?? 0,
+          workMin,
+          nightMin,
+          wage,
+          source: paid ? paid.source : 'estimate',
+          rates: mr,
+          paidLeaveDays: r?.paid_leave_days ?? 0,
+        } satisfies MonthUse,
+      ]
     })
     const wageSum = use.reduce((s, u) => s + u.wage, 0)
     const calendarDays = use.reduce((s, u) => s + u.calendarDays, 0)
     const workDays = use.reduce((s, u) => s + u.workDays, 0)
     const idle = use.some((u, i) => i > 0 && u.workDays === 0 && use[i - 1]!.workDays === 0)
     const check: CheckReason | null = emp.resignation_date ? 'resigned' : idle ? 'noWork' : null
-    const priced = !fulltime && rates !== null && workDays > 0
+    const priced = !fulltime && workDays > 0 && wageSum > 0
     const a = priced ? wageSum / calendarDays : null
     const b = priced ? (wageSum / workDays) * 0.6 : null
     const dayValue = a !== null && b !== null ? Math.floor(Math.max(a, b)) : null

@@ -20,7 +20,7 @@ const m = (key: string, month: string, days: number, hours: number, night = 0): 
   night_min: night * 60,
   paid_leave_days: 0,
 })
-const rates = { normal: 1000, night: 1250 }
+const rates = [{ valid_from: '2026-01-01', normal: 1000, night: 1250 }]
 
 describe('paid leave', () => {
   it('takes the three finished months before the reference month', () => {
@@ -73,6 +73,23 @@ describe('paid leave', () => {
     expect(r!.months.map((u) => u.month)).toEqual(['2026-10-01'])
     expect(r!.calendarDays).toBe(22)
     expect(r!.dayValue).toBe(3600) // A = 60000 / 22 = 2727; B = 60000 / 10 × 0.6 = 3600
+  })
+
+  it('uses the pay really paid, and the rate of each month for the rest', () => {
+    // Aug: KOT 給与 128,000; Sep: 給与計算 (Office 365) 120,000; Oct: estimate 100 h at the October rate
+    const months = ['2026-08-01', '2026-09-01', '2026-10-01'].map((mo) => m('p', mo, 10, 100))
+    const dated = [
+      { valid_from: '2026-01-01', normal: 1200, night: 1500 },
+      { valid_from: '2026-10-01', normal: 1235, night: 1544 },
+    ]
+    const [r] = paidLeaveRows([emp('p')], months, [{ employee_key: 'p', as_of: '2026-10-31', code: 1, days: 2 }], dated, '2026-11', [
+      { kot_code: 'p', month: '2026-08-01', amount: 128000, source: 'kot' },
+      { kot_code: 'p', month: '2026-09-01', amount: 120000, source: 'o365' },
+    ])
+    expect(r!.months.map((u) => u.source)).toEqual(['kot', 'o365', 'estimate'])
+    expect(r!.months[2]!.wage).toBe(123500)
+    expect(r!.wageSum).toBe(371500)
+    expect(r!.dayValue).toBe(7430) // B = 371500 / 30 × 0.6
   })
 
   it('gives 正社員 days only', () => {

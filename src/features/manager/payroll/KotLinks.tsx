@@ -23,7 +23,7 @@ function useKotLinks(enabled: boolean, months: string[]) {
       const [links, roster, emps, kotDays, shiftDays] = await Promise.all([
         supabase.from('kot_links').select('roster_name, kot_code, method'),
         supabase.from('staff_roster').select('name, active').order('name'),
-        supabase.from('kot_employees').select('key, code, last_name, first_name, type_name').order('code'),
+        supabase.from('kot_employees').select('key, code, last_name, first_name, type_name').is('hidden_at', null).order('code'),
         supabase.from('kot_monthly').select('employee_key, month, working_days').in('month', months),
         // shifts up to yesterday only: KOT is read at 3:00, so the running month has KOT days up to yesterday
         supabase.rpc('roster_month_days', { p_from: months[0], p_to: yesterdayTokyo() }),
@@ -83,7 +83,11 @@ export function KotLinksCard({ months }: { months: string[] }) {
   const { t } = useTranslation('manager')
   const queryClient = useQueryClient()
   const q = useKotLinks(true, months)
-  const rows = useMemo(() => (q.data ? linkRows(q.data.roster, q.data.links, q.data.people, q.data.shiftDays, q.data.kotDays, months) : []), [q.data, months])
+  // a name with no link and no shift in these months (e.g. someone who left) is left out
+  const rows = useMemo(
+    () => (q.data ? linkRows(q.data.roster, q.data.links, q.data.people, q.data.shiftDays, q.data.kotDays, months).filter((r) => r.person || r.months.some((m) => m.shiftDays)) : []),
+    [q.data, months],
+  )
   const save = useMutation({
     mutationFn: async ({ roster, code }: { roster: string; code: string | null }) => {
       unwrap(await supabase.from('kot_links').delete().eq('roster_name', roster))

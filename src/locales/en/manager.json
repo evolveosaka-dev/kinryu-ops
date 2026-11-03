@@ -1484,12 +1484,12 @@
     "syncNow": "Fetch now",
     "syncing": "Fetching…",
     "noData": "No KING OF TIME data yet. Tap “Fetch now”.",
-    "people": "People",
+    "people": "Part-time",
     "days": "Days left (total)",
     "estimate": "Estimated value",
     "fulltimeDays": "Incl. {{n}} days of full-time staff (no value calculated)",
     "howTitle": "How it is calculated (average wage, Labour Standards Act art. 12)",
-    "how": "From the last 3 closed months.\nWage of a month (estimate) = (work hours − night) × {{normal}} + night × {{night}} (payroll unit rates)\nA (rule) = 3-month wage ÷ calendar days of the 3 months\nB (minimum) = 3-month wage ÷ days worked × 60%\nValue of 1 day = the larger of A and B (yen, rounded down)\nEstimate = days left × value of 1 day\n※ KING OF TIME has no pay amounts, so allowances, overtime rates and transport are not included. Full-time staff: days only.\n※ People with no work in 2 months in a row or with a leaving date are listed under “To check” and left out of the totals.",
+    "how": "From the last 3 closed months.\nWage of a month = ① the closed total in KING OF TIME payroll → ② if none, the total of the payroll workbook (Office 365) → ③ for a month with neither (not closed yet) an estimate: (hours − night) × hourly rate + night × night rate (rates of that month; now {{normal}} / {{night}})\nDays worked, hours and night hours come from KING OF TIME attendance.\nA (rule) = 3-month wage ÷ calendar days\nB (minimum) = 3-month wage ÷ days worked × 60%\nValue of 1 day = the larger of A and B (yen, rounded down)\nEstimate = days left × value of 1 day\n※ Full-time staff: days only. People with no work in 2 months in a row or with a leaving date are under “To check” and not in the totals.",
     "rowDays": "Worked {{days}} days",
     "left": "{{n}} days left",
     "daysOnly": "Days only",
@@ -1507,7 +1507,8 @@
       "hours": "Hours",
       "night": "Night",
       "wage": "Wage (est.)",
-      "total": "Total"
+      "total": "Total",
+      "paidUsed": "Leave taken"
     },
     "fulltimeNote": "Full-time staff have no hourly data, so no value is calculated.",
     "noValue": "No work in the 3 months, so no value can be calculated.",
@@ -1526,9 +1527,25 @@
       "wage3": "3-month wage (est.)",
       "balance": "Days left",
       "noWork": "No work 2 months",
-      "resigned": "Leaving date"
+      "resigned": "Leaving date",
+      "source": "Wage source"
     },
-    "noRoster": "(no shift-table name)"
+    "noRoster": "(no shift-table name)",
+    "hide": "Hide (left, paid leave settled)",
+    "hideConfirm": "Remove {{name}} from the paid-leave list? (You can bring them back under “Hidden people”.)",
+    "hiddenNote": "Left, paid leave settled",
+    "hiddenTitle": "Hidden people ({{n}})",
+    "unhide": "Show again",
+    "src": {
+      "kot": "KOT payroll (closed)",
+      "o365": "Payroll workbook (Office 365)",
+      "estimate": "Estimate {{normal}}/{{night}}"
+    },
+    "ftTitle": "Full-time staff ({{n}})",
+    "ftHint": "Full-time staff have no pay data in KING OF TIME, so no value is calculated. Days worked, hours, night hours, paid leave taken and left.",
+    "outsideKot": "Paid outside KOT payroll (payroll workbook, Office 365)",
+    "outsideKotNote": "This person is not paid through KING OF TIME payroll; the total of the payroll workbook (Office 365) is used.",
+    "outsideKotSummary": "{{n}} people ({{names}}) are not paid through KING OF TIME payroll, so the payroll workbook (Office 365) totals are used. The KOT payroll total differs by their pay."
   },
   "kotLinks": {
     "title": "Shift-table names ↔ KING OF TIME",

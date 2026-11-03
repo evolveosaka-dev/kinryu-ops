@@ -83,6 +83,8 @@ interface KotMonthly {
   unassigned?: number
   overtime?: number
   night?: number
+  nightUnassigned?: number
+  nightOvertime?: number
   breakSum?: number
   holidaysObtained?: KotHoliday[]
   isClosing?: boolean
@@ -95,6 +97,7 @@ interface KotRemained {
 }
 
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const nightMin = (r: KotMonthly) => (n(r.night) ?? 0) + (n(r.nightUnassigned) ?? 0) + (n(r.nightOvertime) ?? 0)
 
 serve(async (req) => {
   const admin = adminClient()
@@ -135,6 +138,13 @@ serve(async (req) => {
     if (empRows.length) {
       const { error } = await admin.from('kot_employees').upsert(empRows)
       if (error) throw new HttpError(500, error.message)
+      // people KOT no longer lists as in service (退職日 passed) are hidden; hidden_at set by hand is kept
+      const { error: he } = await admin
+        .from('kot_employees')
+        .update({ hidden_at: at, hidden_note: 'KING OF TIME: 在籍していません（退職）' })
+        .is('hidden_at', null)
+        .not('key', 'in', `(${empRows.map((e) => `"${e.key}"`).join(',')})`)
+      if (he) console.error('hide left', he.message)
     }
 
     // monthly figures: this month + the months before
@@ -154,8 +164,9 @@ serve(async (req) => {
           absent_days: n(r.absentdayCount),
           late_count: n(r.lateCount),
           early_leave_count: n(r.earlyLeaveCount),
-          total_work_min: (n(r.assigned) ?? 0) + (n(r.unassigned) ?? 0) + (n(r.overtime) ?? 0),
-          night_min: n(r.night),
+          // KOT keeps night minutes apart from the day ones: total work = day (所定 + 所定外 + 残業) + night
+          total_work_min: (n(r.assigned) ?? 0) + (n(r.unassigned) ?? 0) + (n(r.overtime) ?? 0) + nightMin(r),
+          night_min: nightMin(r),
           break_min: n(r.breakSum),
           paid_leave_days: n(paid?.dayCount),
           paid_leave_min: n(paid?.minutes),

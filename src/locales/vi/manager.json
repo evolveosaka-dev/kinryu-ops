@@ -1484,12 +1484,12 @@
     "syncNow": "Lấy ngay",
     "syncing": "Đang lấy…",
     "noData": "Chưa có dữ liệu KING OF TIME. Bấm “Lấy ngay”.",
-    "people": "Số người",
+    "people": "Part-time",
     "days": "Tổng ngày còn lại",
     "estimate": "Tổng tiền ước tính",
     "fulltimeDays": "Trong đó {{n}} ngày của nhân viên chính thức (không tính tiền)",
     "howTitle": "Cách tính (lương bình quân, Điều 12 Luật Tiêu chuẩn Lao động)",
-    "how": "Tính từ 3 tháng đã chốt gần nhất.\nLương tháng (ước tính) = (giờ làm − giờ đêm) × {{normal}} + giờ đêm × {{night}} (đơn giá trong tính lương)\nA (nguyên tắc) = lương 3 tháng ÷ số ngày lịch của 3 tháng\nB (mức tối thiểu) = lương 3 tháng ÷ số ngày đi làm × 60%\nTiền 1 ngày = số lớn hơn giữa A và B (bỏ phần lẻ dưới 1 yên)\nTiền ước tính = số ngày còn lại × tiền 1 ngày\n※ KING OF TIME không có số tiền lương nên chưa tính phụ cấp, giờ vượt và tiền đi lại. Nhân viên chính thức chỉ hiện số ngày.\n※ Người không đi làm 2 tháng liên tiếp hoặc đã có ngày nghỉ việc được tách vào “Cần xác nhận” và không cộng vào tổng.",
+    "how": "Tính từ 3 tháng đã chốt gần nhất.\nLương tháng = ① tổng lương đã chốt trong KING OF TIME 給与 → ② nếu không có thì tổng trong file 給与計算 (Office 365) → ③ tháng chưa có cả hai (chưa chốt) thì ước tính: (giờ làm − giờ đêm) × lương giờ + giờ đêm × lương đêm (đơn giá của tháng đó; hiện tại {{normal}} / {{night}})\nSố ngày làm, giờ làm và giờ đêm lấy từ chấm công KING OF TIME.\nA (nguyên tắc) = lương 3 tháng ÷ số ngày lịch\nB (mức tối thiểu) = lương 3 tháng ÷ số ngày đi làm × 60%\nTiền 1 ngày = số lớn hơn giữa A và B (bỏ phần lẻ dưới 1 yên)\nTiền ước tính = số ngày còn lại × tiền 1 ngày\n※ Nhân viên chính thức chỉ hiện số ngày. Người không đi làm 2 tháng liên tiếp hoặc có ngày nghỉ việc nằm trong “Cần xác nhận” và không cộng vào tổng.",
     "rowDays": "Đi làm {{days}} ngày",
     "left": "Còn {{n}} ngày",
     "daysOnly": "Chỉ số ngày",
@@ -1507,7 +1507,8 @@
       "hours": "Giờ làm",
       "night": "Giờ đêm",
       "wage": "Lương (ước tính)",
-      "total": "Tổng"
+      "total": "Tổng",
+      "paidUsed": "Phép đã nghỉ"
     },
     "fulltimeNote": "Nhân viên chính thức không có dữ liệu lương giờ nên không tính tiền.",
     "noValue": "Không đi làm trong 3 tháng nên không tính được tiền.",
@@ -1526,9 +1527,25 @@
       "wage3": "Lương 3 tháng (ước tính)",
       "balance": "Ngày còn lại",
       "noWork": "2 tháng không đi làm",
-      "resigned": "Có ngày nghỉ việc"
+      "resigned": "Có ngày nghỉ việc",
+      "source": "Nguồn lương"
     },
-    "noRoster": "(chưa có tên trong bảng ca)"
+    "noRoster": "(chưa có tên trong bảng ca)",
+    "hide": "Ẩn (đã nghỉ việc, đã thanh toán phép)",
+    "hideConfirm": "Bỏ {{name}} khỏi danh sách nghỉ phép? (Có thể hiện lại trong “Người đã ẩn”.)",
+    "hiddenNote": "Đã nghỉ việc, đã thanh toán phép",
+    "hiddenTitle": "Người đã ẩn ({{n}})",
+    "unhide": "Hiện lại",
+    "src": {
+      "kot": "Lương KOT (đã chốt)",
+      "o365": "File 給与計算 (Office 365)",
+      "estimate": "Ước tính {{normal}}/{{night}}"
+    },
+    "ftTitle": "Nhân viên chính thức ({{n}} người)",
+    "ftHint": "Nhân viên chính thức không có dữ liệu lương trong KING OF TIME nên không tính tiền. Hiện số ngày làm, giờ làm, giờ đêm, số ngày phép đã nghỉ và còn lại.",
+    "outsideKot": "Lương tính ngoài KOT 給与 (file 給与計算 Office 365)",
+    "outsideKotNote": "Người này không được tính lương trong KING OF TIME 給与; app dùng tổng lương trong file 給与計算 (Office 365).",
+    "outsideKotSummary": "{{n}} người ({{names}}) không được tính lương trong KING OF TIME 給与 nên app dùng tổng lương trong file 給与計算 (Office 365). Tổng lương của KOT 給与 chênh với file đúng bằng phần lương của những người này."
   },
   "kotLinks": {
     "title": "Tên trong bảng ca ↔ KING OF TIME",
