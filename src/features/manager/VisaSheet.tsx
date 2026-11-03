@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Sheet } from '../../components/Sheet'
 import { Spinner } from '../../components/ui'
+import { workedMin } from '../../domain/breaks'
 import { formatMin, STORE_BY_MARK, type Assignment } from '../../domain/schedule'
 import { VISA_LIMIT_MIN, visaFix, visaRuns, type VisaWeek, type VisaWindow } from '../../domain/shiftChange'
 import type { VisaDismiss } from './visaDismiss'
@@ -11,7 +12,7 @@ import { unwrap } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
 import { today } from './data'
 
-const hours = (min: number) => Math.round((min / 60) * 10) / 10
+const hours = (min: number) => Math.round((min / 60) * 100) / 100
 
 
 /**
@@ -33,7 +34,7 @@ export function VisaSheet({ windows, dismiss, onClose }: { windows: VisaWindow[]
       unwrap<(Assignment & { roster_name: string })[]>(
         await supabase
           .from('shift_assignments')
-          .select('roster_name, business_date, shift, store_mark, start_min, end_min')
+          .select('roster_name, business_date, shift, store_mark, start_min, end_min, original_end_min')
           .in('roster_name', names)
           .gte('business_date', from)
           .lte('business_date', to)
@@ -73,11 +74,11 @@ export function VisaSheet({ windows, dismiss, onClose }: { windows: VisaWindow[]
                   </ul>
                   {fix.remove.length > 0 && (
                     <div className="mt-1 rounded-lg bg-amber-50 p-2 text-sm">
-                      <b className="block text-amber-900">💡 {t('dashboard.visaFix', { n: fix.remove.length, h: hours(fix.remove.reduce((m, a) => m + a.end_min - a.start_min, 0)) })}</b>
+                      <b className="block text-amber-900">💡 {t('dashboard.visaFix', { n: fix.remove.length, h: hours(fix.remove.reduce((m, a) => m + workedMin(a), 0)) })}</b>
                       <ul className="mt-1 flex flex-col tabular-nums">
                         {fix.remove.map((a) => (
                           <li key={`${a.business_date}${a.start_min}`}>
-                            ✂️ {day(a.business_date)} {t(`common:shift.${a.shift}`)} {STORE_BY_MARK[a.store_mark]?.short ?? a.store_mark} {formatMin(a.start_min)}–{formatMin(a.end_min)}（{hours(a.end_min - a.start_min)}{t('dashboard.visaHourUnit')}）
+                            ✂️ {day(a.business_date)} {t(`common:shift.${a.shift}`)} {STORE_BY_MARK[a.store_mark]?.short ?? a.store_mark} {formatMin(a.start_min)}–{formatMin(a.end_min)}（{hours(workedMin(a))}{t('dashboard.visaHourUnit')}）
                           </li>
                         ))}
                       </ul>

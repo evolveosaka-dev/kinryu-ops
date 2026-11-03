@@ -1,4 +1,5 @@
 // 休み・遅刻・早退の連絡 and 代わり募集 (migration 20261014000008): pure helpers, unit-tested.
+import { workedMin } from './breaks'
 import { chainMinutes, endAt, startAt, type Assignment } from './schedule'
 import { addDays } from './time'
 import type { Shift } from './types'
@@ -153,13 +154,13 @@ export const noticeMinutes = (a: Pick<Assignment, 'business_date' | 'start_min' 
 export const VISA_LIMIT_MIN = 28 * 60
 export type Visa = 'student' | 'dependent'
 
-/** The most minutes in any 7 days in a row (by shift date) that contain `date`. */
-export function maxRollingWeek(xs: Pick<Assignment, 'business_date' | 'start_min' | 'end_min'>[], date: string): number {
+/** The most worked minutes (実働 = without the break, `workedMin`) in any 7 days in a row (by shift date) that contain `date`. */
+export function maxRollingWeek(xs: Pick<Assignment, 'business_date' | 'start_min' | 'end_min' | 'original_end_min'>[], date: string): number {
   let best = 0
   for (let k = 0; k < 7; k++) {
     const from = addDays(date, -k)
     const to = addDays(from, 6)
-    best = Math.max(best, xs.filter((a) => a.business_date >= from && a.business_date <= to).reduce((s, a) => s + a.end_min - a.start_min, 0))
+    best = Math.max(best, xs.filter((a) => a.business_date >= from && a.business_date <= to).reduce((s, a) => s + workedMin(a), 0))
   }
   return best
 }
@@ -204,11 +205,11 @@ export interface VisaFix {
  * Which 7-day windows starting between `from` and `to` are over the limit, and which shifts not started yet (after
  * `today` + `nowMin` minutes) to take
  * off so that none is: greedy — each time the shift that removes the most excess (Σ over the windows it is in of
- * min(excess, its length)), ties → in more windows, then the later day (more notice). Hours = end − start by shift date,
- * as visa_hour_windows.
+ * min(excess, its length)), ties → in more windows, then the later day (more notice). Hours = 実働 (workedMin) by shift
+ * date, as visa_hour_windows.
  */
 export function visaFix(shifts: Assignment[], from: string, to: string, today: string, nowMin = -1, limit = VISA_LIMIT_MIN): VisaFix {
-  const len = (a: Assignment) => a.end_min - a.start_min
+  const len = workedMin
   const weeks = (xs: Assignment[]) => {
     const out: (VisaWeek & { shifts: Assignment[] })[] = []
     for (let d = from; d <= to; d = addDays(d, 1)) {

@@ -199,8 +199,8 @@ describe('代わりの人を指名 + 28 hours everywhere', () => {
     day22 = r!.d
     await assign('ミナミ', day22, 'middle', 1020, 1380)
     const check = (name: string) => t.as<{ p: Record<string, unknown> | null }>(minami, `select public.check_cover($1, 'middle', 'absence', null, $2) as p`, [day22, name])
-    const [visa] = await check('ヒガシ') // 28 h already + 6 h
-    expect(visa!.p).toMatchObject({ problem: 'visa', name: 'ヒガシ', minutes: 2040 })
+    const [visa] = await check('ヒガシ') // 28 h already + 17-23 (実働 5.25 h)
+    expect(visa!.p).toMatchObject({ problem: 'visa', name: 'ヒガシ', minutes: 1680 + 315 })
     expect((await check('ミナミ'))[0]!.p).toMatchObject({ problem: 'self' })
     expect((await check('だれか'))[0]!.p).toMatchObject({ problem: 'unknown' })
     await t.admin(`insert into public.staff_roster (name) values ('キタ') on conflict do nothing`)
@@ -226,7 +226,7 @@ describe('代わりの人を指名 + 28 hours everywhere', () => {
     await assign('キタ', day22, 'late', 1380, 1860)
     const [r] = await t.as<{ id: string }>(kita, report(`'absence', '${day22}', 'late', 'sick', p_recruit => true`))
     const [rec] = await t.as<{ my_over_min: number | null }>(higashi, `select my_over_min from public.shift_recruits() where id = $1`, [r!.id])
-    expect(rec!.my_over_min).toBe(2160)
+    expect(rec!.my_over_min).toBe(1680 + 420) // + 23-7 (実働 7 h)
     await expect(t.as(higashi, `select public.offer_shift_cover($1)`, [r!.id])).rejects.toThrow(/cover_problem:.*visa/)
   })
 })

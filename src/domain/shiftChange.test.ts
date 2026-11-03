@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { attendanceScores, gradeOf, labelOf, type AttendanceEvent } from './attendance'
+import { workedMin } from './breaks'
 import { coverCandidates, coverProblemOf, lateOptions, leaveOptions, maxRollingWeek, noticeMinutes, reasonsFor, reportable, VISA_LIMIT_MIN, visaFix, visaHidden, visaRuns } from './shiftChange'
 import type { Assignment } from './schedule'
 import { addDays } from './time'
@@ -43,14 +44,14 @@ describe('休み連絡', () => {
     const out = coverCandidates(change, rows, ['A', 'B', 'C', 'D', 'E'], new Map([['D', 15 * 60]]))
     expect(out.map((c) => c.name)).toEqual(['E', 'C', 'D', 'B'])
     expect(out.find((c) => c.name === 'C')).toMatchObject({ conflict: false, chainMin: 840 })
-    expect(out.find((c) => c.name === 'D')).toMatchObject({ weekMin: 1260, overLimit: true })
+    expect(out.find((c) => c.name === 'D')).toMatchObject({ weekMin: 525 + 285 + 315, overLimit: true }) // 実働: 7-17, 7-12, 17-23
     expect(out.find((c) => c.name === 'B')!.conflict).toBe(true)
   })
   it('7 days in a row (not Mon–Sun): the worst window around the date', () => {
-    // Sat 10/17 … Fri 10/23: 5 h each on 10/17, 10/18 (weekend) and 10/19–10/21 → 25 h in 10/17–10/23
+    // Sat 10/17 … Fri 10/23: 7-12 (5 h, 実働 4.75 h) on 10/17, 10/18 (weekend) and 10/19–10/21 → 23.75 h in 10/17–10/23
     const xs = ['2026-10-17', '2026-10-18', '2026-10-19', '2026-10-20', '2026-10-21'].map((d) => a('A', d, 'early', 420, 720))
-    expect(maxRollingWeek(xs, '2026-10-19')).toBe(25 * 60)
-    expect(maxRollingWeek(xs, '2026-10-12')).toBe(10 * 60) // 10/12–10/18 has 10/17 and 10/18
+    expect(maxRollingWeek(xs, '2026-10-19')).toBe(5 * 285)
+    expect(maxRollingWeek(xs, '2026-10-12')).toBe(2 * 285) // 10/12–10/18 has 10/17 and 10/18
   })
   it('runs of windows over 28 h', () => {
     const w = (name: string, from: string, minutes: number) => ({ roster_name: name, visa: 'student' as const, window_from: from, window_to: from, minutes })
@@ -148,12 +149,12 @@ describe('cover problems from the server', () => {
 })
 
 describe('visaFix (28 h in any 7 days)', () => {
-  // 6 h every day 10/13〜10/31 (like the 42 h case on 2026-10-19), today = 10/20
+  // 17-23 (6 h, 実働 5.25 h) every day 10/13〜10/31 (like the 42 h case on 2026-10-19), today = 10/20
   const shifts: Assignment[] = []
   for (let d = '2026-10-13'; d <= '2026-10-31'; d = addDays(d, 1)) shifts.push({ business_date: d, shift: 'middle', store_mark: '⑤', start_min: 1020, end_min: 1380 })
   const fix = visaFix(shifts, '2026-10-13', '2026-10-31', '2026-10-20')
   it('lists every 7 days over 28 h', () => {
-    expect(fix.over[0]).toEqual({ from: '2026-10-13', to: '2026-10-19', minutes: 42 * 60 })
+    expect(fix.over[0]).toEqual({ from: '2026-10-13', to: '2026-10-19', minutes: 7 * 315 })
     expect(fix.over.every((w) => w.minutes > VISA_LIMIT_MIN)).toBe(true)
   })
   it('suggests only today or later, and every 7 days from today are within 28 h after', () => {
@@ -161,7 +162,7 @@ describe('visaFix (28 h in any 7 days)', () => {
     expect(fix.remove.every((a) => a.business_date >= '2026-10-20')).toBe(true)
     const left = shifts.filter((a) => !fix.remove.includes(a))
     for (let d = '2026-10-20'; d <= '2026-10-31'; d = addDays(d, 1))
-      expect(left.filter((a) => a.business_date >= d && a.business_date <= addDays(d, 6)).reduce((m, a) => m + a.end_min - a.start_min, 0)).toBeLessThanOrEqual(VISA_LIMIT_MIN)
+      expect(left.filter((a) => a.business_date >= d && a.business_date <= addDays(d, 6)).reduce((m, a) => m + workedMin(a), 0)).toBeLessThanOrEqual(VISA_LIMIT_MIN)
     // weeks that are mostly in the past stay over: they are reported, not hidden
     expect(fix.after.length).toBeGreaterThan(0)
     expect(fix.after.every((w) => w.from < '2026-10-20')).toBe(true)
