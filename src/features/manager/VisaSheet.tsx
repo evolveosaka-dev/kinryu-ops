@@ -7,6 +7,8 @@ import { Spinner } from '../../components/ui'
 import { workedMin } from '../../domain/breaks'
 import { formatMin, STORE_BY_MARK, type Assignment } from '../../domain/schedule'
 import { VISA_LIMIT_MIN, visaFix, visaRuns, type VisaWeek, type VisaWindow } from '../../domain/shiftChange'
+import { useVisaWeekMode } from '../shift/changeData'
+import { VisaModeLine } from './VisaModeCard'
 import type { VisaDismiss } from './visaDismiss'
 import { addDays, formatShortDate, tokyoParts, weekdayOf } from '../../domain/time'
 import { unwrap } from '../../lib/queries'
@@ -22,7 +24,8 @@ const hours = (min: number) => Math.round((min / 60) * 100) / 100
  */
 export function VisaSheet({ windows, dismiss, onClose }: { windows: VisaWindow[]; dismiss: VisaDismiss; onClose: () => void }) {
   const { t } = useTranslation('manager')
-  const all = visaRuns(windows)
+  const mode = useVisaWeekMode().data ?? 'monday'
+  const all = visaRuns(windows, VISA_LIMIT_MIN, mode)
   const runs = all.filter((r) => !dismiss.isHidden(r))
   const hiddenRuns = all.filter((r) => dismiss.isHidden(r))
   const names = [...new Set(all.map((r) => r.name))]
@@ -51,13 +54,14 @@ export function VisaSheet({ windows, dismiss, onClose }: { windows: VisaWindow[]
   return (
     <Sheet title={t('dashboard.visaOver')} onClose={onClose}>
       <p className="rounded-xl bg-sky-50 p-3 text-sm font-bold whitespace-pre-line text-sky-900">{t('dashboard.visaHow')}</p>
+      <VisaModeLine />
       <BreakList />
       {shifts.isLoading && <Spinner />}
       <ul className="flex flex-col gap-2">
         {runs.map((r) => {
           const mine = (shifts.data ?? []).filter((a) => a.roster_name === r.name)
           // windows of this run: first day from r.from to r.to − 6
-          const fix = shifts.data ? visaFix(mine, r.from, addDays(r.to, -6), now.date, now.min) : null
+          const fix = shifts.data ? visaFix(mine, r.from, addDays(r.to, -6), now.date, now.min, VISA_LIMIT_MIN, mode) : null
           return (
             <li key={`${r.name}${r.from}`} className="flex flex-col gap-1.5 rounded-xl border border-red-200 bg-white p-3">
               <b>

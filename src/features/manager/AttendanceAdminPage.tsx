@@ -18,7 +18,7 @@ import { ChangeForm } from '../shift/ChangeForm'
 import { keepOriginals } from '../translate/managerText'
 import { TranslationCancelled, useTranslationGate } from '../translate/useTranslationGate'
 import { ScoreView } from '../shift/AbsencePage'
-import { noticeText, STATUS_STYLE, today, useAttendance, useChangeLabel, useChanges, useProblemText, useReasonLabel, useStaffLimits, type ChangeWithOffers } from '../shift/changeData'
+import { noticeText, STATUS_STYLE, today, useAttendance, useChangeLabel, useChanges, useProblemText, useReasonLabel, useStaffLimits, useVisaWeekMode, type ChangeWithOffers } from '../shift/changeData'
 import { jstDateTime } from './data'
 import { ManagerTabs } from './ManagerTabs'
 
@@ -81,6 +81,7 @@ function DecideSheet({ c, onClose }: { c: ChangeWithOffers; onClose: () => void 
   const label = useChangeLabel()
   const names = useRosterNames()
   const limits = useLimits()
+  const visaMode = useVisaWeekMode().data ?? 'monday'
   const rows = useAssignments(addDays(c.business_date, -7), addDays(c.business_date, 7), c.status === 'open' && c.kind !== 'late')
   const [pick, setPick] = useState<{ offer?: string; cover?: string } | null>(
     c.status === 'open' && c.proposed_cover && (c.cover_consent ?? 'accepted') === 'accepted' ? { cover: c.proposed_cover } : null,
@@ -109,7 +110,7 @@ function DecideSheet({ c, onClose }: { c: ChangeWithOffers; onClose: () => void 
   const limitMap = new Map(
     (limits.data ?? []).filter((l) => l.visa || l.weekly_limit_min).map((l) => [l.roster_name, l.visa ? VISA_LIMIT_MIN : l.weekly_limit_min!]),
   )
-  const candidates = c.kind === 'late' || c.status !== 'open' ? [] : coverCandidates(c, rows.data ?? [], names.data ?? [], limitMap)
+  const candidates = c.kind === 'late' || c.status !== 'open' ? [] : coverCandidates(c, rows.data ?? [], names.data ?? [], limitMap, visaMode)
   const byName = new Map(candidates.map((x) => [x.name, x]))
   const offers = c.offers.filter((o) => o.status !== 'withdrawn')
   const checks = (name: string) => {

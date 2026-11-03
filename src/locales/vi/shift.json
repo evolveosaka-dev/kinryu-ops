@@ -208,14 +208,14 @@
     "namedHint": "Chọn khi bạn đã thỏa thuận với người đó. Khi quản lý duyệt, ca sẽ được đổi.",
     "namedPending": "Đã chỉ định {{name}} — chờ quản lý duyệt",
     "designatedYou": "{{name}} đã chỉ định bạn làm thay. Đang chờ quản lý duyệt.",
-    "visaBlockedYou": "Nếu nhận ca này, bạn sẽ làm {{h}} tiếng trong 7 ngày liên tục, vượt giới hạn 28 tiếng (visa du học / gia đình), nên không thể nhận.",
+    "visaBlockedYou": "Nếu nhận ca này, bạn sẽ làm {{h}} tiếng trong tuần, vượt giới hạn 28 tiếng (visa du học / gia đình), nên không thể nhận.",
     "homeNamed": "{{name}} đã chỉ định bạn làm thay",
     "problem": {
       "self": "Không thể chọn chính mình.",
       "unknown": "{{name}} không có trong danh sách nhân viên.",
       "busy": "{{name}} có ca khác vào giờ đó nên không thể làm thay.",
-      "visa": "{{name}} không thể làm thay: sẽ làm {{h}} tiếng trong 7 ngày liên tục ({{from}}–{{to}}), vượt giới hạn 28 tiếng (visa du học / gia đình).",
-      "visa_other": "Không thể đổi ca: {{name}} sẽ làm {{h}} tiếng trong 7 ngày liên tục ({{from}}–{{to}}), vượt giới hạn 28 tiếng (visa du học / gia đình)."
+      "visa": "{{name}} không thể làm thay: sẽ làm {{h}} tiếng trong tuần ({{from}}–{{to}}), vượt giới hạn 28 tiếng (visa du học / gia đình).",
+      "visa_other": "Không thể đổi ca: {{name}} sẽ làm {{h}} tiếng trong tuần ({{from}}–{{to}}), vượt giới hạn 28 tiếng (visa du học / gia đình)."
     },
     "availableTitle": "Người đánh dấu có thể đi làm (đăng ký ca) mà chưa có ca này",
     "availableNone": "Không có ai đánh dấu có thể đi làm ca này.",

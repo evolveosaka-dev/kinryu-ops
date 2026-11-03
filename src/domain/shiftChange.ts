@@ -1,7 +1,7 @@
 // 休み・遅刻・早退の連絡 and 代わり募集 (migration 20261014000008): pure helpers, unit-tested.
 import { workedMin } from './breaks'
 import { chainMinutes, endAt, startAt, type Assignment } from './schedule'
-import { addDays } from './time'
+import { addDays, weekdayOf } from './time'
 import type { Shift } from './types'
 
 export const CHANGE_KINDS = ['absence', 'late', 'early_leave'] as const
@@ -154,11 +154,31 @@ export const noticeMinutes = (a: Pick<Assignment, 'business_date' | 'start_min' 
 export const VISA_LIMIT_MIN = 28 * 60
 export type Visa = 'student' | 'dependent'
 
-/** The most worked minutes (実働 = without the break, `workedMin`) in any 7 days in a row (by shift date) that contain `date`. */
-export function maxRollingWeek(xs: Pick<Assignment, 'business_date' | 'start_min' | 'end_min' | 'original_end_min'>[], date: string): number {
+/**
+ * How a week of the 28-hour rule is counted (app_kv `visa_week_mode`, SQL `visa_week_mode()`; owner 2026-11-03: `monday`
+ * = each Monday–Sunday week; `rolling` = any 7 days in a row, as 入管 explains 「どの曜日から起算しても」, used until then and
+ * kept so it can be switched back).
+ */
+export type VisaWeekMode = 'monday' | 'rolling'
+export const VISA_WEEK_MODES: VisaWeekMode[] = ['monday', 'rolling']
+
+/** The Monday of the week of `date`. */
+export const mondayOf = (date: string) => addDays(date, -((weekdayOf(date) + 6) % 7))
+
+/** First days of the counted weeks that start between `from` and `to` (monday: the Mondays from the week of `from`). */
+export function weekStarts(from: string, to: string, mode: VisaWeekMode): string[] {
+  const out: string[] = []
+  for (let d = mode === 'monday' ? mondayOf(from) : from; d <= to; d = addDays(d, mode === 'monday' ? 7 : 1)) out.push(d)
+  return out
+}
+
+/**
+ * The most worked minutes (実働 = without the break, `workedMin`) in a counted week that contains `date` (by shift date):
+ * monday → its Monday–Sunday week; rolling → the worst of the 7 windows of 7 days in a row.
+ */
+export function maxRollingWeek(xs: Pick<Assignment, 'business_date' | 'start_min' | 'end_min' | 'original_end_min'>[], date: string, mode: VisaWeekMode = 'rolling'): number {
   let best = 0
-  for (let k = 0; k < 7; k++) {
-    const from = addDays(date, -k)
+  for (const from of mode === 'monday' ? [mondayOf(date)] : [0, 1, 2, 3, 4, 5, 6].map((k) => addDays(date, -k))) {
     const to = addDays(from, 6)
     best = Math.max(best, xs.filter((a) => a.business_date >= from && a.business_date <= to).reduce((s, a) => s + workedMin(a), 0))
   }
@@ -173,15 +193,17 @@ export interface VisaWindow {
   minutes: number
 }
 
-/** Windows over the limit merged into runs per person: 10/13〜10/22, most 31.5 h. */
-export function visaRuns(ws: VisaWindow[], limit = VISA_LIMIT_MIN) {
+/** Windows over the limit merged into runs per person (next window = next day, or next Monday for monday): 10/13〜10/22, most 31.5 h. */
+export function visaRuns(ws: VisaWindow[], limit = VISA_LIMIT_MIN, mode: VisaWeekMode = 'rolling') {
   const out: { name: string; visa: Visa; from: string; to: string; maxMin: number }[] = []
+  let lastFrom = ''
   for (const w of [...ws].filter((x) => x.minutes > limit).sort((a, b) => a.roster_name.localeCompare(b.roster_name) || a.window_from.localeCompare(b.window_from))) {
     const last = out.at(-1)
-    if (last && last.name === w.roster_name && addDays(last.to, -6) >= addDays(w.window_from, -1)) {
+    if (last && last.name === w.roster_name && w.window_from <= addDays(lastFrom, mode === 'monday' ? 7 : 1)) {
       last.to = w.window_to
       last.maxMin = Math.max(last.maxMin, w.minutes)
     } else out.push({ name: w.roster_name, visa: w.visa, from: w.window_from, to: w.window_to, maxMin: w.minutes })
+    lastFrom = w.window_from
   }
   return out
 }
@@ -202,17 +224,17 @@ export interface VisaFix {
 }
 
 /**
- * Which 7-day windows starting between `from` and `to` are over the limit, and which shifts not started yet (after
+ * Which counted weeks (`mode`) starting between `from` and `to` are over the limit, and which shifts not started yet (after
  * `today` + `nowMin` minutes) to take
  * off so that none is: greedy — each time the shift that removes the most excess (Σ over the windows it is in of
  * min(excess, its length)), ties → in more windows, then the later day (more notice). Hours = 実働 (workedMin) by shift
  * date, as visa_hour_windows.
  */
-export function visaFix(shifts: Assignment[], from: string, to: string, today: string, nowMin = -1, limit = VISA_LIMIT_MIN): VisaFix {
+export function visaFix(shifts: Assignment[], from: string, to: string, today: string, nowMin = -1, limit = VISA_LIMIT_MIN, mode: VisaWeekMode = 'rolling'): VisaFix {
   const len = workedMin
   const weeks = (xs: Assignment[]) => {
     const out: (VisaWeek & { shifts: Assignment[] })[] = []
-    for (let d = from; d <= to; d = addDays(d, 1)) {
+    for (const d of weekStarts(from, to, mode)) {
       const end = addDays(d, 6)
       const inside = xs.filter((a) => a.business_date >= d && a.business_date <= end)
       const minutes = inside.reduce((m, a) => m + len(a), 0)
@@ -281,6 +303,7 @@ export function coverCandidates(
   assignments: (Assignment & { roster_name: string })[],
   names: string[],
   limits: Map<string, number>,
+  mode: VisaWeekMode = 'rolling',
 ): Candidate[] {
   const part = coverPart(change)
   return names
@@ -292,7 +315,7 @@ export function coverCandidates(
       const prev = own.find((a) => !overlaps(a, part) && gap(a) >= 0 && gap(a) <= PREV_GAP_MIN && a.end_min - a.start_min >= LONG_PREV_MIN) ?? null
       const withIt = [...own.filter((a) => !overlaps(a, part)), part]
       const chainMin = chainMinutes(withIt).get(part) ?? part.end_min - part.start_min
-      const weekMin = maxRollingWeek(withIt, change.business_date)
+      const weekMin = maxRollingWeek(withIt, change.business_date, mode)
       const limitMin = limits.get(name) ?? null
       return { name, prev, conflict, chainMin, weekMin, limitMin, overLimit: limitMin !== null && weekMin > limitMin }
     })

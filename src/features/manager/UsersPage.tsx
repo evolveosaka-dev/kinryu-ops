@@ -12,8 +12,9 @@ import type { Profile } from '../../lib/types'
 import { formatShortDate } from '../../domain/time'
 import { VISA_LIMIT_MIN, visaRuns, type Visa } from '../../domain/shiftChange'
 import { cx } from '../../lib/cx'
-import { useStaffLimits, useVisaWindows } from '../shift/changeData'
+import { useStaffLimits, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
 import { ManagerTabs } from './ManagerTabs'
+import { VisaModeCard } from './VisaModeCard'
 
 type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'status' | 'full_name' | 'roster_name' | 'is_test_account' | 'keep_test_data'>>
 
@@ -26,7 +27,7 @@ const selectClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white
 
 type Run = ReturnType<typeof visaRuns>[number]
 
-/** 留学 / 家族滞在: 28 hours in any 7 days in a row; checked → automatic alerts (mail + ダッシュボード). */
+/** 留学 / 家族滞在: 28 hours a week (counted as visa_week_mode); checked → automatic alerts (mail + ダッシュボード). */
 function VisaBox({ rosterName, visa, runs }: { rosterName: string | null; visa: Visa | null; runs: Run[] }) {
   const { t } = useTranslation('manager')
   const queryClient = useQueryClient()
@@ -232,6 +233,7 @@ export function UsersPage() {
   })
   const limits = useStaffLimits()
   const windows = useVisaWindows()
+  const visaMode = useVisaWeekMode().data ?? 'monday'
   const save = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Patch }) => unwrap(await supabase.from('profiles').update(patch).eq('id', id)),
     onSuccess: () => {
@@ -249,7 +251,7 @@ export function UsersPage() {
 
   const takenNames = new Set((users.data ?? []).flatMap((u) => (u.roster_name ? [u.roster_name] : [])))
   const visaOf = new Map((limits.data ?? []).map((l) => [l.roster_name, l.visa]))
-  const runs = visaRuns(windows.data ?? [])
+  const runs = visaRuns(windows.data ?? [], VISA_LIMIT_MIN, visaMode)
   const groups = STATUSES.map((s) => ({ status: s, list: (users.data ?? []).filter((u) => u.status === s) }))
 
   return (
@@ -258,6 +260,7 @@ export function UsersPage() {
       <PageTitle title={t('users.title')} />
       {!isAdmin && <p className="text-xs text-slate-600">{t('users.adminOnly')}</p>}
       {save.error && <ErrorBox message={errorMessage(save.error)} />}
+      <VisaModeCard />
       {groups.map(
         (g) =>
           g.list.length > 0 && (

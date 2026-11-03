@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { attendanceScores, gradeOf, labelOf, type AttendanceEvent } from './attendance'
 import { workedMin } from './breaks'
-import { coverCandidates, coverProblemOf, lateOptions, leaveOptions, maxRollingWeek, noticeMinutes, reasonsFor, reportable, VISA_LIMIT_MIN, visaFix, visaHidden, visaRuns } from './shiftChange'
+import { coverCandidates, coverProblemOf, lateOptions, leaveOptions, maxRollingWeek, mondayOf, weekStarts, noticeMinutes, reasonsFor, reportable, VISA_LIMIT_MIN, visaFix, visaHidden, visaRuns } from './shiftChange'
 import type { Assignment } from './schedule'
 import { addDays } from './time'
 
@@ -184,5 +184,31 @@ describe('visaHidden (a manager hides the 28 h notice)', () => {
     expect(visaHidden({ name: 'ヤミーラ', to: '2026-11-02', maxMin: 36 * 60 }, d)).toBe(false)
     expect(visaHidden({ name: 'ヤミーラ', to: '2026-10-31', maxMin: 44 * 60 }, d)).toBe(false)
     expect(visaHidden({ name: 'ソン', to: '2026-10-31', maxMin: 30 * 60 }, d)).toBe(false)
+  })
+})
+
+describe('週28時間 Monday–Sunday (visa_week_mode monday, 2026-11-03)', () => {
+  // 7-14 (実働 6.25 h) Thu 10/22 … Wed 10/28: 43.75 h in 7 days in a row; weeks 10/19–25 = 25 h, 10/26–11/1 = 18.75 h
+  const xs: Assignment[] = []
+  for (let d = '2026-10-22'; d <= '2026-10-28'; d = addDays(d, 1)) xs.push({ business_date: d, shift: 'early', store_mark: '⑤', start_min: 420, end_min: 840 })
+  it('weeks start on Monday', () => {
+    expect(mondayOf('2026-11-01')).toBe('2026-10-26') // Sunday
+    expect(mondayOf('2026-10-26')).toBe('2026-10-26')
+    expect(weekStarts('2026-10-22', '2026-11-03', 'monday')).toEqual(['2026-10-19', '2026-10-26', '2026-11-02'])
+    expect(weekStarts('2026-10-22', '2026-10-24', 'rolling')).toEqual(['2026-10-22', '2026-10-23', '2026-10-24'])
+  })
+  it('only the Monday–Sunday week of the date counts', () => {
+    expect(maxRollingWeek(xs, '2026-10-25', 'monday')).toBe(4 * 375)
+    expect(maxRollingWeek(xs, '2026-10-26', 'monday')).toBe(3 * 375)
+    expect(maxRollingWeek(xs, '2026-10-25', 'rolling')).toBe(7 * 375)
+    expect(visaFix(xs, '2026-10-19', '2026-10-26', '2026-10-01', -1, VISA_LIMIT_MIN, 'monday')).toEqual({ over: [], remove: [], after: [] })
+    expect(visaFix(xs, '2026-10-16', '2026-10-28', '2026-10-01').over.length).toBeGreaterThan(0)
+  })
+  it('runs join consecutive weeks (next Monday), not weeks apart', () => {
+    const w = (from: string, minutes: number) => ({ roster_name: 'A', visa: 'student' as const, window_from: from, window_to: addDays(from, 6), minutes })
+    expect(visaRuns([w('2026-10-19', 1700), w('2026-10-26', 1800), w('2026-11-09', 1700)], VISA_LIMIT_MIN, 'monday')).toEqual([
+      { name: 'A', visa: 'student', from: '2026-10-19', to: '2026-11-01', maxMin: 1800 },
+      { name: 'A', visa: 'student', from: '2026-11-09', to: '2026-11-15', maxMin: 1700 },
+    ])
   })
 })

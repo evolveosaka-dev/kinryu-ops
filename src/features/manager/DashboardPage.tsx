@@ -17,8 +17,8 @@ import { ForecastCard } from './analysis/ForecastCard'
 import { SalesCompareCard } from './analysis/SalesCompareCard'
 import { ChoreiSlotSheets, DrillSheet, TapStat } from './drill'
 import { avgHow, score25Line, useDrill } from './drillState'
-import { visaRuns } from '../../domain/shiftChange'
-import { useChanges, useVisaWindows } from '../shift/changeData'
+import { VISA_LIMIT_MIN, visaRuns } from '../../domain/shiftChange'
+import { useChanges, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
 import { startAt } from '../../domain/schedule'
 import { today, useIncidents, useIssueStatus, usePeople, useRecords, useSystemStatus, weekOf, type AdminPatrol } from './data'
 import { URGENT_INCIDENTS } from '../../domain/incident'
@@ -99,8 +99,9 @@ export function DashboardPage() {
   const drill = useDrill()
   const me = useMe()
   const visa = useVisaWindows()
+  const visaMode = useVisaWeekMode().data ?? 'monday'
   const visaDismiss = useVisaDismissed(me.id)
-  const visaShown = visaRuns(visa.data ?? []).filter((r) => !visaDismiss.isHidden(r))
+  const visaShown = visaRuns(visa.data ?? [], VISA_LIMIT_MIN, visaMode).filter((r) => !visaDismiss.isHidden(r))
   const system = useSystemStatus()
   const incidents = useIncidents()
   const openIncidents = (incidents.data ?? []).filter((r) => r.status !== 'done')

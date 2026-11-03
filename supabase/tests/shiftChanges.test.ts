@@ -35,6 +35,8 @@ beforeAll(async () => {
     `select (${TODAY} - 40)::text as past, (${TODAY} + 3)::text as d3, (${TODAY} + 5)::text as d5, (${TODAY} + 8)::text as d8`,
   )
   Object.assign(d, row)
+  // the tests below were written for any 7 days in a row; Monday–Sunday (the default since 2026-11-03) has its own block
+  await t.admin(`update public.app_kv set value = 'rolling' where key = 'visa_week_mode'`)
   await assign('ミナミ', d.d3!, 'early', 420, 1020)
   await assign('ヒガシ', d.d3!, 'early', 420, 1020)
   await assign('キタ', d.d5!, 'middle', 1020, 1380)
@@ -228,6 +230,47 @@ describe('代わりの人を指名 + 28 hours everywhere', () => {
     const [rec] = await t.as<{ my_over_min: number | null }>(higashi, `select my_over_min from public.shift_recruits() where id = $1`, [r!.id])
     expect(rec!.my_over_min).toBe(1680 + 420) // + 23-7 (実働 7 h)
     await expect(t.as(higashi, `select public.offer_shift_cover($1)`, [r!.id])).rejects.toThrow(/cover_problem:.*visa/)
+  })
+})
+
+describe('週28時間の数え方: Monday–Sunday or any 7 days in a row (2026-11-03)', () => {
+  // ニシ: 7-14 (実働 6.25 h) Thu–Sun of one week and Mon–Wed of the next = 43.75 h in 7 days in a row,
+  // but 25 h and 18.75 h in the two Monday–Sunday weeks
+  const mode = (m: string) => t.admin(`update public.app_kv set value = $1 where key = 'visa_week_mode'`, [m])
+  let mon = '' // the Monday of the second week
+  let admin = ''
+  beforeAll(async () => {
+    const [r] = await t.admin<{ mon: string }>(`select (date_trunc('week', ${TODAY} + 28))::date::text as mon`)
+    mon = r!.mon
+    for (let k = -4; k <= 2; k++) {
+      const [x] = await t.admin<{ d: string }>(`select ($1::date + $2::int)::text as d`, [mon, k])
+      await assign('ニシ', x!.d, 'early', 420, 840)
+    }
+    await mode('monday')
+    await t.admin(`insert into public.staff_limits (roster_name, visa) values ('ニシ', 'student')`)
+    admin = await t.createUser('owner@example.com')
+    await t.admin(`update public.profiles set status = 'active', role = 'admin' where id = $1`, [admin])
+  })
+  it('monday: one row per Monday, no week over 28 h, no mail', async () => {
+    const w = await t.as<{ window_from: string; minutes: number }>(manager,
+      `select window_from::text, minutes from public.visa_hour_windows($1::date - 4, $1::date + 2) where roster_name = 'ニシ'`, [mon])
+    const [prev] = await t.admin<{ d: string }>(`select ($1::date - 7)::text as d`, [mon])
+    expect(w).toEqual([{ window_from: prev!.d, minutes: 4 * 375 }, { window_from: mon, minutes: 3 * 375 }])
+    const [o] = await t.admin<{ v: unknown }>(`select public.visa_over('ニシ', $1::date + 2, 240) as v`, [mon])
+    expect(o!.v).toBeNull() // 18.75 h + 4 h
+    await t.admin(`select public.check_visa_hours()`)
+    expect(await t.admin(`select 1 from public.notify_events where kind = 'visa_hours' and data->>'roster_name' = 'ニシ'`)).toEqual([])
+  })
+  it('rolling: the same shifts are over; only a system admin switches', async () => {
+    await expect(t.as(manager, `select public.set_visa_week_mode('rolling')`)).rejects.toThrow(/system admins only/)
+    await expect(t.as(admin, `select public.set_visa_week_mode('weekly')`)).rejects.toThrow(/invalid_mode/)
+    await t.as(admin, `select public.set_visa_week_mode('rolling')`)
+    expect((await t.as<{ m: string }>(minami, `select public.visa_week_mode() as m`))[0]!.m).toBe('rolling')
+    const [o] = await t.admin<{ v: { minutes: number } }>(`select public.visa_over('ニシ', $1::date + 2, 0) as v`, [mon])
+    expect(o!.v.minutes).toBe(7 * 375)
+    const mails = await t.admin<{ data: { minutes: number; mode: string } }>(`select data from public.notify_events where kind = 'visa_hours' and data->>'roster_name' = 'ニシ'`)
+    expect(mails.map((m) => [m.data.minutes, m.data.mode])).toEqual([[7 * 375, 'rolling']])
+    await mode('rolling')
   })
 })
 

@@ -3,7 +3,7 @@ import { useMe } from '../../app/auth'
 import { useTranslation } from 'react-i18next'
 import { formatMin } from '../../domain/schedule'
 import type { AttendanceEvent } from '../../domain/attendance'
-import { KIND_ICON, type ChangeKind, type ChangeReason, type CoverProblem, type ShiftChange, type ShiftOffer, type Recruit, type Visa, type VisaWindow } from '../../domain/shiftChange'
+import { KIND_ICON, type ChangeKind, type ChangeReason, type CoverProblem, type ShiftChange, type ShiftOffer, type Recruit, type Visa, type VisaWeekMode, type VisaWindow } from '../../domain/shiftChange'
 import { addDays, tokyoParts } from '../../domain/time'
 import { unwrap } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
@@ -106,11 +106,21 @@ export function useStaffLimits() {
   })
 }
 
-/** Managers: 7-day windows of the people with a visa, from 6 days ago to 6 weeks ahead. */
+/** How a week of the 28-hour rule is counted (app_kv visa_week_mode via RPC; any active user may read it). */
+export function useVisaWeekMode() {
+  return useQuery({
+    queryKey: ['visa_week_mode'],
+    queryFn: async () => unwrap<string>(await supabase.rpc('visa_week_mode')) as VisaWeekMode,
+    staleTime: 5 * 60_000,
+  })
+}
+
+/** Managers: the counted weeks (visa_week_mode) of the people with a visa, from 6 days ago to 6 weeks ahead. */
 export function useVisaWindows() {
   const d = today()
+  const mode = useVisaWeekMode().data
   return useQuery({
-    queryKey: ['admin', 'visa_windows', d],
+    queryKey: ['admin', 'visa_windows', d, mode],
     queryFn: async () => unwrap<VisaWindow[]>(await supabase.rpc('visa_hour_windows', { p_from: addDays(d, -6), p_to: addDays(d, 42) })),
   })
 }

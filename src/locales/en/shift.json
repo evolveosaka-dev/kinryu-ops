@@ -208,14 +208,14 @@
     "namedHint": "Choose this when you agreed with the person. The shift changes when a manager approves.",
     "namedPending": "Named {{name}} — waiting for a manager",
     "designatedYou": "{{name}} named you as the replacement. Waiting for a manager.",
-    "visaBlockedYou": "Taking this shift would make {{h}} h in 7 days in a row, over the 28 h limit (student / dependent visa), so you cannot.",
+    "visaBlockedYou": "Taking this shift would make {{h}} h in the week, over the 28 h limit (student / dependent visa), so you cannot.",
     "homeNamed": "{{name}} named you as the replacement",
     "problem": {
       "self": "You cannot choose yourself.",
       "unknown": "{{name}} is not on the staff list.",
       "busy": "{{name}} works at that time and cannot cover.",
-      "visa": "{{name}} cannot cover: it would make {{h}} h in 7 days in a row ({{from}}–{{to}}), over the 28 h limit (student / dependent visa).",
-      "visa_other": "The swap is not possible: {{name}} would have {{h}} h in 7 days in a row ({{from}}–{{to}}), over the 28 h limit (student / dependent visa)."
+      "visa": "{{name}} cannot cover: it would make {{h}} h in the week ({{from}}–{{to}}), over the 28 h limit (student / dependent visa).",
+      "visa_other": "The swap is not possible: {{name}} would have {{h}} h in the week ({{from}}–{{to}}), over the 28 h limit (student / dependent visa)."
     },
     "availableTitle": "Marked as available (shift request) and not on this shift",
     "availableNone": "Nobody marked this shift as available.",

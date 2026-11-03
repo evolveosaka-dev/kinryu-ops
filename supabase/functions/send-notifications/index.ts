@@ -11,6 +11,7 @@
 //    daily_report_data() (朝礼・巡回・休み連絡・クレーム事故 + open cases), mailed to the recipients with kind 'daily_report'.
 // The cron caller sends x-cron-secret (checked against Vault); managers send their access token.
 import Anthropic from 'npm:@anthropic-ai/sdk'
+import { workedMin } from '../_shared/breaks.ts'
 import { adminClient, env, HttpError, requireUser, serve } from '../_shared/http.ts'
 
 type Admin = ReturnType<typeof adminClient>
@@ -351,9 +352,11 @@ async function renderEvent(admin: Admin, L: Lookup, e: NotifyEvent): Promise<{ s
   if (e.kind === 'visa_hours') {
     const d = e.data
     const visa = d.visa === 'dependent' ? '家族滞在ビザ' : '留学ビザ'
+    // events before 2026-11-03 have no mode: they were counted as any 7 days in a row
+    const week = d.mode === 'monday' ? '1週間（月曜〜日曜）' : '連続7日間'
     const { data: rows } = await admin
       .from('shift_assignments')
-      .select('business_date, shift, store_mark, start_min, end_min')
+      .select('business_date, shift, store_mark, start_min, end_min, original_end_min')
       .eq('roster_name', d.roster_name)
       .gte('business_date', d.from)
       .lte('business_date', d.to)
@@ -361,13 +364,13 @@ async function renderEvent(admin: Admin, L: Lookup, e: NotifyEvent): Promise<{ s
     return {
       subject: `⚠ 週28時間超え: ${d.roster_name}（${visa}） ${day(d.from)}〜${day(d.to)}`,
       lines: [
-        `${d.roster_name}さん（${visa}）のシフトが、連続7日間で28時間を超えています（最大 ${Math.round((d.minutes / 60) * 10) / 10}時間）。`,
+        `${d.roster_name}さん（${visa}）のシフトが、${week}で28時間を超えています（最大 実働${Math.round((d.minutes / 60) * 100) / 100}時間）。`,
         `期間: ${day(d.from)}〜${day(d.to)}`,
         '',
         'この期間のシフト:',
-        ...(rows ?? []).map((r) => `・${day(r.business_date)} ${SHIFT[r.shift] ?? r.shift} ${minText(r.start_min)}–${minText(r.end_min)} ${r.store_mark}（${Math.round(((r.end_min - r.start_min) / 60) * 10) / 10}時間）`),
+        ...(rows ?? []).map((r) => `・${day(r.business_date)} ${SHIFT[r.shift] ?? r.shift} ${minText(r.start_min)}–${minText(r.end_min)} ${r.store_mark}（実働${Math.round((workedMin(r) / 60) * 100) / 100}時間）`),
         '',
-        'シフトを減らすか、代わりの人に入ってもらってください（資格外活動は どの7日間でも28時間まで）。',
+        `シフトを減らすか、代わりの人に入ってもらってください（資格外活動は${week}で28時間まで。実働 = 勤務時間 − 休憩（勤務時間リスト））。`,
       ],
       link: appUrl('/manager'),
     }
