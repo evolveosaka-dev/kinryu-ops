@@ -73,10 +73,7 @@ export function useMonthImported(month: string) {
   return useQuery({
     queryKey: ['shift_assignments', 'imported', month],
     staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const res = await supabase.from('shift_assignments').select('id', { count: 'exact', head: true }).eq('month', month)
-      if (res.error) throw res.error
-      return (res.count ?? 0) > 0
-    },
+    // RPC, not a count: staff (own rows only) and 金龍社 (no rows) cannot count the month through RLS
+    queryFn: async () => unwrap<boolean>(await supabase.rpc('shift_month_imported', { p_month: month })),
   })
 }

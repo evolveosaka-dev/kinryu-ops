@@ -34,6 +34,7 @@ export function SettingsPage() {
     { to: '/manager/users', icon: 'users', label: t('users.title'), sub: t('settings.usersSub') },
     { to: '/manager/roster', icon: 'clipboard', label: t('roster.title'), sub: t('settings.rosterSub') },
     { to: '/manager/shift-import', icon: 'calendar', label: t('shiftImport.title'), sub: t('settings.shiftImportSub') },
+    { to: '/manager/shift-leads', icon: 'users', label: `👑 ${t('leads.title')}`, sub: t('leads.settingsSub') },
     { to: '/manager/shift-requests', icon: 'calendar', label: t('shiftRequests.title'), sub: t('settings.shiftRequestsSub') },
     { to: '/manager/targets', icon: 'chart', label: t('targets.title'), sub: t('settings.targetsSub') },
     { to: '/manager/stock-items', icon: 'clipboard', label: t('stockItems.title'), sub: t('stockItems.sub') },

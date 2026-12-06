@@ -14,7 +14,8 @@
       "staff": "कर्मचारी",
       "manager": "म्यानेजर",
       "admin": "प्रणाली प्रशासक",
-      "test_manager": "परीक्षण म्यानेजर"
+      "test_manager": "परीक्षण म्यानेजर",
+      "visitor": "金龍社 (view only)"
     },
     "canPatrol": "निरीक्षण सदस्य",
     "homeStore": "पसल",
@@ -37,7 +38,13 @@
     "testBadge": "🧪 परीक्षणका लागि (अरूले देख्दैनन्)",
     "testPurged": "रेकर्ड हरेक दिन ४:०० बजे मेटिन्छ",
     "adminOnly": "परीक्षण म्यानेजर वा प्रणाली प्रशासक बनाउन प्रणाली प्रशासकले मात्र सक्छ",
-    "testRoster": "परीक्षण म्यानेजर बनाउँदा सिफ्ट तालिकाको नाम हटाइन्छ (साँचो नाम रहेमा त्यो व्यक्तिको सिफ्ट अरूले देख्न सक्दैनन्)।"
+    "testRoster": "परीक्षण म्यानेजर बनाउँदा सिफ्ट तालिकाको नाम हटाइन्छ (साँचो नाम रहेमा त्यो व्यक्तिको सिफ्ट अरूले देख्न सक्दैनन्)।",
+    "visitor": "金龍社",
+    "canLead": "Can be shift leader",
+    "leadPhone": "Shift leader phone number",
+    "leadPhoneEmpty": "none",
+    "leadPhoneBad": "Please check the phone number",
+    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
   },
   "sync": {
     "tab": "स्प्रेडसिट",
@@ -1563,5 +1570,29 @@
     "save": "यो जोड सेभ गर्नुहोस्",
     "free": "सिफ्ट तालिकासँग नजोडिएका KING OF TIME का मान्छे",
     "refresh": "फेरि स्वतः जोड्नुहोस् (हातले गरेका यथावत्)"
+  },
+  "leads": {
+    "title": "Shift leaders",
+    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
+    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "unset": "Not set (tap to choose)",
+    "offShift": "not working this shift",
+    "noPhone": "no phone number",
+    "noPhoneList": "No phone number: {{names}} (cannot be chosen as shift leader)",
+    "noPhoneHow": "They enter it in Settings, or a manager enters it here:",
+    "nobodyCan": "Nobody can be shift leader yet. Turn on “Can be shift leader” in Users (managers always can).",
+    "fill": "Fill empty shifts with people working them ({{n}})",
+    "filled": "{{n}} shift leaders set",
+    "noShiftTable": "no shift table",
+    "sheetHint": "🟢 = works this shift (either store). People without a phone number cannot be chosen.",
+    "working": "Working this shift",
+    "others": "Others",
+    "clear": "Remove (not set)",
+    "saved": "Saved",
+    "errNoPhone": "This person has no phone number, so they cannot be chosen.",
+    "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
+    "homeMissing": "Shifts without a shift leader ({{n}})"
   }
 }

@@ -6,6 +6,7 @@ import { useToast } from '../../components/Toast'
 import { Button, Card, ErrorBox, TextInput, PageTitle } from '../../components/ui'
 import type { Locale } from '../../domain/types'
 import { supabase } from '../../lib/supabase'
+import { LeadPhoneCard } from '../lead/LeadParts'
 import { PushSettings } from './PushSettings'
 
 export function ProfilePage() {
@@ -32,7 +33,8 @@ export function ProfilePage() {
           {t('action.save')}
         </Button>
       </Card>
-      <PushSettings />
+      <LeadPhoneCard />
+      {me.role !== 'visitor' && <PushSettings />}
       <Card className="flex flex-col gap-2">
         <LanguageSelect onChange={(locale) => update({ locale })} />
       </Card>
@@ -43,8 +45,9 @@ export function ProfilePage() {
         <p className="text-xs text-slate-600">{t('fullName.note')}</p>
         <p>{t('auth.email')}：{me.email}</p>
         <p>
-          {t('profile.role')}：{me.role}
+          {t('profile.role')}：{me.role === 'visitor' ? t('visitor.role') : me.role}
           {me.can_patrol && ` / ${t('profile.patroller')}`}
+          {me.can_lead_shift && ` / 👑 ${t('lead.title')}`}
         </p>
       </Card>
       {error && <ErrorBox message={error} />}

@@ -90,7 +90,11 @@
     "body1": "Records in this app (meeting records and patrol checks) are used to improve customer service and to keep track of patrol time.",
     "body2": "Only company managers can see the records. Do not enter customer information. Photos and videos are saved in the company’s Google Drive. Do not film customers’ faces. Text written in other languages is sent to an external translation service (Anthropic) to be translated into Japanese.",
     "body3": "Records are used only inside the company and are not deleted.",
-    "accept": "I understand"
+    "accept": "I understand",
+    "updated": "This notice has changed. Please read it again.",
+    "body4": "However, the work schedule (names and times) and the name and phone number of the shift leader (シフト担当) can also be seen by 金龍社, the company that runs the stores. They cannot see 朝礼 / patrol records or reasons for absence.",
+    "visitor1": "In this app you can see the work schedule of both stores and the shift leader (name and phone number) of each shift.",
+    "visitor2": "Use staff names and phone numbers only for store business and do not pass them on. Phone numbers are shown only for the leaders of the current and the next shift."
   },
   "home": {
     "hello": "Hello, {{name}}",
@@ -794,5 +798,36 @@
     "worked": "Worked",
     "other": "Times not in the list (extended shift, leaving early, …): the larger of the original shift's break and the legal minimum.\nLegal minimum: over 6 h → 45 min, over 8 h → 1 h, up to 6 h → none.",
     "unit": "(h:min)"
+  },
+  "lead": {
+    "title": "Shift leader",
+    "none": "No shift leader for {{shift}} yet",
+    "phoneTitle": "Shift leader phone number",
+    "phoneBody": "When you are shift leader, 金龍社 calls this number in an emergency. 金龍社 only sees the numbers of the leaders of the current and the next shift.",
+    "phoneLabel": "Phone number",
+    "phoneHint": "e.g. 090-1234-5678",
+    "phoneInvalid": "Please check the phone number",
+    "phoneNeeded": "You are shift leader on a coming shift, so the number cannot be deleted (you can change it).",
+    "homeNow": "You are the shift leader of {{shift}} now (both stores)",
+    "homeNext": "You are shift leader on {{day}} {{shift}} (both stores)",
+    "homeBody": "You take the calls and messages from 金龍社. Please keep your phone with you.",
+    "homeAlso": "Also",
+    "homeNoPhone": "No phone number yet. Tap here to add it"
+  },
+  "visitor": {
+    "role": "金龍社",
+    "navLeads": "Leaders",
+    "navShifts": "All shifts",
+    "title": "Shift leaders",
+    "subtitle": "The leader of each shift takes contacts for both stores (御堂筋店・千日前店).",
+    "now": "Now",
+    "next": "Next shift",
+    "bothStores": "both stores",
+    "call": "Call ({{phone}})",
+    "noPhone": "No phone number registered yet",
+    "notSet": "No shift leader yet",
+    "notSetShort": "Not set",
+    "phoneNote": "Phone numbers are shown only for the leaders of the current and the next shift. Please use them in an emergency.",
+    "week": "Coming shift leaders"
   }
 }

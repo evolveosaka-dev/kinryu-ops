@@ -23,6 +23,12 @@ export interface Profile {
   can_patrol: boolean
   status: ProfileStatus
   privacy_accepted_at: string | null
+  /** version of the privacy notice accepted (2 = shown to 金龍社 too) */
+  privacy_version?: number | null
+  /** may be シフト担当 (managers may always) */
+  can_lead_shift?: boolean
+  /** phone 金龍社 calls in an emergency while this person is シフト担当 */
+  lead_phone?: string | null
   home_store_id: string | null
   /** name used in the shift workbook (e.g. バンダラ); set by managers */
   roster_name: string | null

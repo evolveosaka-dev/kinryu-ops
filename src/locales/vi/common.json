@@ -90,7 +90,11 @@
     "body1": "Dữ liệu trong app (biên bản họp ca, phiếu tuần tra) dùng để cải thiện phục vụ khách và quản lý thời gian tuần tra.",
     "body2": "Chỉ quản lý của công ty mới xem được. Không nhập thông tin khách hàng. Ảnh và video được lưu trên Google Drive của công ty. Không chụp/quay mặt khách hàng. Nội dung viết bằng ngôn ngữ khác tiếng Nhật sẽ được gửi tới dịch vụ dịch bên ngoài (Anthropic) để dịch sang tiếng Nhật.",
     "body3": "Dữ liệu chỉ dùng trong công ty và không bị xóa.",
-    "accept": "Tôi đã hiểu"
+    "accept": "Tôi đã hiểu",
+    "updated": "Nội dung thông báo đã thay đổi. Vui lòng đọc lại.",
+    "body4": "Tuy nhiên, lịch làm việc (tên, giờ) và tên, số điện thoại của người phụ trách ca (シフト担当) cũng được công ty vận hành cửa hàng 金龍社 xem. 金龍社 không xem được biên bản họp ca, tuần tra hay lý do nghỉ.",
+    "visitor1": "Trong app này, bạn xem được lịch làm việc của hai cửa hàng và người phụ trách từng ca (tên, số điện thoại).",
+    "visitor2": "Chỉ dùng tên và số điện thoại của nhân viên cho công việc cửa hàng, không cho người khác biết. Số điện thoại chỉ hiện cho người phụ trách ca hiện tại và ca tiếp theo."
   },
   "home": {
     "hello": "Chào {{name}}",
@@ -794,5 +798,36 @@
     "worked": "Thực làm",
     "other": "Giờ không có trong bảng (kéo dài ca, về sớm, …): lấy giờ nghỉ nào nhiều hơn giữa giờ nghỉ của ca gốc và mức tối thiểu theo luật.\nMức tối thiểu theo luật: trên 6 giờ → 45 phút, trên 8 giờ → 1 giờ, đến 6 giờ → không có.",
     "unit": "(giờ:phút)"
+  },
+  "lead": {
+    "title": "Phụ trách ca",
+    "none": "Ca {{shift}} chưa có người phụ trách",
+    "phoneTitle": "Số điện thoại phụ trách ca",
+    "phoneBody": "Khi bạn phụ trách ca, 金龍社 sẽ gọi số này khi khẩn cấp. 金龍社 chỉ thấy số của người phụ trách ca hiện tại và ca tiếp theo.",
+    "phoneLabel": "Số điện thoại",
+    "phoneHint": "Ví dụ: 090-1234-5678",
+    "phoneInvalid": "Hãy kiểm tra lại số điện thoại",
+    "phoneNeeded": "Bạn có lịch phụ trách ca nên không xóa được số điện thoại (có thể sửa).",
+    "homeNow": "Bây giờ bạn là người phụ trách ca {{shift}} (cả hai cửa hàng)",
+    "homeNext": "{{day}} ca {{shift}}: bạn là người phụ trách ca (cả hai cửa hàng)",
+    "homeBody": "Bạn nhận liên lạc từ 金龍社. Hãy luôn mang theo điện thoại.",
+    "homeAlso": "Lịch khác",
+    "homeNoPhone": "Chưa có số điện thoại. Bấm vào đây để nhập"
+  },
+  "visitor": {
+    "role": "金龍社",
+    "navLeads": "Phụ trách ca",
+    "navShifts": "Lịch các cửa hàng",
+    "title": "Phụ trách ca",
+    "subtitle": "Người phụ trách mỗi ca nhận liên lạc cho cả hai cửa hàng (御堂筋店・千日前店).",
+    "now": "Ca hiện tại",
+    "next": "Ca tiếp theo",
+    "bothStores": "cả hai cửa hàng",
+    "call": "Gọi điện ({{phone}})",
+    "noPhone": "Chưa đăng ký số điện thoại",
+    "notSet": "Chưa có người phụ trách ca",
+    "notSetShort": "Chưa có",
+    "phoneNote": "Số điện thoại chỉ hiện cho người phụ trách ca hiện tại và ca tiếp theo. Hãy dùng khi khẩn cấp.",
+    "week": "Phụ trách các ca sắp tới"
   }
 }

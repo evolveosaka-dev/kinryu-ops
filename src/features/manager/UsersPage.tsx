@@ -14,15 +14,17 @@ import { VISA_LIMIT_MIN, visaRuns, type Visa } from '../../domain/shiftChange'
 import { cx } from '../../lib/cx'
 import { useStaffLimits, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
 import { ManagerTabs } from './ManagerTabs'
+import { isValidPhone, normalizePhone } from '../../domain/shiftLead'
 import { VisaModeCard } from './VisaModeCard'
 
-type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'status' | 'full_name' | 'roster_name' | 'is_test_account' | 'keep_test_data'>>
+type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'can_lead_shift' | 'lead_phone' | 'status' | 'full_name' | 'roster_name' | 'is_test_account' | 'keep_test_data'>>
 
 /** テスト管理者 = role manager + is_test_account (+ keep_test_data); only a システム管理者 gives it or admin */
 type RoleChoice = Role | 'test_manager'
-const ROLES: RoleChoice[] = ['staff', 'manager', 'test_manager', 'admin']
+// visitor = 金龍社 (2026-12-06): sees only 全店舗シフト and シフト担当
+const ROLES: RoleChoice[] = ['staff', 'manager', 'test_manager', 'admin', 'visitor']
 const ADMIN_ONLY = new Set<RoleChoice>(['test_manager', 'admin'])
-const STATUSES: ProfileStatus[] = ['pending', 'active', 'inactive', 'rejected']
+const STATUSES: ProfileStatus[] = ['pending', 'active', 'visitor', 'inactive', 'rejected']
 const selectClass = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm'
 
 type Run = ReturnType<typeof visaRuns>[number]
@@ -104,8 +106,14 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
       r === 'test_manager'
         ? // a real shift-table name would hide that person's shifts from everyone → cleared
           { ...draft, role: 'manager', is_test_account: true, keep_test_data: user.is_test_account ? user.keep_test_data : true, roster_name: user.is_test_account ? v.roster_name : null }
-        : { ...draft, role: r, is_test_account: false, keep_test_data: false },
+        : r === 'visitor'
+          ? // 金龍社: no shift-table name or staff rights (the database clears them too)
+            { ...draft, role: r, is_test_account: false, keep_test_data: false, roster_name: null, can_patrol: false, can_lead_shift: false, status: v.status === 'active' ? 'visitor' : v.status }
+          : { ...draft, role: r, is_test_account: false, keep_test_data: false, ...(v.status === 'visitor' ? { status: 'active' as const } : {}) },
     )
+  const isVisitor = v.role === 'visitor'
+  const phone = v.lead_phone ? normalizePhone(v.lead_phone) : null
+  const phoneBad = Boolean(v.lead_phone?.trim()) && !(phone && isValidPhone(phone))
   const dirty = Object.keys(draft).length > 0
 
   return (
@@ -146,7 +154,7 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
         <label className="text-xs font-bold text-slate-600">
           {t('users.status')}
           <select className={selectClass} value={v.status} disabled={isSelf} onChange={(e) => setDraft({ ...draft, status: e.target.value as ProfileStatus })}>
-            {STATUSES.map((s) => (
+            {STATUSES.filter((s) => (isVisitor ? s !== 'active' : s !== 'visitor')).map((s) => (
               <option key={s} value={s}>
                 {t(`users.${s}`)}
               </option>
@@ -168,10 +176,32 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
             ))}
           </select>
         </label>
-        <Checkbox checked={v.can_patrol} onChange={(can_patrol) => setDraft({ ...draft, can_patrol })}>
-          {t('users.canPatrol')}
-        </Checkbox>
+        {!isVisitor && (
+          <Checkbox checked={v.can_patrol} onChange={(can_patrol) => setDraft({ ...draft, can_patrol })}>
+            {t('users.canPatrol')}
+          </Checkbox>
+        )}
+        {!isVisitor && (
+          <Checkbox checked={Boolean(v.can_lead_shift)} onChange={(can_lead_shift) => setDraft({ ...draft, can_lead_shift })}>
+            👑 {t('users.canLead')}
+          </Checkbox>
+        )}
       </div>
+      {isVisitor && <p className="rounded-lg bg-sky-50 p-2 text-xs font-bold text-sky-900">{t('users.visitorNote')}</p>}
+      {!isVisitor && (v.can_lead_shift || v.role === 'manager' || v.role === 'admin') && (
+        <label className="text-xs font-bold text-slate-600">
+          📞 {t('users.leadPhone')}
+          <input
+            className={cx(selectClass, phoneBad && 'border-red-500')}
+            type="tel"
+            inputMode="tel"
+            value={v.lead_phone ?? ''}
+            placeholder={t('users.leadPhoneEmpty')}
+            onChange={(e) => setDraft({ ...draft, lead_phone: e.target.value })}
+          />
+          {phoneBad && <span className="text-red-700">{t('users.leadPhoneBad')}</span>}
+        </label>
+      )}
       {draft.is_test_account && !user.is_test_account && user.roster_name && (
         <p className="rounded-lg bg-amber-50 p-2 text-xs font-bold text-amber-900">⚠ {t('users.testRoster')}</p>
       )}
@@ -203,9 +233,10 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
         {dirty && (
           <Button
             className="flex-1"
-            disabled={draft.full_name !== undefined && (draft.full_name ?? '').trim().length < 2}
+            disabled={(draft.full_name !== undefined && (draft.full_name ?? '').trim().length < 2) || phoneBad}
             onClick={() => {
-              onSave(draft.full_name !== undefined ? { ...draft, full_name: (draft.full_name ?? '').trim() } : draft)
+              const patch = draft.lead_phone !== undefined ? { ...draft, lead_phone: phone } : draft
+              onSave(draft.full_name !== undefined ? { ...patch, full_name: (draft.full_name ?? '').trim() } : patch)
               setDraft({})
             }}
           >

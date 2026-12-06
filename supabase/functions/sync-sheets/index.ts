@@ -79,7 +79,7 @@ const BACKUP_TABLES = [
   'attachments', 'shift_requests', 'shift_assignments', 'duty_assignments', 'shift_changes', 'shift_offers', 'staff_limits',
   'attendance_overrides', 'stock_items', 'stock_events', 'sales_reports', 'sales_report_log', 'daily_sales', 'incidents',
   'emergency_contacts', 'emergency_contact_log', 'lost_items', 'lost_item_comments', 'equipment_registry', 'incident_events', 'incident_costs',
-  'learn_items', 'notify_recipients', 'ai_reports', 'audit_log',
+  'learn_items', 'notify_recipients', 'ai_reports', 'audit_log', 'shift_leads',
   'payroll_rates', 'payroll_staff', 'payroll_inputs', 'payroll_sources', 'payroll_closings', 'payroll_files',
 ]
 const KEEP_DAYS = 84

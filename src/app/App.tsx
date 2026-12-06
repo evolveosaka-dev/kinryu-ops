@@ -13,6 +13,8 @@ import { ProfilePage } from '../features/profile/ProfilePage'
 import { errorMessage } from '../lib/format'
 import { isConfigured, supabase } from '../lib/supabase'
 import { STAFF_ISSUES_ENABLED } from '../domain/issues'
+import { PRIVACY_VERSION } from '../domain/shiftLead'
+import { VisitorRoutes } from '../features/visitor/VisitorApp'
 import { useAuth } from './auth'
 import { HomePage } from './HomePage'
 import { Layout } from './Layout'
@@ -34,6 +36,7 @@ const SyncPage = page(() => import('../features/manager/SyncPage'), 'SyncPage')
 const NotifyPage = page(() => import('../features/manager/NotifyPage'), 'NotifyPage')
 const ShiftRequestsAdminPage = page(() => import('../features/manager/ShiftRequestsAdminPage'), 'ShiftRequestsAdminPage')
 const ShiftImportPage = page(() => import('../features/manager/ShiftImportPage'), 'ShiftImportPage')
+const ShiftLeadsPage = page(() => import('../features/lead/ShiftLeadsPage'), 'ShiftLeadsPage')
 const SchedulePage = page(() => import('../features/schedule/SchedulePage'), 'SchedulePage')
 const AllShiftsPage = page(() => import('../features/schedule/AllShiftsPage'), 'AllShiftsPage')
 const ManualListPage = page(() => import('../features/learn/LearnListPage'), 'ManualListPage')
@@ -89,7 +92,9 @@ function Gate() {
   if (profile.status === 'rejected') return <RejectedPage />
   if (!profile.full_name) return <FullNamePage />
   if (profile.status === 'pending') return <PendingPage />
-  if (!profile.privacy_accepted_at) return <PrivacyPage />
+  // version 2 (2026-12-06): 金龍社 sees the schedule and the シフト担当's phone → everyone accepts again
+  if (!profile.privacy_accepted_at || (profile.privacy_version ?? 0) < PRIVACY_VERSION) return <PrivacyPage />
+  if (profile.status === 'visitor') return <VisitorRoutes />
 
   return (
     <Suspense fallback={<Spinner />}>
@@ -143,6 +148,7 @@ function Gate() {
             <Route path="notify" element={<NotifyPage />} />
             <Route path="shift-requests" element={<ShiftRequestsAdminPage />} />
             <Route path="shift-import" element={<ShiftImportPage />} />
+            <Route path="shift-leads" element={<ShiftLeadsPage />} />
           </Route>
         )}
         <Route path="*" element={<Navigate to="/" replace />} />

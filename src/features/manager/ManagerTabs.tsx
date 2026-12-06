@@ -5,7 +5,7 @@ import { cx } from '../../lib/cx'
 import { useFillTargets } from './useFillTargets'
 import { useIsPayrollAdmin } from './payroll/data'
 
-const SETTINGS_PATHS = ['/manager/settings', '/manager/users', '/manager/roster', '/manager/sync', '/manager/system', '/manager/targets', '/manager/shift-requests', '/manager/shift-import', '/manager/stock-items', '/manager/notify', '/manager/emergency-contacts', '/manager/equipment']
+const SETTINGS_PATHS = ['/manager/settings', '/manager/users', '/manager/roster', '/manager/sync', '/manager/system', '/manager/targets', '/manager/shift-requests', '/manager/shift-import', '/manager/shift-leads', '/manager/stock-items', '/manager/notify', '/manager/emergency-contacts', '/manager/equipment']
 
 export function ManagerTabs() {
   const { t } = useTranslation('manager')

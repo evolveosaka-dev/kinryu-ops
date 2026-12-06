@@ -4,6 +4,7 @@ import { useAuth, useMe } from '../../app/auth'
 import { LanguageSelect } from '../../components/LanguageSelect'
 import { useToast } from '../../components/Toast'
 import { Button, Card, ErrorBox, TextInput } from '../../components/ui'
+import { PRIVACY_VERSION } from '../../domain/shiftLead'
 import { currentLocale } from '../../i18n'
 import { supabase } from '../../lib/supabase'
 
@@ -161,7 +162,7 @@ export function PrivacyPage() {
   const accept = async () => {
     const { error: e } = await supabase
       .from('profiles')
-      .update({ privacy_accepted_at: new Date().toISOString() })
+      .update({ privacy_accepted_at: new Date().toISOString(), privacy_version: PRIVACY_VERSION })
       .eq('id', me.id)
     if (e) return setError(e.message)
     void refreshProfile()
@@ -171,9 +172,20 @@ export function PrivacyPage() {
     <GateShell>
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{t('privacy.title')}</h2>
-        <p>{t('privacy.body1')}</p>
-        <p>{t('privacy.body2')}</p>
-        <p>{t('privacy.body3')}</p>
+        {me.role === 'visitor' ? (
+          <>
+            <p>{t('privacy.visitor1')}</p>
+            <p>{t('privacy.visitor2')}</p>
+          </>
+        ) : (
+          <>
+            {me.privacy_accepted_at && <p className="rounded-lg bg-amber-50 p-2 font-bold text-amber-950">{t('privacy.updated')}</p>}
+            <p>{t('privacy.body1')}</p>
+            <p>{t('privacy.body2')}</p>
+            <p className="font-bold">{t('privacy.body4')}</p>
+            <p>{t('privacy.body3')}</p>
+          </>
+        )}
         {error && <ErrorBox message={error} />}
         <Button onClick={accept}>{t('privacy.accept')}</Button>
       </Card>
