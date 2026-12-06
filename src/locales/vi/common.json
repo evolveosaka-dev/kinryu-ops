@@ -850,7 +850,7 @@
     "search": "Tìm theo tên",
     "noticeTitle": "Cách dùng \"Liên lạc\"",
     "notice1": "Tin nhắn cá nhân chỉ 2 người đọc được. Quản lý cũng không đọc được.",
-    "notice2": "Tin nhắn nhóm: thành viên và quản lý đọc được.",
+    "notice2": "Nhóm dùng để quản lý thông báo. Thành viên và quản lý đọc được. Muốn trả lời hay hỏi, hãy gửi tin nhắn cá nhân.",
     "notice3": "Tin nhắn bằng ngôn ngữ khác được dịch bằng AI (Anthropic).",
     "notice4": "Trong 1 phút sau khi gửi có thể sửa hoặc thu hồi. Công ty lưu nội dung cũ nhưng app không hiển thị.",
     "edited": "đã sửa",
@@ -869,6 +869,7 @@
     "editing": "Đang sửa tin nhắn",
     "placeholder": "Nhập tin nhắn",
     "save": "Lưu",
-    "send": "Gửi"
+    "send": "Gửi",
+    "groupReadOnly": "Chỉ quản lý mới gửi được vào nhóm."
   }
 }

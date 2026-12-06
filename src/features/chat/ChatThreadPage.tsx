@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { useMe } from '../../app/auth'
+import { useAuth, useMe } from '../../app/auth'
 import { ErrorBox, Spinner } from '../../components/ui'
 import { currentLocale } from '../../i18n'
 import { cx } from '../../lib/cx'
@@ -83,6 +83,7 @@ export function ChatThreadPage() {
   const { t, i18n } = useTranslation()
   const { id = '' } = useParams()
   const me = useMe()
+  const { isManager } = useAuth()
   const queryClient = useQueryClient()
   const inbox = useInbox()
   const title = useThreadTitle()
@@ -135,7 +136,7 @@ export function ChatThreadPage() {
       }
       setText('')
     } catch (e) {
-      setError(/too_late/.test(errorMessage(e)) ? t('chat.tooLate') : errorMessage(e))
+      setError(/too_late/.test(errorMessage(e)) ? t('chat.tooLate') : /groups_managers_only/.test(errorMessage(e)) ? t('chat.groupReadOnly') : errorMessage(e))
     }
   }
   const recall = (m: ChatMessage) =>
@@ -187,6 +188,8 @@ export function ChatThreadPage() {
 
       {thread?.kind === 'dm' && thread.other_active === false ? (
         <p className="rounded-xl bg-slate-100 p-3 text-center text-sm text-muted">{t('chat.leftCannotSend')}</p>
+      ) : group && !isManager ? (
+        <p className="rounded-xl bg-slate-100 p-3 text-center text-sm text-muted">📢 {t('chat.groupReadOnly')}</p>
       ) : (
         <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex flex-col gap-1 border-t border-line bg-white/95 px-3 py-2 backdrop-blur">
           {editing && (

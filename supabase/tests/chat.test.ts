@@ -84,18 +84,18 @@ describe('連絡', () => {
   })
 
   it('edit / recall within 1 minute, by the author only; the old text is kept but hidden', async () => {
-    const company = (await inbox(aki)).find((r) => r.kind === 'company')!.id
-    const id = await send(aki, company, 'まちがい')
+    const dm = (await t.as<{ id: string }>(aki, `select public.chat_open_dm($1) as id`, [ben]))[0]!.id
+    const id = await send(aki, dm, 'まちがい')
     await expect(t.as(ben, `select public.chat_change($1, 'x')`, [id])).rejects.toThrow(/not your message/)
     await t.as(aki, `select public.chat_change($1, '正しい')`, [id])
-    expect((await msgs(ben, company))[0]!.body).toBe('正しい')
+    expect((await msgs(ben, dm))[0]!.body).toBe('正しい')
     await t.as(aki, `select public.chat_change($1, null)`, [id])
-    const [m] = await msgs(ben, company)
+    const [m] = await msgs(ben, dm)
     expect(m!.body).toBe('')
     expect(m!.recalled_at).not.toBeNull()
     expect(await t.as(ben, `select body from public.chat_messages where id = $1`, [id])).toEqual([{ body: '' }])
     expect((await t.admin<{ body: string }>(`select body from public.chat_revisions where message_id = $1 order by at`, [id])).map((r) => r.body)).toEqual(['まちがい', '正しい'])
-    const late = await send(aki, company, 'あとで')
+    const late = await send(aki, dm, 'あとで')
     await t.admin(`update public.chat_messages set created_at = now() - interval '61 seconds' where id = $1`, [late])
     await expect(t.as(aki, `select public.chat_change($1, 'x')`, [late])).rejects.toThrow(/too_late/)
   })
@@ -107,13 +107,25 @@ describe('連絡', () => {
     await expect(send(tester, company, 'x')).rejects.toThrow(/read only/)
   })
 
+  it('staff write only 1-to-1 (staff or managers); groups are for managers only', async () => {
+    const rows = await inbox(aki)
+    for (const kind of ['company', 'store', 'shift']) {
+      const id = rows.find((r) => r.kind === kind)!.id
+      await expect(send(aki, id, 'グループへ')).rejects.toThrow(/groups_managers_only/)
+      expect(await send(boss, id, '管理者から')).toBeTruthy()
+    }
+    const toBoss = (await t.as<{ id: string }>(aki, `select public.chat_open_dm($1) as id`, [boss]))[0]!.id
+    expect(await send(aki, toBoss, '相談があります')).toBeTruthy()
+    await expect(t.as(aki, `select public.chat_open_dm($1)`, [visitor])).rejects.toThrow(/bad_person/)
+  })
+
   it('a retry with the same client id saves once; empty text is refused', async () => {
-    const company = (await inbox(ben)).find((r) => r.kind === 'company')!.id
+    const dm = (await t.as<{ id: string }>(ben, `select public.chat_open_dm($1) as id`, [aki]))[0]!.id
     const cid = '00000000-0000-4000-8000-000000000001'
-    const a = await t.as<{ id: string }>(ben, `select public.chat_send($1, 'x', $2) as id`, [company, cid])
-    const b = await t.as<{ id: string }>(ben, `select public.chat_send($1, 'x', $2) as id`, [company, cid])
+    const a = await t.as<{ id: string }>(ben, `select public.chat_send($1, 'x', $2) as id`, [dm, cid])
+    const b = await t.as<{ id: string }>(ben, `select public.chat_send($1, 'x', $2) as id`, [dm, cid])
     expect(a[0]!.id).toBe(b[0]!.id)
-    await expect(send(ben, company, '   ')).rejects.toThrow(/bad body/)
+    await expect(send(ben, dm, '   ')).rejects.toThrow(/bad body/)
     expect(today).not.toBe('')
   })
 })

@@ -850,7 +850,7 @@
     "search": "Search by name",
     "noticeTitle": "How \"Messages\" works",
     "notice1": "Personal messages can be read only by the two people. Managers cannot read them.",
-    "notice2": "Group messages can be read by the members and managers.",
+    "notice2": "Groups are for notices from managers. Members and managers can read them. To reply or ask, send a personal message.",
     "notice3": "Messages in other languages are translated by AI (Anthropic).",
     "notice4": "For 1 minute after sending you can edit or recall a message. The company keeps the earlier text, but the app does not show it.",
     "edited": "edited",
@@ -869,6 +869,7 @@
     "editing": "Editing a message",
     "placeholder": "Type a message",
     "save": "Save",
-    "send": "Send"
+    "send": "Send",
+    "groupReadOnly": "Only managers can post in groups."
   }
 }
