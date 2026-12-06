@@ -37,6 +37,8 @@ const NotifyPage = page(() => import('../features/manager/NotifyPage'), 'NotifyP
 const ShiftRequestsAdminPage = page(() => import('../features/manager/ShiftRequestsAdminPage'), 'ShiftRequestsAdminPage')
 const ShiftImportPage = page(() => import('../features/manager/ShiftImportPage'), 'ShiftImportPage')
 const ShiftLeadsPage = page(() => import('../features/lead/ShiftLeadsPage'), 'ShiftLeadsPage')
+const ChatListPage = page(() => import('../features/chat/ChatListPage'), 'ChatListPage')
+const ChatThreadPage = page(() => import('../features/chat/ChatThreadPage'), 'ChatThreadPage')
 const SchedulePage = page(() => import('../features/schedule/SchedulePage'), 'SchedulePage')
 const AllShiftsPage = page(() => import('../features/schedule/AllShiftsPage'), 'AllShiftsPage')
 const ManualListPage = page(() => import('../features/learn/LearnListPage'), 'ManualListPage')
@@ -113,6 +115,8 @@ function Gate() {
         <Route path="sales" element={<SalesPage />} />
         <Route path="all-shifts" element={<AllShiftsPage />} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="chat" element={<ChatListPage />} />
+        <Route path="chat/:id" element={<ChatThreadPage />} />
         <Route path="learn/manual" element={<ManualListPage />} />
         <Route path="learn/videos" element={<VideoListPage />} />
         <Route path="learn/skills" element={<SkillsPage />} />

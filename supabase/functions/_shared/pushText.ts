@@ -320,6 +320,8 @@ export const PUSH_LABELS: Record<PushLocale, { shift: Record<string, string>; ch
 
 export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
   "ja": {
+    "chat": ["💬 {author}さん", "{body}"],
+    "chat_group": ["💬 {group}・{author}さん", "{body}"],
     "dow": [
       "日",
       "月",
@@ -439,6 +441,8 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     ]
   },
   "en": {
+    "chat": ["💬 {author}", "{body}"],
+    "chat_group": ["💬 {group} · {author}", "{body}"],
     "dow": [
       "Sun",
       "Mon",
@@ -558,6 +562,8 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     ]
   },
   "vi": {
+    "chat": ["💬 {author}", "{body}"],
+    "chat_group": ["💬 {group} · {author}", "{body}"],
     "dow": [
       "CN",
       "T2",
@@ -677,6 +683,8 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     ]
   },
   "ne": {
+    "chat": ["💬 {author}", "{body}"],
+    "chat_group": ["💬 {group} · {author}", "{body}"],
     "dow": [
       "आइत",
       "सोम",
@@ -796,6 +804,8 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     ]
   },
   "si": {
+    "chat": ["💬 {author}", "{body}"],
+    "chat_group": ["💬 {group} · {author}", "{body}"],
     "dow": [
       "ඉරි",
       "සඳු",
@@ -915,6 +925,8 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     ]
   },
   "my": {
+    "chat": ["💬 {author}", "{body}"],
+    "chat_group": ["💬 {group} · {author}", "{body}"],
     "dow": [
       "တနင်္ဂနွေ",
       "တနင်္လာ",
@@ -1181,6 +1193,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
     deadline: str('deadline'),
     author: str('author'),
     body: str('body'),
+    group: str('group'),
     actor: str('actor'),
     assignee: str('assignee'),
     desc: str('desc'),
@@ -1203,6 +1216,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
         : 'mgr_report'
     : kind === 'mgr_incident' ? (data.event === 'overdue' ? 'mgr_overdue' : 'mgr_created')
     : kind === 'shift_request' ? (data.last ? 'shift_request_last' : 'shift_request')
+    : kind === 'chat' ? (data.group ? 'chat_group' : 'chat')
     : kind === 'inc_step' ? (data.event === 'assign' ? (data.you ? 'inc_assign_you' : 'inc_assign') : data.event === 'comment' ? 'inc_comment' : 'inc_state')
     : kind
   const [title, body] = t[key] ?? t.test!

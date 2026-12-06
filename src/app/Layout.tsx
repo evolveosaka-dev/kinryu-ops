@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { UploadStatus } from '../features/attachments/UploadStatus'
 import { useUnreadComments } from '../features/comments/Comments'
+import { unreadTotal, useChatRealtime, useInbox } from '../features/chat/data'
 import { cx } from '../lib/cx'
 import { syncPush } from '../lib/push'
 import { familyName } from '../lib/format'
@@ -13,6 +14,8 @@ export function Layout() {
   const { canPatrol, isManager, profile } = useAuth()
   const unread = useUnreadComments().data?.total ?? 0
   const userId = profile?.id
+  const chatUnread = unreadTotal(useInbox().data)
+  useChatRealtime(userId)
 
   // web push: keep this phone saved under the signed-in person (failures only mean no notifications)
   useEffect(() => {
@@ -26,7 +29,7 @@ export function Layout() {
     ...(canPatrol ? [{ to: '/patrol', icon: '🔍', label: t('nav.patrol') }] : []),
     { to: '/history', icon: '🗂️', label: t('nav.history'), badge: unread },
     ...(isManager ? [{ to: '/manager', icon: '📊', label: t('nav.manager') }] : []),
-    { to: '/profile', icon: '⚙️', label: t('nav.profile') },
+    { to: '/chat', icon: '💬', label: t('nav.chat'), badge: chatUnread },
   ]
 
   return (
