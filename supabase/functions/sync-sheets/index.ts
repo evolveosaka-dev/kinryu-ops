@@ -84,6 +84,15 @@ const BACKUP_TABLES = [
 ]
 const KEEP_DAYS = 84
 
+// 連絡 (owner 2026-12-07): only group messages are backed up — 1-to-1 messages never leave the database.
+// [file name, table, select (inner join to the thread), column holding the thread kind]
+const CHAT_GROUP_TABLES: [string, string, string, string][] = [
+  ['chat_threads', 'chat_threads', '*', 'kind'],
+  ['chat_messages', 'chat_messages', '*, chat_threads!inner(kind)', 'chat_threads.kind'],
+  ['chat_revisions', 'chat_revisions', '*, chat_messages!inner(chat_threads!inner(kind))', 'chat_messages.chat_threads.kind'],
+  ['chat_reads', 'chat_reads', '*, chat_threads!inner(kind)', 'chat_threads.kind'],
+]
+
 async function gzipJson(value: unknown): Promise<Uint8Array> {
   const stream = new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
@@ -105,12 +114,15 @@ async function uploadFile(folderId: string, name: string, bytes: Uint8Array) {
   if (!res.ok) throw new HttpError(502, `drive upload ${res.status}: ${(await res.text()).slice(0, 200)}`)
 }
 
-async function allRows(admin: ReturnType<typeof adminClient>, table: string) {
+async function allRows(admin: ReturnType<typeof adminClient>, table: string, select = '*', noDm?: string) {
   const out: unknown[] = []
   for (let i = 0; ; i += 1000) {
-    const { data, error } = await admin.from(table).select('*').range(i, i + 999)
+    let q = admin.from(table).select(select)
+    if (noDm) q = q.neq(noDm, 'dm')
+    const { data, error } = await q.range(i, i + 999)
     if (error) throw new Error(error.message)
-    out.push(...data)
+    // drop the joined thread used only for the filter
+    out.push(...(data as unknown as Record<string, unknown>[]).map(({ chat_threads: _t, chat_messages: _m, ...row }) => row))
     if (data.length < 1000) return out
   }
 }
@@ -121,9 +133,13 @@ async function runBackup(admin: ReturnType<typeof adminClient>) {
   const tables: Record<string, number> = {}
   const errors: Record<string, string> = {}
   let bytes = 0
-  for (const t of BACKUP_TABLES) {
+  const jobs: [string, string, string, string | undefined][] = [
+    ...BACKUP_TABLES.map((t): [string, string, string, undefined] => [t, t, '*', undefined]),
+    ...CHAT_GROUP_TABLES,
+  ]
+  for (const [t, table, select, noDm] of jobs) {
     try {
-      const rows = await allRows(admin, t)
+      const rows = await allRows(admin, table, select, noDm)
       const gz = await gzipJson({ table: t, exported_at: new Date().toISOString(), rows })
       await uploadFile(folderId, `${t}.json.gz`, gz)
       tables[t] = rows.length
