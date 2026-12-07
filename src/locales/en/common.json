@@ -870,6 +870,12 @@
     "placeholder": "Type a message",
     "save": "Save",
     "send": "Send",
-    "groupReadOnly": "Only managers can post in groups."
+    "groupReadOnly": "Only managers can post in groups.",
+    "photo": "Photo",
+    "photoMax": "Up to {{n}} photos.",
+    "removePhoto": "Remove photo",
+    "uploading": "Sending photos…",
+    "addPhoto": "Add photo",
+    "close": "Close"
   }
 }

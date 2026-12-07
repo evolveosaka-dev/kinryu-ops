@@ -119,6 +119,26 @@ describe('連絡', () => {
     await expect(t.as(aki, `select public.chat_open_dm($1)`, [visitor])).rejects.toThrow(/bad_person/)
   })
 
+  it('photos: only managers, only in groups; a photo alone is a message; hidden after a recall', async () => {
+    const company = (await inbox(boss)).find((r) => r.kind === 'company')!.id
+    const img = (thread: string) => `${thread}/${crypto.randomUUID()}.jpg`
+    const sendImg = (u: string, thread: string, body: string, images: string[]) =>
+      t.as<{ id: string }>(u, `select public.chat_send($1, $2, null, $3) as id`, [thread, body, images])
+    const [m] = await sendImg(boss, company, '', [img(company), img(company)])
+    const [row] = await t.as<{ body: string; images: string[] }>(aki, `select body, images from public.chat_thread_messages($1) where id = $2`, [company, m!.id])
+    expect(row!.body).toBe('')
+    expect(row!.images).toHaveLength(2)
+    expect((await t.admin<{ data: { body: string } }>(`select data from public.push_queue where dedupe_key = $1`, [`chat:${m!.id}:${aki}`]))[0]!.data.body).toBe('📷')
+    await expect(sendImg(boss, company, 'x', [`${crypto.randomUUID()}/${crypto.randomUUID()}.jpg`])).rejects.toThrow(/bad image path/)
+    await expect(sendImg(boss, company, 'x', [1, 2, 3, 4, 5].map(() => img(company)))).rejects.toThrow(/too many images/)
+    const dmBoss = (await t.as<{ id: string }>(aki, `select public.chat_open_dm($1) as id`, [boss]))[0]!.id
+    await expect(sendImg(boss, dmBoss, 'x', [img(dmBoss)])).rejects.toThrow(/images_managers_only/)
+    await expect(sendImg(aki, dmBoss, 'x', [img(dmBoss)])).rejects.toThrow(/images_managers_only/)
+    await t.as(boss, `select public.chat_change($1, null)`, [m!.id])
+    const [gone] = await t.as<{ images: string[] }>(aki, `select images from public.chat_thread_messages($1) where id = $2`, [company, m!.id])
+    expect(gone!.images).toEqual([])
+  })
+
   it('a retry with the same client id saves once; empty text is refused', async () => {
     const dm = (await t.as<{ id: string }>(ben, `select public.chat_open_dm($1) as id`, [aki]))[0]!.id
     const cid = '00000000-0000-4000-8000-000000000001'

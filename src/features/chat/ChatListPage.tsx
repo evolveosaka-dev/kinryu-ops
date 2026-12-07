@@ -38,7 +38,7 @@ function timeLabel(iso: string | null) {
 function ThreadRow({ th }: { th: ChatThread }) {
   const { t } = useTranslation()
   const title = useThreadTitle()
-  const last = th.last_recalled ? t('chat.recalled') : th.last_body
+  const last = th.last_recalled ? t('chat.recalled') : th.last_body === '' ? `📷 ${t('chat.photo')}` : th.last_body
   return (
     <li>
       <Link to={`/chat/${th.id}`} className="flex items-center gap-3 p-3 hover:bg-surface">

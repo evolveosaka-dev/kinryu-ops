@@ -35,6 +35,35 @@ export interface ChatMessage {
   recalled_at: string | null
   /** my own messages: how many others read it */
   read_count: number | null
+  /** Storage paths in the private bucket "chat" (group notices by managers only) */
+  images: string[] | null
+}
+
+export const CHAT_BUCKET = 'chat'
+export const MAX_CHAT_IMAGES = 4
+
+/** Upload one prepared photo for a group thread (managers only, RLS); returns its Storage path. */
+export async function uploadChatImage(threadId: string, blob: Blob, mimeType: string): Promise<string> {
+  const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg'
+  const path = `${threadId}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from(CHAT_BUCKET).upload(path, blob, { contentType: mimeType, upsert: false })
+  if (error) throw error
+  return path
+}
+
+/** Signed URLs (1 h) for the photos of the messages shown. */
+export function useChatImageUrls(paths: string[]) {
+  const sorted = [...new Set(paths)].sort()
+  return useQuery({
+    queryKey: ['chat', 'images', sorted],
+    enabled: sorted.length > 0,
+    staleTime: 50 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from(CHAT_BUCKET).createSignedUrls(sorted, 3600)
+      if (error) throw error
+      return new Map(data.filter((d) => d.signedUrl && d.path).map((d) => [d.path!, d.signedUrl!]))
+    },
+  })
 }
 
 /** 連絡 list (RPC chat_inbox: groups are created on first view). */
@@ -89,8 +118,8 @@ export function useOpenDm() {
 export function useSendMessage(threadId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ body, clientId }: { body: string; clientId: string }) =>
-      unwrap<string>(await supabase.rpc('chat_send', { p_thread: threadId, p_body: body, p_client: clientId })),
+    mutationFn: async ({ body, clientId, images }: { body: string; clientId: string; images?: string[] }) =>
+      unwrap<string>(await supabase.rpc('chat_send', { p_thread: threadId, p_body: body, p_client: clientId, p_images: images?.length ? images : null })),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['chat', 'messages', threadId] })
       void queryClient.invalidateQueries({ queryKey: ['chat', 'inbox'] })

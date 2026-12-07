@@ -870,6 +870,12 @@
     "placeholder": "メッセージを入力",
     "save": "保存",
     "send": "送信",
-    "groupReadOnly": "グループには管理者だけが送れます。"
+    "groupReadOnly": "グループには管理者だけが送れます。",
+    "photo": "写真",
+    "photoMax": "写真は{{n}}枚までです。",
+    "removePhoto": "写真をはずす",
+    "uploading": "写真を送っています…",
+    "addPhoto": "写真を追加",
+    "close": "閉じる"
   }
 }

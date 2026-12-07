@@ -870,6 +870,12 @@
     "placeholder": "Nhập tin nhắn",
     "save": "Lưu",
     "send": "Gửi",
-    "groupReadOnly": "Chỉ quản lý mới gửi được vào nhóm."
+    "groupReadOnly": "Chỉ quản lý mới gửi được vào nhóm.",
+    "photo": "Ảnh",
+    "photoMax": "Tối đa {{n}} ảnh.",
+    "removePhoto": "Bỏ ảnh",
+    "uploading": "Đang gửi ảnh…",
+    "addPhoto": "Thêm ảnh",
+    "close": "Đóng"
   }
 }
