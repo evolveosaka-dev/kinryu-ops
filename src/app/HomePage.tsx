@@ -13,6 +13,7 @@ import { LeadMissingCard } from '../features/lead/LeadMissingCard'
 import { MyDutyHomeCard } from '../features/lead/LeadParts'
 import { StoresNowLeads } from '../features/lead/LeadNow'
 import { InstallCard } from '../features/install/InstallCard'
+import { ShareAppCard } from '../features/install/ShareAppCard'
 import { ShiftNewsCard } from '../features/schedule/ShiftNews'
 import { NextShiftCard } from '../features/schedule/NextShiftCard'
 import { RecruitHomeCard } from '../features/shift/RecruitHomeCard'
@@ -119,6 +120,8 @@ export function HomePage() {
           </Link>
         </div>
       </Card>
+
+      <ShareAppCard />
 
       <section className="flex flex-col gap-2">
         <SectionTitle>{t('home.menu')}</SectionTitle>

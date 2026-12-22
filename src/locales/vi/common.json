@@ -925,5 +925,21 @@
     "iosShare": "Chạm nút Chia sẻ",
     "iosAdd": "Chạm 「Thêm vào MH chính」",
     "iosDone": "Chạm 「Thêm」 ở góc phải trên"
+  },
+  "share": {
+    "title": "Giới thiệu app cho nhân viên khác",
+    "sub": "Gửi bằng mã QR, LINE…",
+    "qrAlt": "Mã QR của app",
+    "qrHelp": "Quét bằng camera điện thoại của người kia để mở",
+    "line": "Gửi qua LINE",
+    "whatsapp": "Gửi qua WhatsApp",
+    "other": "Gửi bằng app khác",
+    "copyText": "Sao chép tin nhắn",
+    "copyLink": "Chỉ sao chép link",
+    "copied": "Đã sao chép",
+    "shareTitle": "App 金龍ラーメン",
+    "previewTitle": "Nội dung sẽ gửi",
+    "note": "Sau khi đăng ký, quản lý duyệt xong thì dùng được. Không gửi cho khách hay người ngoài cửa hàng.",
+    "message": "Cách bắt đầu dùng app 金龍ラーメン\n1. Mở link này: {{url}}\n2. Đăng ký bằng 「Google で続ける」 (Google) hoặc 「新規登録」 (email)\n3. Chờ quản lý duyệt (duyệt xong là dùng được)\n4. 「Thêm vào màn hình chính」 để mở bằng 1 lần chạm"
   }
 }

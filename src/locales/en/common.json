@@ -925,5 +925,21 @@
     "iosShare": "Tap the Share button",
     "iosAdd": "Tap \"Add to Home Screen\"",
     "iosDone": "Tap \"Add\" at the top right"
+  },
+  "share": {
+    "title": "Show this app to other staff",
+    "sub": "Send it by QR code, LINE and more",
+    "qrAlt": "QR code of the app",
+    "qrHelp": "Scan it with the other phone's camera to open",
+    "line": "Send by LINE",
+    "whatsapp": "Send by WhatsApp",
+    "other": "Send with another app",
+    "copyText": "Copy the text",
+    "copyLink": "Copy the link only",
+    "copied": "Copied",
+    "shareTitle": "Kinryu Ramen staff app",
+    "previewTitle": "Text that will be sent",
+    "note": "After signing up, they can use it once a manager approves. Do not send it to customers or people outside the stores.",
+    "message": "How to start the Kinryu Ramen staff app\n1. Open this link: {{url}}\n2. Sign up with \"Google で続ける\" (Google) or \"新規登録\" (e-mail)\n3. Wait for a manager to approve you\n4. \"Add to Home Screen\" so you can open it with one tap"
   }
 }
