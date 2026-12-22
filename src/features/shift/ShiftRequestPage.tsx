@@ -26,6 +26,7 @@ import { supabase } from '../../lib/supabase'
 import { TranslationCancelled, useTranslationGate } from '../translate/useTranslationGate'
 import { PaidLeavePicker } from './PaidLeavePicker'
 import { RangeCalendar } from './RangeCalendar'
+import { SubmittedRequest } from './SubmittedRequest'
 
 export interface StoredRequest {
   id: string
@@ -71,6 +72,8 @@ function Chip({ on, onClick, children, tone = 'blue' }: { on: boolean; onClick: 
 }
 
 export function ShiftRequestPage() {
+  const { t } = useTranslation('shift')
+  const [tab, setTab] = useState<'edit' | 'view'>('edit')
   const me = useMe()
   const today = tokyoParts(new Date()).date
   const months = [nextMonth(today), nextMonth(nextMonth(today))]
@@ -81,9 +84,33 @@ export function ShiftRequestPage() {
     queryFn: async () =>
       unwrap<StoredRequest | null>(await supabase.from('shift_requests').select('*').eq('user_id', me.id).eq('month', month).maybeSingle()),
   })
-  if (existing.isLoading) return <Spinner />
-  // remount the form per month so it starts from the saved request
-  return <ShiftRequestForm key={month} month={month} months={months} onMonth={setMonth} saved={existing.data ?? null} open={isRequestOpen(month, today)} />
+  return (
+    <div className="flex flex-col gap-4">
+      <PageTitle title={t('title')} />
+      <Segmented
+        label=""
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'edit', label: `✏️ ${t('view.tabEdit')}` },
+          { value: 'view', label: `📅 ${t('view.tabView')}` },
+        ]}
+      />
+      {tab === 'view' ? (
+        <SubmittedRequest
+          onEdit={(m) => {
+            setMonth(m)
+            setTab('edit')
+          }}
+        />
+      ) : existing.isLoading ? (
+        <Spinner />
+      ) : (
+        // remount the form per month so it starts from the saved request
+        <ShiftRequestForm key={month} month={month} months={months} onMonth={setMonth} saved={existing.data ?? null} open={isRequestOpen(month, today)} />
+      )}
+    </div>
+  )
 }
 
 export function ShiftRequestForm({
@@ -215,7 +242,7 @@ export function ShiftRequestForm({
   return (
     <div className="flex flex-col gap-4">
       {translation.review}
-      <PageTitle title={forUser ? `${t('title')}：${forUser.name}` : t('title')} />
+      {forUser && <PageTitle title={`${t('title')}：${forUser.name}`} />}
       {saved && (
         <p className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm font-bold text-green-900">
           ✓ {t('submitted', { date: `${saved.updated_at.slice(5, 10).replace('-', '/')} ${formatTokyoTime(new Date(saved.updated_at))}` })}

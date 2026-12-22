@@ -303,5 +303,24 @@
     },
     "past": "Ngày đã qua",
     "toSchedule": "Xem lịch làm"
+  },
+  "view": {
+    "tabEdit": "Nộp / sửa",
+    "tabView": "Đăng ký đã nộp",
+    "none": "Bạn chưa nộp đăng ký ca cho tháng này.",
+    "goSubmit": "Nộp đăng ký ca",
+    "sentAt": "Đã nộp lúc {{date}}",
+    "okDays": "Số ngày đi làm được: {{n}}",
+    "decided": "Đã có ca chính thức tháng {{m}}: đăng ký {{wish}} ngày → đi làm {{work}} ngày",
+    "legendFixed": "Ca đã chốt",
+    "legendWish": "Chỉ đăng ký",
+    "notAsked": "Ca này bạn không đăng ký",
+    "notAvailable": "Không đi làm được (không chọn gì)",
+    "tapDay": "Bấm vào ngày để xem giờ.",
+    "edit": "Sửa và nộp lại (hạn {{date}})"
+  },
+  "publish": {
+    "staff": "Lịch làm tháng {{m}} sẽ được hiển thị vào ngày {{date}}.",
+    "manager": "Hiện chỉ quản lý xem được tháng này. Nhân viên xem được từ {{date}}."
   }
 }

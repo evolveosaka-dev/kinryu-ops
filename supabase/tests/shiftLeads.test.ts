@@ -23,6 +23,8 @@ const leads = (user: string, from = past, to = today) =>
 
 beforeAll(async () => {
   t = await createTestDb()
+  // dates here may fall in next month: treat every month as already shown (the 25th rule: shiftPublish.test.ts)
+  await t.admin(`create or replace function public.shift_visible_from(p_date date) returns date language sql immutable as $$ select date '2000-01-01' $$`)
   await t.admin(`insert into public.bootstrap_accounts (email, role) values ('boss@example.com', 'manager')`)
   manager = await t.createUser('boss@example.com')
   leader = await t.createUser('leader@example.com', { display_name: 'リーダー' })

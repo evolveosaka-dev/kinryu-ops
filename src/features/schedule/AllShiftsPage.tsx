@@ -11,6 +11,7 @@ import { useStoreLeads } from '../lead/data'
 import { ShiftDutyLines } from '../lead/LeadParts'
 import { useMonthImported, useStoreMonth, type AssignmentRow } from './data'
 import { ExtensionNote, ShiftChip, TimeRange } from './parts'
+import { PublishNote } from './PublishNote'
 import { SHIFT_STYLE, STORE_DOT, useDayLabel } from './style'
 
 // order of the store buttons
@@ -83,6 +84,8 @@ export function AllShiftsPage() {
         <p className="text-lg font-bold">{t('monthLabel', { y: month.slice(0, 4), m: Number(month.slice(5, 7)) })}</p>
         {arrow(1, next.data === true, t('schedule.nextMonth'), '›')}
       </div>
+
+      <PublishNote month={month} />
 
       <div role="radiogroup" aria-label={t('allShifts.pickStore')} className="grid grid-cols-2 gap-2">
         {STORE_MARKS.map((mark) => (

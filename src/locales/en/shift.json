@@ -303,5 +303,24 @@
     },
     "past": "Past day",
     "toSchedule": "See my schedule"
+  },
+  "view": {
+    "tabEdit": "Submit / edit",
+    "tabView": "My request",
+    "none": "You have not submitted a shift request for this month.",
+    "goSubmit": "Submit a shift request",
+    "sentAt": "Submitted {{date}}",
+    "okDays": "Days you can work: {{n}}",
+    "decided": "{{month}} shifts are decided: requested {{wish}} days → working {{work}} days",
+    "legendFixed": "Decided shift",
+    "legendWish": "Requested only",
+    "notAsked": "Not in your request",
+    "notAvailable": "Not available (nothing chosen)",
+    "tapDay": "Tap a day to see its times.",
+    "edit": "Change and submit again (deadline {{date}})"
+  },
+  "publish": {
+    "staff": "The shifts for {{month}} will be shown on {{date}}.",
+    "manager": "Only managers can see this month now. Staff can see it from {{date}}."
   }
 }

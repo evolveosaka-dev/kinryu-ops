@@ -9,6 +9,7 @@ import { addDays, tokyoParts } from '../../domain/time'
 import { errorMessage } from '../../lib/format'
 import { cx } from '../../lib/cx'
 import { useMySchedule, type AssignmentRow } from './data'
+import { PublishNote } from './PublishNote'
 import { Coworkers, ExtensionNote, ShiftChip, StoreLabel, TimeRange } from './parts'
 import { hours, SHIFT_STYLE, useDayLabel } from './style'
 
@@ -125,6 +126,8 @@ export function SchedulePage() {
           ›
         </button>
       </div>
+
+      <PublishNote month={month} />
 
       <Segmented
         label=""
