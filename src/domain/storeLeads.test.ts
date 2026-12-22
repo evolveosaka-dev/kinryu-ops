@@ -67,6 +67,27 @@ describe('shiftDuty: one 責任者 for both stores, a サブ責任者 at the oth
     expect(late.chief[0]).toMatchObject({ from: 1380, to: 1860, name: 'アカ' })
   })
 
+  it("a manager's choice covers the whole shift and wins over the rule", () => {
+    const pick = (name: string, store: string, role: 'chief' | 'sub', profile_id: string | null = null): StoreLeadRow => ({
+      ...row(name, store, 7, 17, role, 0),
+      lead_rank: null,
+      manual: true,
+      profile_id,
+    })
+    // nobody of the lists at ①: 不在 until a サブ is chosen
+    const base = [row('アカ', '⑤', 7, 17, 'chief', 1), row('クロ', '⑤', 7, 12, 'sub', 2)]
+    expect(shiftDuty(base, D, 'early').missing).toBe(true)
+    const d = shiftDuty([...base, pick('ゴン', '①', 'sub', 'p1')], D, 'early')
+    expect(d.missing).toBe(false)
+    expect(d.stores['①']).toEqual([{ from: 420, to: 1020, role: 'sub', name: 'ゴン', manual: true, profileId: 'p1' }])
+    // a chosen 責任者 replaces the rule's 責任者; the rule's one may then run the other store
+    const c = shiftDuty([row('アカ', '⑤', 7, 17, 'chief', 1), row('シロ', '①', 7, 17, 'chief', 2), pick('ゴン', '①', 'chief')], D, 'early')
+    expect(c.chief).toEqual([{ from: 420, to: 1020, name: 'ゴン', store: '①', acting: false, manual: true }])
+    expect(c.stores['⑤']).toEqual([{ from: 420, to: 1020, role: 'sub', name: 'アカ' }])
+    // only manual rows: not empty
+    expect(shiftDuty([pick('ゴン', '①', 'chief')], D, 'early').empty).toBe(false)
+  })
+
   it('segAt / segNext', () => {
     const segs = [
       { name: 'A', from: 420, to: 660 },

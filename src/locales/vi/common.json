@@ -873,6 +873,57 @@
     "homeSubNow": "Bây giờ bạn là phó ca của {{store}} ({{time}})",
     "homeSubNext": "{{day}} {{shift}} {{time}}: bạn là phó ca của {{store}}",
     "homeChiefBody": "Bạn phụ trách cả hai cửa hàng. Liên lạc từ 金龍本部 gọi vào điện thoại của cửa hàng bạn đang làm.",
-    "homeSubBody": "Hãy điều hành cửa hàng này. Khi cần, hãy liên lạc với trưởng ca."
+    "homeSubBody": "Hãy điều hành cửa hàng này. Khi cần, hãy liên lạc với trưởng ca.",
+    "manual": "Quản lý đã chọn",
+    "nowTitle": "Người phụ trách / phó hiện tại",
+    "contact": {
+      "callStore": "Gọi {{store}}",
+      "message": "Nhắn tin trong app",
+      "noAccount": "Người này không có tài khoản app. Hãy gọi điện cho cửa hàng.",
+      "isMe": "Đây là bạn.",
+      "hint": "Khi gấp, hãy gọi điện cho cửa hàng.",
+      "tap": "Liên lạc",
+      "callPerson": "Gọi cho {{name}}"
+    },
+    "pick": {
+      "chiefTitle": "Chọn người phụ trách",
+      "subTitle": "Chọn phó phụ trách",
+      "chiefHelp": "Người này là người phụ trách cả 2 cửa hàng trong suốt ca. Ưu tiên hơn quy tắc của bảng ca.",
+      "subHelp": "Người này điều hành cửa hàng không có người phụ trách trong suốt ca. Ưu tiên hơn quy tắc của bảng ca.",
+      "working": "Người làm ca này",
+      "nobody": "Không có ai làm ca này.",
+      "choose": "Chọn",
+      "managers": "Quản lý",
+      "storeHelp": "Bấm vào cửa hàng người đó sẽ phụ trách.",
+      "others": "Người khác ({{n}} người)",
+      "chiefButton": "Chọn phụ trách",
+      "subButton": "Chọn phó phụ trách",
+      "clear": "Bỏ {{name}}"
+    },
+    "page": {
+      "title": "Ca không có người phụ trách / phó",
+      "help": "Với ca 不在, quản lý có thể chọn người phụ trách / phó. Người được chọn phụ trách cả ca.",
+      "range3": "3 ngày",
+      "range7": "1 tuần",
+      "none": "Ca nào cũng có người phụ trách và phó.",
+      "now": "Bây giờ",
+      "note": "Lựa chọn ở đây chỉ có trong app. Các cột phụ trách / phó trong bảng ca (Excel) không thay đổi."
+    }
+  },
+  "install": {
+    "cardTitle": "Thêm app vào màn hình chính",
+    "cardSub": "Mở bằng 1 lần chạm từ biểu tượng. Nhận được cả thông báo.",
+    "button": "Thêm vào màn hình chính",
+    "later": "Để sau",
+    "title": "Thêm vào màn hình chính",
+    "inApp": "Không thể thêm khi đang mở trong app như LINE. Hãy mở bằng {{browser}}.",
+    "inAppMenu": "Chạm menu (… hoặc ⋮) ở góc phải trên hoặc dưới → 「Mở bằng {{browser}}」.",
+    "inAppCopy": "Nếu không có menu đó, hãy sao chép link rồi dán vào {{browser}}.",
+    "inAppThen": "Khi đã mở bằng {{browser}}, hãy bấm lại 「Thêm vào màn hình chính」.",
+    "copyLink": "Sao chép link",
+    "copied": "Đã sao chép",
+    "iosShare": "Chạm nút Chia sẻ",
+    "iosAdd": "Chạm 「Thêm vào MH chính」",
+    "iosDone": "Chạm 「Thêm」 ở góc phải trên"
   }
 }

@@ -15,6 +15,7 @@ import { isConfigured, supabase } from '../lib/supabase'
 import { STAFF_ISSUES_ENABLED } from '../domain/issues'
 import { PRIVACY_VERSION } from '../domain/shiftLead'
 import { VisitorRoutes } from '../features/visitor/VisitorApp'
+import { LeadMissingPage } from '../features/lead/LeadMissingPage'
 import { useAuth } from './auth'
 import { HomePage } from './HomePage'
 import { Layout } from './Layout'
@@ -121,6 +122,7 @@ function Gate() {
         <Route path="learn/skills" element={<SkillsPage />} />
         <Route path="learn/:id" element={<LearnItemPage />} />
         {isManager && <Route path="learn/edit/:id" element={<LearnEditPage />} />}
+        {isManager && <Route path="lead-missing" element={<LeadMissingPage />} />}
         {isManager && (
           <Route path="manager">
             <Route index element={<DashboardPage />} />

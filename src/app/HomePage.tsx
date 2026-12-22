@@ -11,6 +11,8 @@ import { DutyCard } from '../features/schedule/DutyCard'
 import { HomeShiftAlerts } from '../features/manager/HomeShiftAlerts'
 import { LeadMissingCard } from '../features/lead/LeadMissingCard'
 import { MyDutyHomeCard } from '../features/lead/LeadParts'
+import { StoresNowLeads } from '../features/lead/LeadNow'
+import { InstallCard } from '../features/install/InstallCard'
 import { ShiftNewsCard } from '../features/schedule/ShiftNews'
 import { NextShiftCard } from '../features/schedule/NextShiftCard'
 import { RecruitHomeCard } from '../features/shift/RecruitHomeCard'
@@ -62,6 +64,8 @@ export function HomePage() {
         <p className="mt-1 text-muted">{t('home.welcome')}</p>
       </div>
 
+      <InstallCard />
+
       {me.is_test_account && (
         <p className="rounded-2xl border-2 border-dashed border-violet-400 bg-violet-50 px-4 py-3 font-bold text-violet-900">🧪 {t(me.keep_test_data ? 'home.testManager' : 'home.testAccount')}</p>
       )}
@@ -101,6 +105,7 @@ export function HomePage() {
           </InfoRow>
           <InfoRow icon="📣">{t('chorei:meeting', { time: MEETING_TIME[slot.shift] })}</InfoRow>
         </ul>
+        <StoresNowLeads />
         <div className="mt-4 flex flex-col gap-2.5">
           <Link to="/chorei" className="flex min-h-13 items-center justify-center rounded-xl bg-brand text-[17px] font-bold text-white hover:bg-brand-dark">
             {t('home.choreiButton')}

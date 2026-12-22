@@ -873,6 +873,57 @@
     "homeSubNow": "You are the sub-leader of {{store}} now ({{time}})",
     "homeSubNext": "{{day}} {{shift}} {{time}}: you are the sub-leader of {{store}}",
     "homeChiefBody": "You lead both stores. Calls from 金龍本部 come to the phone of the store where you work.",
-    "homeSubBody": "Please run this store. Contact the leader when you need help."
+    "homeSubBody": "Please run this store. Contact the leader when you need help.",
+    "manual": "Chosen by a manager",
+    "nowTitle": "Leader / sub-leader now",
+    "contact": {
+      "callStore": "Call {{store}}",
+      "message": "Send a message in the app",
+      "noAccount": "This person has no app account. Please call the store.",
+      "isMe": "This is you.",
+      "hint": "If it is urgent, please call the store.",
+      "tap": "Contact",
+      "callPerson": "Call {{name}}"
+    },
+    "pick": {
+      "chiefTitle": "Choose the leader",
+      "subTitle": "Choose the sub-leader",
+      "chiefHelp": "This person is the leader of both stores for the whole shift. This overrides the shift-table rule.",
+      "subHelp": "This person runs the store without the leader for the whole shift. This overrides the shift-table rule.",
+      "working": "People working this shift",
+      "nobody": "Nobody works this shift.",
+      "choose": "Choose",
+      "managers": "Managers",
+      "storeHelp": "Tap the store they will take care of.",
+      "others": "Other people ({{n}})",
+      "chiefButton": "Choose leader",
+      "subButton": "Choose sub-leader",
+      "clear": "Remove {{name}}"
+    },
+    "page": {
+      "title": "Shifts without a leader / sub-leader",
+      "help": "For shifts marked 不在, a manager can choose the leader / sub-leader. The person chosen covers the whole shift.",
+      "range3": "3 days",
+      "range7": "1 week",
+      "none": "Every shift has a leader and a sub-leader.",
+      "now": "Now",
+      "note": "Choices made here are only in the app. The leader / sub-leader columns of the shift table (Excel) do not change."
+    }
+  },
+  "install": {
+    "cardTitle": "Add the app to your home screen",
+    "cardSub": "Open it with one tap from the icon. You can also get notifications.",
+    "button": "Add to home screen",
+    "later": "Later",
+    "title": "Add to home screen",
+    "inApp": "You cannot add it from inside apps like LINE. Please open it in {{browser}}.",
+    "inAppMenu": "Tap the menu (… or ⋮) at the top or bottom right → \"Open in {{browser}}\".",
+    "inAppCopy": "If there is no such menu, copy the link and paste it into {{browser}}.",
+    "inAppThen": "After it opens in {{browser}}, tap \"Add to home screen\" again.",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "iosShare": "Tap the Share button",
+    "iosAdd": "Tap \"Add to Home Screen\"",
+    "iosDone": "Tap \"Add\" at the top right"
   }
 }

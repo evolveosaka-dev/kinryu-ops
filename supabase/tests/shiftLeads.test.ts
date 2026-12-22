@@ -176,3 +176,54 @@ describe('責任者 / サブ責任者 (2026-12-22)', () => {
     await expect(t.as(manager, `select public.set_shift_lead($1, 'late', 'リーダー')`, [today])).rejects.toThrow(/not_lead_candidate/)
   })
 })
+
+describe('責任者 / サブ責任者 chosen by a manager (2026-12-22)', () => {
+  const picks = (user: string) =>
+    t.as<{ roster_name: string; store_mark: string; lead_role: string; manual: boolean; profile_id: string | null; start_min: number; end_min: number }>(
+      user,
+      `select roster_name, store_mark, lead_role, manual, profile_id, start_min, end_min from public.store_leads_between($1, $1) where manual`,
+      [today],
+    )
+
+  it('only managers choose; a shift-table name or an active account', async () => {
+    await expect(t.as(staff, `select public.set_lead_override($1, 'late', 'chief', '①', 'サブ')`, [today])).rejects.toThrow(/managers only/)
+    await expect(t.as(manager, `select public.set_lead_override($1, 'late', 'chief', '①', 'ダレ')`, [today])).rejects.toThrow(/unknown_person/)
+    await t.as(manager, `select public.set_lead_override($1, 'late', 'chief', '①', 'サブ')`, [today])
+    await t.as(manager, `select public.set_lead_override($1, 'late', 'sub', '⑤', null, $2)`, [today, manager])
+    const rows = await picks(visitor)
+    expect(rows).toHaveLength(2)
+    expect(rows.find((r) => r.lead_role === 'chief')).toMatchObject({ roster_name: 'サブ', store_mark: '①', start_min: 1380, end_min: 1860, profile_id: null })
+    expect(rows.find((r) => r.lead_role === 'sub')).toMatchObject({ store_mark: '⑤', profile_id: manager })
+    expect(await picks(staff)).toEqual(rows)
+  })
+
+  it('a chosen person not in the shift table is called on their own phone; someone working there is not', async () => {
+    await t.admin(`update public.profiles set lead_phone = '090-0000-1234' where id = $1`, [manager])
+    const phone = async () =>
+      (await t.as<{ phone: string | null }>(staff, `select phone from public.store_leads_between($1, $1) where manual and lead_role = 'sub'`, [today]))[0]?.phone ?? null
+    expect(await phone()).toBe('090-0000-1234')
+    await t.admin(
+      `insert into public.shift_assignments (month, business_date, shift, roster_name, store_mark, store_id, start_min, end_min, raw)
+       values (date_trunc('month', $1::date)::date, $1, 'late', 'ボス', '⑤', (select id from public.stores where code = 'sennichimae'), 1380, 1860, 'x')`,
+      [today],
+    )
+    await t.admin(`update public.profiles set roster_name = 'ボス' where id = $1`, [manager])
+    expect(await phone()).toBeNull()
+  })
+
+  it('choosing again replaces, null clears; the table is not readable by staff', async () => {
+    await t.as(manager, `select public.set_lead_override($1, 'late', 'chief', '⑤', 'リーダー')`, [today])
+    expect((await picks(staff)).find((r) => r.lead_role === 'chief')).toMatchObject({ roster_name: 'リーダー', profile_id: leader })
+    await t.as(manager, `select public.set_lead_override($1, 'late', 'chief', null, null)`, [today])
+    expect((await picks(staff)).map((r) => r.lead_role)).toEqual(['sub'])
+    expect(await t.as(staff, `select id from public.lead_overrides`)).toEqual([])
+  })
+
+  it('auto rows carry the account of the shift-table name', async () => {
+    const [r] = await t.as<{ profile_id: string | null }>(manager, `select profile_id from public.store_leads_between($1, $1) where roster_name = 'リーダー' and not manual`, [today])
+    expect(r?.profile_id ?? null).toBe(null) // リーダー is no longer on a list (previous test block unticked it)
+    const accounts = await t.as<{ id: string }>(manager, `select id from public.lead_pick_accounts()`)
+    expect(accounts.map((a) => a.id)).toContain(manager)
+    expect(await t.as(staff, `select id from public.lead_pick_accounts()`)).toEqual([])
+  })
+})

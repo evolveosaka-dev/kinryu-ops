@@ -7,6 +7,7 @@ import { SentNoticeProvider } from './components/SentNotice'
 import { ToastProvider } from './components/Toast'
 import { UpdateBanner } from './components/UpdateBanner'
 import { UploadQueueProvider } from './features/attachments/uploadQueue'
+import './lib/install'
 import './i18n'
 import './index.css'
 

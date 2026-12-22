@@ -35,7 +35,7 @@ export function LeadMissingCard() {
   })
   if (missing.length === 0) return null
   return (
-    <Link to="/all-shifts" className="flex items-center gap-3 rounded-2xl border-2 border-red-400 bg-red-50 px-4 py-3 font-bold text-red-900">
+    <Link to="/lead-missing" className="flex items-center gap-3 rounded-2xl border-2 border-red-400 bg-red-50 px-4 py-3 font-bold text-red-900">
       <span aria-hidden className="text-2xl">
         👔
       </span>

@@ -20,6 +20,12 @@ export interface StoreLeadRow {
   end_min: number
   lead_role: LeadRole
   lead_rank: number | null
+  /** chosen by a manager for the whole shift (lead_overrides; wins over the rule) */
+  manual?: boolean
+  /** the person's account (1-to-1 message), null = no account */
+  profile_id?: string | null
+  /** own phone of a chosen person who is not in the shift table then (else: call the store) */
+  phone?: string | null
 }
 
 /** Shift hours as minutes of the business date (遅番 runs past midnight). */
@@ -46,6 +52,10 @@ export interface StoreSeg {
   name: string | null
   /** 責任者 taken from the サブ list (nobody of the 責任者 list works then) */
   acting?: boolean
+  /** chosen by a manager */
+  manual?: boolean
+  profileId?: string | null
+  phone?: string | null
 }
 
 /** One part of a shift: the 責任者 of both stores and where they work (name null = nobody). */
@@ -55,6 +65,9 @@ export interface ChiefSeg {
   name: string | null
   store: string | null
   acting?: boolean
+  manual?: boolean
+  profileId?: string | null
+  phone?: string | null
 }
 
 export interface ShiftDuty {
@@ -79,10 +92,20 @@ function merge<T extends { from: number; to: number }>(segs: T[], same: (a: T, b
   return out
 }
 
-/** 責任者 and サブ責任者 of one date × shift, part by part. */
+/** Optional fields only when set (keeps segments comparable). */
+const extra = (manual: boolean, profileId: string | null | undefined, phone?: string | null) => ({
+  ...(manual ? { manual: true } : {}),
+  ...(profileId ? { profileId } : {}),
+  ...(phone ? { phone } : {}),
+})
+
+/** 責任者 and サブ責任者 of one date × shift, part by part (a manager's choice covers the whole shift). */
 export function shiftDuty(rows: StoreLeadRow[], date: string, shift: Shift, stores: string[] = LEAD_STORES): ShiftDuty {
   const [w0, w1] = SHIFT_WINDOW[shift]
-  const mine = rows.filter((r) => r.business_date === date && r.shift === shift).sort(byPriority)
+  const slot = rows.filter((r) => r.business_date === date && r.shift === shift)
+  const mine = slot.filter((r) => !r.manual).sort(byPriority)
+  const pickChief = slot.find((r) => r.manual && r.lead_role === 'chief')
+  const pickSub = slot.find((r) => r.manual && r.lead_role === 'sub')
   const cuts = [...new Set([w0, w1, ...mine.flatMap((r) => [r.start_min, r.end_min])])].filter((m) => m >= w0 && m <= w1).sort((a, b) => a - b)
   const chief: ChiefSeg[] = []
   const per: Record<string, StoreSeg[]> = Object.fromEntries(stores.map((s) => [s, []]))
@@ -90,26 +113,32 @@ export function shiftDuty(rows: StoreLeadRow[], date: string, shift: Shift, stor
     const from = cuts[i]!
     const to = cuts[i + 1]!
     const on = mine.filter((r) => r.start_min <= from && r.end_min >= to)
-    const head = on.find((r) => r.lead_role === 'chief') ?? on.find((r) => r.lead_role === 'sub')
-    const acting = head?.lead_role === 'sub'
-    chief.push({ from, to, name: head?.roster_name ?? null, store: head?.store_mark ?? null, acting })
+    const head = pickChief ?? on.find((r) => r.lead_role === 'chief') ?? on.find((r) => r.lead_role === 'sub')
+    const acting = !pickChief && head?.lead_role === 'sub'
+    const manual = !!pickChief
+    chief.push({ from, to, name: head?.roster_name ?? null, store: head?.store_mark ?? null, acting, ...extra(manual, head?.profile_id, head?.phone) })
     for (const s of stores) {
       if (head && head.store_mark === s) {
-        per[s]!.push({ from, to, role: 'chief', name: head.roster_name, acting })
+        per[s]!.push({ from, to, role: 'chief', name: head.roster_name, acting, ...extra(manual, head.profile_id, head.phone) })
         continue
       }
-      const here = on.filter((r) => r.store_mark === s && r.roster_name !== head?.roster_name)
+      if (pickSub && pickSub.store_mark === s && pickSub.roster_name !== head?.roster_name) {
+        per[s]!.push({ from, to, role: 'sub', name: pickSub.roster_name, ...extra(true, pickSub.profile_id, pickSub.phone) })
+        continue
+      }
+      const taken = [head?.roster_name, pickSub?.roster_name]
+      const here = on.filter((r) => r.store_mark === s && !taken.includes(r.roster_name))
       const sub = here.find((r) => r.lead_role === 'sub') ?? here.find((r) => r.lead_role === 'chief')
-      per[s]!.push({ from, to, role: sub ? 'sub' : null, name: sub?.roster_name ?? null })
+      per[s]!.push({ from, to, role: sub ? 'sub' : null, name: sub?.roster_name ?? null, ...extra(false, sub?.profile_id) })
     }
   }
-  const sameStore = (a: StoreSeg, b: StoreSeg) => a.role === b.role && a.name === b.name && !!a.acting === !!b.acting
+  const sameStore = (a: StoreSeg, b: StoreSeg) => a.role === b.role && a.name === b.name && !!a.acting === !!b.acting && !!a.manual === !!b.manual
   const storesOut = Object.fromEntries(stores.map((s) => [s, merge(per[s]!, sameStore)]))
   return {
-    chief: merge(chief, (a, b) => a.name === b.name && a.store === b.store),
+    chief: merge(chief, (a, b) => a.name === b.name && a.store === b.store && !!a.manual === !!b.manual),
     stores: storesOut,
     missing: Object.values(storesOut).some((segs) => segs.some((x) => !x.name)),
-    empty: mine.length === 0,
+    empty: slot.length === 0,
   }
 }
 

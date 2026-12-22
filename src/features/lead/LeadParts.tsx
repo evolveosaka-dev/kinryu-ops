@@ -9,26 +9,35 @@ import { cx } from '../../lib/cx'
 import { useDayLabel } from '../schedule/style'
 import { useStoreLeads } from './data'
 
-const span = (s: { from: number; to: number }) => `${hm(s.from)}–${hm(s.to)}`
+/** 管理者が選んだ (lead_overrides) */
+export function ManualMark() {
+  const { t } = useTranslation()
+  return <span className="ml-1 rounded bg-violet-100 px-1.5 text-xs font-bold text-violet-900">✋ {t('storeLead.manual')}</span>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const span = (s: { from: number; to: number }) => `${hm(s.from)}–${hm(s.to)}`
 const storeShort = (mark: string | null) => (mark ? (STORE_BY_MARK[mark]?.short ?? mark) : '')
 
-function ChiefText({ s }: { s: ChiefSeg }) {
+export function ChiefText({ s }: { s: ChiefSeg }) {
   const { t } = useTranslation()
   if (!s.name) return <span className="font-bold text-red-700">{t('storeLead.absentAt', { time: span(s) })}</span>
   return (
     <span>
       <b>{s.name}</b> {span(s)}（{storeShort(s.store)}）{s.acting && <span className="text-xs text-amber-800"> {t('storeLead.acting')}</span>}
+      {s.manual && <ManualMark />}
     </span>
   )
 }
 
-function StoreText({ s }: { s: StoreSeg }) {
+export function StoreText({ s }: { s: StoreSeg }) {
   const { t } = useTranslation()
   if (!s.name) return <span className="font-bold text-red-700">{t('storeLead.absentAt', { time: span(s) })}</span>
   return (
     <span>
       {s.role === 'chief' ? '👔' : '🔸'} <b>{s.name}</b> {span(s)}
       <span className="text-xs text-slate-600">（{t(s.role === 'chief' ? 'storeLead.chief' : 'storeLead.sub')}）</span>
+      {s.manual && <ManualMark />}
     </span>
   )
 }
