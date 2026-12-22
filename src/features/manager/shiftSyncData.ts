@@ -30,6 +30,8 @@ export interface SyncMonth {
   rows?: number
   changes?: number
   error?: string
+  /** シフト希望 of the app written into the workbook's 希望 sheets (since 2026-12-22, next month only) */
+  requests?: { state: 'written' | 'same' | 'edited' | 'busy' | 'error' | 'none'; people: number; error?: string }
 }
 export interface SyncStatus {
   at: string

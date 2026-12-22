@@ -1213,7 +1213,7 @@
   },
   "shiftSync": {
     "title": "Tự động đọc từ Office 365",
-    "note": "Đọc bảng ca được chia sẻ lúc 6:00 mỗi ngày và hiện thay đổi trên ダッシュボード (nghỉ・người thay đã duyệt và giờ làm thêm cho 朝礼・巡回 vẫn giữ). Nếu dùng link thư mục, app đọc 「金龍YYYY年M月シフト」 của tháng này và tháng sau, không cần đổi link mỗi tháng.",
+    "note": "Đọc bảng ca được chia sẻ lúc 6:00 mỗi ngày và hiện thay đổi trên ダッシュボード (nghỉ・người thay đã duyệt và giờ làm thêm cho 朝礼・巡回 vẫn giữ). Nếu dùng link thư mục, app đọc 「金龍YYYY年M月シフト」 của tháng này và tháng sau, không cần đổi link mỗi tháng. Khi có bảng ca tháng sau, app tự ghi シフト希望 đã nộp vào các sheet 早番希望・中番希望・遅番希望.",
     "link": "Link chia sẻ",
     "saveLink": "Lưu link",
     "cancel": "Huỷ",
@@ -1251,7 +1251,16 @@
     "lastRun": "Lần đọc gần nhất: {{at}}",
     "monthOk": "Tháng {{m}}: {{rows}} ca・thay đổi {{n}}",
     "monthNone": "Tháng {{m}}: chưa có file",
-    "monthFail": "Tháng {{m}}: lỗi ({{error}})"
+    "monthFail": "Tháng {{m}}: lỗi ({{error}})",
+    "requestsFailed": "Chưa ghi được シフト希望 vào bảng ca (Excel)",
+    "requests": {
+      "written": "✓ シフト希望 tháng {{m}}: đã ghi {{n}} người vào bảng ca",
+      "same": "✓ シフト希望 tháng {{m}}: {{n}} người (không thay đổi)",
+      "edited": "✗ シフト希望 tháng {{m}}: sheet 「希望」 đã được sửa tay nên app không ghi đăng ký mới. Hãy xuất Excel từ trang シフト希望 để kiểm tra.",
+      "busy": "⏳ シフト希望 tháng {{m}}: đang có người mở file, sẽ ghi ở lần nhập sau",
+      "error": "✗ シフト希望 tháng {{m}}: không ghi được ({{error}})",
+      "none": "・シフト希望 tháng {{m}}: chưa có ai nộp"
+    }
   },
   "dutyAlert": {
     "card": "Hãy phân công: {{date}} {{shift}} ({{name}})",

@@ -1213,7 +1213,7 @@
   },
   "shiftSync": {
     "title": "Automatic import from Office 365",
-    "note": "Reads the shared shift workbook every day at 6:00 and shows what changed on the dashboard (approved absences / covers and 朝礼・巡回 extensions stay). With a folder link, this month’s and next month’s 「金龍YYYY年M月シフト」 are both read, so the link need not change every month.",
+    "note": "Reads the shared shift workbook every day at 6:00 and shows what changed on the dashboard (approved absences / covers and 朝礼・巡回 extensions stay). With a folder link, this month’s and next month’s 「金龍YYYY年M月シフト」 are both read, so the link need not change every month. When next month's shift table exists, requests sent in the app are written automatically to its sheets 早番希望・中番希望・遅番希望.",
     "link": "Share link",
     "saveLink": "Save link",
     "cancel": "Cancel",
@@ -1251,7 +1251,16 @@
     "lastRun": "Last run: {{at}}",
     "monthOk": "{{m}}: {{rows}} shifts, {{n}} changes",
     "monthNone": "{{m}}: no file yet",
-    "monthFail": "{{m}}: failed ({{error}})"
+    "monthFail": "{{m}}: failed ({{error}})",
+    "requestsFailed": "Shift requests could not be written to the shift table (Excel)",
+    "requests": {
+      "written": "✓ Shift requests for month {{m}}: {{n}} people written to the shift table",
+      "same": "✓ Shift requests for month {{m}}: {{n}} people (no change)",
+      "edited": "✗ Shift requests for month {{m}}: the 希望 sheets were edited by hand, so the new requests were not written. Export them from the shift request page and check.",
+      "busy": "⏳ Shift requests for month {{m}}: someone has the file open; they will be written at the next import",
+      "error": "✗ Shift requests for month {{m}}: could not be written ({{error}})",
+      "none": "・Shift requests for month {{m}}: none yet"
+    }
   },
   "dutyAlert": {
     "card": "Assign the duties: {{date}} {{shift}} ({{name}})",

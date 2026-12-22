@@ -4,13 +4,19 @@
 // 「金龍YYYY年M月シフト.xlsm」 are looked up by name (in YYYY年/YYYY年M月/, YYYY年M月/ or the folder itself) and both
 // are imported, so the link need not change every month and next month's table is in the app before it starts.
 // The 販売杯数 workbook (app_kv sales_workbook_url) is read in the same run → apply_sales_import (daily_sales);
-// each part has its own status, so one failing does not stop the other. Files are only downloaded, never changed.
+// each part has its own status, so one failing does not stop the other.
+// シフト希望 (2026-12-22): when next month's workbook is in the folder, the requests sent in the app are written into its
+// sheets 早番希望 / 中番希望 / 遅番希望 (_shared/requestWriteback.ts, from February 2027 on) — the only thing this function
+// changes in a file. It runs as a call of its own (action requests) because of the CPU time limit per call.
 // Daily at 6:00 JST via pg_cron (x-cron-secret), or by a manager (今すぐ取り込む).
-import { strFromU8, unzipSync } from 'npm:fflate@0.8.2'
+import { deflateSync, strFromU8, unzipSync } from 'npm:fflate@0.8.2'
 import { kvGet, kvSet } from '../_shared/google.ts'
 import { adminClient, env, HttpError, requireUser, serve } from '../_shared/http.ts'
 import { EXTRA_SHEETS, extractPayrollSource, PAY_SHEETS } from '../_shared/payrollWorkbook.ts'
+import type { ExportRequest } from '../_shared/requestSheets.ts'
+import { WRITE_FROM, writeRequests, type WriteResult } from '../_shared/requestWriteback.ts'
 import { parseSalesSheet, SALES_SHEET } from '../_shared/salesWorkbook.ts'
+import { downloadFromFolder, enc, openFolder, releaseLock, rest, type Folder } from '../_shared/sharepoint.ts'
 import { parseSharedStrings, parseWorkbook, sheetPaths, SHIFT_SHEETS } from '../_shared/shiftWorkbook.ts'
 
 /** A OneDrive / SharePoint share link → the file bytes. The link answers with a redirect that sets the cookie
@@ -44,43 +50,6 @@ async function download(shareUrl: string): Promise<Uint8Array> {
   throw new HttpError(502, 'download failed: too many redirects')
 }
 
-interface Folder {
-  origin: string
-  /** /personal/<user> or /sites/<name> */
-  site: string
-  /** server-relative path of the shared folder */
-  path: string
-  cookie: string
-}
-
-/** A folder share link → its server-relative path and the cookies (FedAuth) that let the REST API read inside it. */
-async function openFolder(shareUrl: string): Promise<Folder> {
-  let url = shareUrl
-  const cookies = new Map<string, string>()
-  for (let hop = 0; hop < 8; hop++) {
-    const res = await fetch(url, { redirect: 'manual', headers: cookies.size ? { Cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; ') } : {} })
-    for (const c of res.headers.getSetCookie()) {
-      const [pair] = c.split(';')
-      const i = pair!.indexOf('=')
-      if (i > 0) cookies.set(pair!.slice(0, i).trim(), pair!.slice(i + 1).trim())
-    }
-    const next = res.headers.get('location')
-    await res.body?.cancel()
-    if (res.status >= 300 && res.status < 400 && next) {
-      url = new URL(next, url).toString()
-      continue
-    }
-    if (!res.ok) throw new HttpError(502, `folder link failed: HTTP ${res.status}`)
-    const u = new URL(url)
-    const path = u.searchParams.get('id')
-    if (!path) throw new HttpError(502, 'folder link: no folder found (link expired or not shared?)')
-    return { origin: u.origin, site: path.split('/').slice(0, 3).join('/'), path, cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; ') }
-  }
-  throw new HttpError(502, 'folder link: too many redirects')
-}
-
-const enc = (path: string) => path.split('/').map((p) => encodeURIComponent(p).replace(/'/g, "''")).join('/')
-const rest = (f: Folder, call: string) => fetch(`${f.origin}${f.site}/_api/web/${call}`, { headers: { Cookie: f.cookie, Accept: 'application/json;odata=nometadata' } })
 const halfWidth = (s: string) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
 
 /** 「金龍YYYY年M月シフト.xlsm」 of a month inside the shared folder (server-relative path), or null. */
@@ -100,14 +69,6 @@ async function findMonthFile(f: Folder, month: string): Promise<string | null> {
     if (hit) return hit.ServerRelativeUrl
   }
   return null
-}
-
-async function downloadFromFolder(f: Folder, path: string): Promise<Uint8Array> {
-  const res = await rest(f, `GetFileByServerRelativeUrl('${enc(path)}')/$value`)
-  if (!res.ok) throw new HttpError(502, `download failed: HTTP ${res.status}`)
-  const bytes = new Uint8Array(await res.arrayBuffer())
-  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new HttpError(502, 'download is not an Excel file')
-  return bytes
 }
 
 /** Tokyo month (YYYY-MM-01) of now, shifted by n months. */
@@ -163,9 +124,11 @@ async function syncSales(admin: ReturnType<typeof adminClient>, at: string) {
 serve(async (req) => {
   const admin = adminClient()
   const cronSecret = req.headers.get('x-cron-secret')
+  const body = (await req.json().catch(() => ({}))) as { action?: string; month?: string }
   let by: string | null = null
   if (cronSecret) {
     if (cronSecret !== env('SHEETS_SYNC_SECRET')) throw new HttpError(401, 'bad cron secret')
+    if (body.action === 'requests') return await syncRequests(admin, body.month ?? '')
   } else {
     const caller = await requireUser(req, admin)
     if (!caller.isManager) throw new HttpError(403, 'managers only')
@@ -200,6 +163,8 @@ serve(async (req) => {
         months.push({ month, ok: false, found: true, error: (err instanceof Error ? err.message : String(err)).slice(0, 200) })
       }
     }
+    const next = months.find((m) => m.month === tokyoMonth(1))
+    if (next?.found && next.month >= WRITE_FROM) next.requests = await callRequests(next.month)
     const cur = months[0]!
     const result = {
       at,
@@ -229,12 +194,80 @@ interface MonthResult {
   changes?: number
   payroll?: string
   error?: string
+  /** シフト希望 written into the workbook */
+  requests?: WriteResult
+}
+
+/** The write-back as a call of its own; a problem there never stops the import. */
+async function callRequests(month: string): Promise<WriteResult> {
+  try {
+    const res = await fetch(`${env('SUPABASE_URL')}/functions/v1/shift-sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-cron-secret': env('SHEETS_SYNC_SECRET') },
+      body: JSON.stringify({ action: 'requests', month }),
+    })
+    const out = (await res.json()) as WriteResult & { error?: string }
+    return res.ok ? out : { state: 'error', people: 0, error: (out.error ?? `HTTP ${res.status}`).slice(0, 200) }
+  } catch (err) {
+    return { state: 'error', people: 0, error: (err instanceof Error ? err.message : String(err)).slice(0, 200) }
+  }
+}
+
+const LOCK_KEY = 'shift_requests_lock'
+
+async function syncRequests(admin: ReturnType<typeof adminClient>, month: string): Promise<WriteResult> {
+  if (!/^\d{4}-\d{2}-01$/.test(month) || month < WRITE_FROM) throw new HttpError(400, 'bad month')
+  const url = await kvGet(admin, 'shift_workbook_url')
+  if (!url || !/\/:f:\//.test(url)) throw new HttpError(400, 'no folder link set')
+  const folder = await openFolder(url)
+  // a run that was cut off while it held the file: give it back first
+  const left = await kvGet(admin, LOCK_KEY)
+  if (left) {
+    await releaseLock(folder, left)
+    await kvSet(admin, LOCK_KEY, '')
+  }
+  const file = await findMonthFile(folder, month)
+  if (!file) return { state: 'none', people: 0 }
+  const { data, error } = await admin
+    .from('shift_requests')
+    .select('shifts, days, answers, submitted_at, updated_at, profiles!inner(display_name, roster_name, email, status, is_test_account)')
+    .eq('month', month)
+    .eq('profiles.status', 'active')
+    .eq('profiles.is_test_account', false)
+    .order('submitted_at')
+  if (error) throw new HttpError(500, error.message)
+  const requests = (data ?? []).map((r): ExportRequest => {
+    const p = r.profiles as unknown as { display_name: string; roster_name: string | null; email: string | null }
+    return {
+      name: p.roster_name ?? p.display_name,
+      email: p.email ?? '',
+      submittedAt: new Date(new Date(r.updated_at).getTime() + 9 * 3600_000).toISOString().slice(0, 16).replace('T', ' ').replace(/-/g, '/'),
+      shifts: r.shifts,
+      days: r.days,
+      answers: r.answers,
+    }
+  })
+  const key = `shift_requests_written:${month}`
+  const last = await kvGet(admin, key)
+  await kvSet(admin, LOCK_KEY, file)
+  const { sheets, ...result } = await writeRequests(folder, file, await downloadFromFolder(folder, file), month, requests, last ? JSON.parse(last) : null, {
+    unzip: (b, wanted) => unzipSync(b, { filter: (f) => wanted(f.name) }),
+    deflate: (b) => deflateSync(b, { level: 4 }),
+  })
+  await kvSet(admin, LOCK_KEY, '')
+  if (sheets) await kvSet(admin, key, JSON.stringify(sheets))
+  return result
 }
 
 /** Imports one monthly workbook (shifts + the payroll sheets); `expect` = the month its file name says. */
 async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Array, by: string | null, expect: string | null) {
   const book = readWorkbook(bytes)
   const wb = book.shifts
+  if (expect && expect > tokyoMonth(0) && wb.rows.length === 0 && !wb.missingSheets.length) {
+    // next month's workbook was just made: the shifts are not typed in yet
+    const { count } = await admin.from('shift_import_log').select('id', { count: 'exact', head: true }).eq('month', expect)
+    if (!count) return { month: expect, rows: 0, changes: 0, payroll: 'ok' }
+  }
   if (!wb.month || wb.rows.length === 0) throw new HttpError(422, 'no shifts found in the workbook')
   if (wb.missingSheets.length) throw new HttpError(422, `missing sheets: ${wb.missingSheets.join(', ')}`)
   if (expect && wb.month !== expect) throw new HttpError(422, `the workbook is for ${wb.month.slice(0, 7)}, not ${expect.slice(0, 7)}`)

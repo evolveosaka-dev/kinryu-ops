@@ -286,6 +286,16 @@ export function DashboardPage() {
               </button>
             </li>
           )}
+          {shiftSync.data?.status?.months?.some((m) => m.requests && ['edited', 'error'].includes(m.requests.state)) && (
+            <li>
+              <Link to="/manager/shift-import" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 font-semibold text-red-900">
+                <span className="flex items-center gap-2">
+                  <Dot tone="red" /> {t('shiftSync.requestsFailed')}
+                </span>
+                <span>›</span>
+              </Link>
+            </li>
+          )}
           {shiftSync.data?.status && !shiftSync.data.status.ok && (
             <li>
               <Link to="/manager/shift-import" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-red-50 px-3 font-semibold text-red-900">

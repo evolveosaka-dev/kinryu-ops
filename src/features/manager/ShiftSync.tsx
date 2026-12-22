@@ -195,6 +195,14 @@ export function ShiftSyncCard() {
                   : `✗ ${t('shiftSync.monthFail', { m: Number(m.month.slice(5, 7)), error: m.error })}`}
             </span>
           ))}
+          {s.months.map(
+            (m) =>
+              m.requests && (
+                <span key={`r${m.month}`} className={cx(['edited', 'error'].includes(m.requests.state) && 'text-red-800')}>
+                  {t(`shiftSync.requests.${m.requests.state}`, { m: Number(m.month.slice(5, 7)), n: m.requests.people, error: m.requests.error })}
+                </span>
+              ),
+          )}
         </div>
       ) : (
         s && (
