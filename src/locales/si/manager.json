@@ -15,7 +15,7 @@
       "manager": "කළමනාකරු",
       "admin": "පද්ධති පරිපාලක",
       "test_manager": "පරීක්ෂණ කළමනාකරු",
-      "visitor": "金龍社 (view only)"
+      "visitor": "金龍本部"
     },
     "canPatrol": "පරීක්ෂණ සාමාජික",
     "homeStore": "වෙළඳසැල",
@@ -39,12 +39,12 @@
     "testPurged": "වාර්තා දිනපතා 4:00ට මැකේ",
     "adminOnly": "පරීක්ෂණ කළමනාකරු හෝ පද්ධති පරිපාලක කළ හැක්කේ පද්ධති පරිපාලකට පමණි",
     "testRoster": "පරීක්ෂණ කළමනාකරු කළ විට ෂිෆ්ට් වගුවේ නම ඉවත් වේ (සැබෑ නම තිබුණොත් එම පුද්ගලයාගේ ෂිෆ්ට් අනෙක් අයට නොපෙනේ).",
-    "visitor": "金龍社",
+    "visitor": "金龍本部",
     "canLead": "Can be shift leader",
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
+    "visitorNote": "金龍本部 ගිණුම: 全店舗シフト, එක් එක් මාරුවේ シフト担当 සහ එක් එක් වෙළඳසැලේ වගකිව යුත්තා / උප පමණක් දැකිය හැක (ඇමතුම් වෙළඳසැලේ අංකයට)."
   },
   "sync": {
     "tab": "පැතුරුම්පත",
@@ -1573,8 +1573,8 @@
   },
   "leads": {
     "title": "Shift leaders",
-    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
-    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "subtitle": "එක් එක් මාරුවට (早番・中番・遅番) එක් අයෙක්, වෙළඳසැල් දෙකටම 金龍本部 ගෙන් එන සම්බන්ධතා ලබයි. ඇමතුම එම පුද්ගලයා වැඩ කරන වෙළඳසැලට පැමිණේ.",
+    "settingsSub": "මාරුව අනුව 金龍本部 සම්බන්ධතා ලබන පුද්ගලයා",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "unset": "Not set (tap to choose)",
@@ -1594,5 +1594,11 @@
     "errNoPhone": "This person has no phone number, so they cannot be chosen.",
     "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
     "homeMissing": "Shifts without a shift leader ({{n}})"
+  },
+  "leadRole": {
+    "chief": "වගකිව යුත්තා (責任者)",
+    "sub": "උප වගකිව යුත්තා (サブ責任者)",
+    "rank": "ප්‍රමුඛතාව",
+    "help": "වගකිව යුත්තා / උප මාරු වගුවෙන් වෙළඳසැල සහ මාරුව අනුව ස්වයංක්‍රීයව පෙන්වයි. එකම වේලාවේ කිහිප දෙනෙක් සිටී නම්, ප්‍රමුඛතා අංකය කුඩා අය පෙන්වයි. කළමනාකරුවන් මුල සිටම වගකිව යුත්තන් වේ."
   }
 }

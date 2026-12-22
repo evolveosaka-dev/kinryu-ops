@@ -28,9 +28,9 @@ describe('シフト担当', () => {
 
   it('candidates: working that shift first (by start), then the rest', () => {
     const people = [
-      { roster_name: 'ア', phone: '090-0000-0001' },
-      { roster_name: 'イ', phone: null },
-      { roster_name: 'ウ', phone: '090-0000-0003' },
+      { roster_name: 'ア', prio: 1 },
+      { roster_name: 'イ', prio: 2 },
+      { roster_name: 'ウ', prio: 3 },
     ]
     const shifts = [
       { roster_name: 'ウ', business_date: '2026-12-06', shift: 'middle' as const, start_min: 1020 },

@@ -10,8 +10,8 @@ export interface ShiftLead {
   business_date: string
   shift: Shift
   roster_name: string
-  /** managers, the person, and 金龍社 for the shift now / next only (else null) */
-  phone: string | null
+  /** where the シフト担当 works that shift (null = not on it); the app shows that store's phone (2026-12-22) */
+  store_mark: string | null
   is_now: boolean
   is_next: boolean
 }
@@ -66,7 +66,8 @@ export const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, '')}`
 
 export interface LeadPerson {
   roster_name: string
-  phone: string | null
+  /** 責任者 / サブ責任者 order for 「空いているシフトを埋める」 (lower = first; managers without a list = 50) */
+  prio: number
 }
 
 export interface LeadCandidate extends LeadPerson {
@@ -76,7 +77,7 @@ export interface LeadCandidate extends LeadPerson {
 
 /**
  * People who may be シフト担当 for one slot: those working that shift first (by start time), then the others
- * (by name). People without a phone stay in the list (shown greyed: the database refuses them).
+ * (by name).
  */
 export function leadCandidates(
   people: LeadPerson[],

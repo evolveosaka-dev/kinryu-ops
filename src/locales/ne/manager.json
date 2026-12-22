@@ -15,7 +15,7 @@
       "manager": "म्यानेजर",
       "admin": "प्रणाली प्रशासक",
       "test_manager": "परीक्षण म्यानेजर",
-      "visitor": "金龍社 (view only)"
+      "visitor": "金龍本部"
     },
     "canPatrol": "निरीक्षण सदस्य",
     "homeStore": "पसल",
@@ -39,12 +39,12 @@
     "testPurged": "रेकर्ड हरेक दिन ४:०० बजे मेटिन्छ",
     "adminOnly": "परीक्षण म्यानेजर वा प्रणाली प्रशासक बनाउन प्रणाली प्रशासकले मात्र सक्छ",
     "testRoster": "परीक्षण म्यानेजर बनाउँदा सिफ्ट तालिकाको नाम हटाइन्छ (साँचो नाम रहेमा त्यो व्यक्तिको सिफ्ट अरूले देख्न सक्दैनन्)।",
-    "visitor": "金龍社",
+    "visitor": "金龍本部",
     "canLead": "Can be shift leader",
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
+    "visitorNote": "金龍本部 खाता: 全店舗シフト, प्रत्येक सिफ्टको シフト担当 र प्रत्येक पसलका जिम्मेवार / सहायक मात्र हेर्न सक्छ (फोन पसलको नम्बरमा)।"
   },
   "sync": {
     "tab": "स्प्रेडसिट",
@@ -1573,8 +1573,8 @@
   },
   "leads": {
     "title": "Shift leaders",
-    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
-    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "subtitle": "प्रत्येक सिफ्ट (早番・中番・遅番) मा १ जना, दुवै पसलका लागि 金龍本部 को सम्पर्क लिन्छ। फोन त्यो व्यक्ति काम गरिरहेको पसलमा आउँछ।",
+    "settingsSub": "सिफ्ट अनुसार 金龍本部 को सम्पर्क लिने व्यक्ति",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "unset": "Not set (tap to choose)",
@@ -1594,5 +1594,11 @@
     "errNoPhone": "This person has no phone number, so they cannot be chosen.",
     "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
     "homeMissing": "Shifts without a shift leader ({{n}})"
+  },
+  "leadRole": {
+    "chief": "जिम्मेवार (責任者)",
+    "sub": "सहायक जिम्मेवार (サブ責任者)",
+    "rank": "प्राथमिकता",
+    "help": "जिम्मेवार / सहायक सिफ्ट तालिकाबाट पसल र सिफ्ट अनुसार आफैं देखाइन्छ। एकै समयमा धेरै जना भए, प्राथमिकता नम्बर सानो भएको व्यक्ति देखाइन्छ। व्यवस्थापक सुरुदेखि नै जिम्मेवार हुन्छन्।"
   }
 }

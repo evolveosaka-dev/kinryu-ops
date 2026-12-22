@@ -93,9 +93,9 @@
     "body3": "Records are used only inside the company and are not deleted.",
     "accept": "I understand",
     "updated": "This notice has changed. Please read it again.",
-    "body4": "However, the work schedule (names and times) and the name and phone number of the shift leader (シフト担当) can also be seen by 金龍社, the company that runs the stores. They cannot see 朝礼 / patrol records or reasons for absence.",
-    "visitor1": "In this app you can see the work schedule of both stores and the shift leader (name and phone number) of each shift.",
-    "visitor2": "Use staff names and phone numbers only for store business and do not pass them on. Phone numbers are shown only for the leaders of the current and the next shift."
+    "body4": "However, the work schedule (names and times) and the names of the shift lead (シフト担当), leaders (責任者) and sub-leaders (サブ責任者) can also be seen by the staff of 金龍本部, the company that runs the stores (calls go to the store phone). They cannot see 朝礼 / patrol records or reasons for absence.",
+    "visitor1": "In this app you can see the work schedule of both stores and the names of the shift lead (シフト担当), leaders (責任者) and sub-leaders (サブ責任者) of each shift.",
+    "visitor2": "Use staff names only for store business and do not pass them on. Please call the store phone number shown."
   },
   "home": {
     "hello": "Hello, {{name}}",
@@ -811,12 +811,12 @@
     "phoneNeeded": "You are shift leader on a coming shift, so the number cannot be deleted (you can change it).",
     "homeNow": "You are the shift leader of {{shift}} now (both stores)",
     "homeNext": "You are shift leader on {{day}} {{shift}} (both stores)",
-    "homeBody": "You take the calls and messages from 金龍社. Please keep your phone with you.",
+    "homeBody": "You receive calls from 金龍本部 (they call the store where you are working).",
     "homeAlso": "Also",
     "homeNoPhone": "No phone number yet. Tap here to add it"
   },
   "visitor": {
-    "role": "金龍社",
+    "role": "金龍本部",
     "navLeads": "Leaders",
     "navShifts": "All shifts",
     "title": "Shift leaders",
@@ -828,8 +828,11 @@
     "noPhone": "No phone number registered yet",
     "notSet": "No shift leader yet",
     "notSetShort": "Not set",
-    "phoneNote": "Phone numbers are shown only for the leaders of the current and the next shift. Please use them in an emergency.",
-    "week": "Coming shift leaders"
+    "phoneNote": "Calls go to the store where the person in charge is working.",
+    "week": "Coming shift leaders",
+    "callStore": "Call {{store}} ({{phone}})",
+    "offShift": "The shift lead is not working this shift",
+    "storesNow": "Leaders on duty now (by store)"
   },
   "chat": {
     "title": "Messages",
@@ -877,5 +880,11 @@
     "uploading": "Sending photos…",
     "addPhoto": "Add photo",
     "close": "Close"
+  },
+  "storeLead": {
+    "chief": "Leader (責任者)",
+    "sub": "Sub-leader (サブ責任者)",
+    "absent": "Leader / sub-leader: none",
+    "from": "from {{time}}: {{name}}"
   }
 }

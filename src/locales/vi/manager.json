@@ -15,7 +15,7 @@
       "manager": "Quản lý",
       "admin": "Quản trị hệ thống",
       "test_manager": "Quản lý thử nghiệm",
-      "visitor": "金龍社 (view only)"
+      "visitor": "金龍本部"
     },
     "canPatrol": "Thành viên tuần tra",
     "homeStore": "Cửa hàng",
@@ -39,12 +39,12 @@
     "testPurged": "dữ liệu bị xoá lúc 4:00 mỗi ngày",
     "adminOnly": "Chỉ quản trị hệ thống mới có thể đặt quyền quản lý thử nghiệm hoặc quản trị hệ thống",
     "testRoster": "Khi đặt làm quản lý thử nghiệm, tên trên bảng ca sẽ bị gỡ (nếu giữ tên thật, ca của người đó sẽ biến mất với mọi người).",
-    "visitor": "金龍社",
+    "visitor": "金龍本部",
     "canLead": "Can be shift leader",
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
+    "visitorNote": "Tài khoản 金龍本部: chỉ xem 全店舗シフト, シフト担当 của từng ca và trưởng ca・phó ca của từng cửa hàng (gọi vào số cửa hàng)."
   },
   "sync": {
     "tab": "Bảng tính",
@@ -1573,8 +1573,8 @@
   },
   "leads": {
     "title": "Shift leaders",
-    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
-    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "subtitle": "Mỗi ca (早番・中番・遅番) 1 người, nhận liên lạc từ 金龍本部 cho cả hai cửa hàng. Điện thoại gọi vào cửa hàng nơi người đó đang làm.",
+    "settingsSub": "Người nhận liên lạc từ 金龍本部 theo từng ca",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "unset": "Not set (tap to choose)",
@@ -1594,5 +1594,11 @@
     "errNoPhone": "This person has no phone number, so they cannot be chosen.",
     "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
     "homeMissing": "Shifts without a shift leader ({{n}})"
+  },
+  "leadRole": {
+    "chief": "Trưởng ca (責任者)",
+    "sub": "Phó ca (サブ責任者)",
+    "rank": "Thứ tự ưu tiên",
+    "help": "Trưởng ca・phó ca được hiển thị tự động theo cửa hàng và ca từ bảng ca. Nếu cùng giờ có nhiều người, hiện người có số ưu tiên nhỏ hơn. Quản lý mặc định là trưởng ca."
   }
 }

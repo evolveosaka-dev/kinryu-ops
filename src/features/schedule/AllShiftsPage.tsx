@@ -7,8 +7,9 @@ import { SHIFTS, type Shift } from '../../domain/types'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
 import { slotKey, type ShiftLead } from '../../domain/shiftLead'
-import { useShiftLeads } from '../lead/data'
-import { LeadLine } from '../lead/LeadParts'
+import { storeLeads, type StoreLeads } from '../../domain/storeLeads'
+import { useShiftLeads, useStoreLeads } from '../lead/data'
+import { LeadLine, StoreLeadLines } from '../lead/LeadParts'
 import { useMonthImported, useStoreMonth, type AssignmentRow } from './data'
 import { ExtensionNote, ShiftChip, TimeRange } from './parts'
 import { SHIFT_STYLE, STORE_DOT, useDayLabel } from './style'
@@ -43,6 +44,7 @@ export function AllShiftsPage() {
   const data = useStoreMonth(store, month)
   const leads = useShiftLeads(month, addDays(shiftMonth(month, 1), -1))
   const leadOf = new Map((leads.data ?? []).map((l) => [slotKey(l.business_date, l.shift), l]))
+  const storeLeadRows = useStoreLeads(month, addDays(shiftMonth(month, 1), -1)).data ?? []
 
   const goMonth = (n: number) => {
     const m = shiftMonth(month, n)
@@ -172,7 +174,14 @@ export function AllShiftsPage() {
                 {dayLabel(day)}・{STORE_BY_MARK[store]!.ja}
               </h2>
               {shifts.map((s) => (
-                <DayShift key={s} shift={s} rows={on(day, s)} lead={leadOf.get(slotKey(day, s))} />
+                <DayShift
+                  key={s}
+                  shift={s}
+                  rows={on(day, s)}
+                  lead={leadOf.get(slotKey(day, s))}
+                  storeMark={store}
+                  leads={storeLeads(storeLeadRows, day, s, store)}
+                />
               ))}
             </section>
           )}
@@ -182,7 +191,19 @@ export function AllShiftsPage() {
   )
 }
 
-function DayShift({ shift, rows, lead }: { shift: Shift; rows: AssignmentRow[]; lead: ShiftLead | undefined }) {
+function DayShift({
+  shift,
+  rows,
+  lead,
+  storeMark,
+  leads,
+}: {
+  shift: Shift
+  rows: AssignmentRow[]
+  lead: ShiftLead | undefined
+  storeMark: string
+  leads: StoreLeads
+}) {
   const { t } = useTranslation('shift')
   return (
     <Card className={cx('flex flex-col gap-2 border', SHIFT_STYLE[shift].soft)}>
@@ -191,6 +212,7 @@ function DayShift({ shift, rows, lead }: { shift: Shift; rows: AssignmentRow[]; 
         <span className="font-bold">{t('allShifts.people', { n: rows.length })}</span>
       </p>
       <LeadLine lead={lead} shift={shift} />
+      {rows.length > 0 && <StoreLeadLines leads={leads} storeMark={storeMark} />}
       {rows.length === 0 ? (
         <p className="text-sm text-muted">{t('allShifts.nobody')}</p>
       ) : (

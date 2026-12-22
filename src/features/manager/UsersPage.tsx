@@ -14,14 +14,14 @@ import { VISA_LIMIT_MIN, visaRuns, type Visa } from '../../domain/shiftChange'
 import { cx } from '../../lib/cx'
 import { useStaffLimits, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
 import { ManagerTabs } from './ManagerTabs'
-import { isValidPhone, normalizePhone } from '../../domain/shiftLead'
+import { LeadRoleControl, useLeadEntries, type LeadEntry } from '../lead/LeadRoleControl'
 import { VisaModeCard } from './VisaModeCard'
 
-type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'can_lead_shift' | 'lead_phone' | 'status' | 'full_name' | 'roster_name' | 'is_test_account' | 'keep_test_data'>>
+type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'can_lead_shift' | 'status' | 'full_name' | 'roster_name' | 'is_test_account' | 'keep_test_data'>>
 
 /** テスト管理者 = role manager + is_test_account (+ keep_test_data); only a システム管理者 gives it or admin */
 type RoleChoice = Role | 'test_manager'
-// visitor = 金龍社 (2026-12-06): sees only 全店舗シフト and シフト担当
+// visitor = 金龍本部 (2026-12-06, renamed 2026-12-22): sees only 全店舗シフト, シフト担当 and 責任者 / サブ責任者
 const ROLES: RoleChoice[] = ['staff', 'manager', 'test_manager', 'admin', 'visitor']
 const ADMIN_ONLY = new Set<RoleChoice>(['test_manager', 'admin'])
 const STATUSES: ProfileStatus[] = ['pending', 'active', 'visitor', 'inactive', 'rejected']
@@ -86,11 +86,13 @@ function VisaBox({ rosterName, visa, runs }: { rosterName: string | null; visa: 
   )
 }
 
-function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: {
+function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs, leadEntry }: {
   user: Profile
   onSave: (p: Patch) => void
   isSelf: boolean
   rosterNames: string[]
+  /** the 名簿 row of the saved shift-table name (責任者 / サブ責任者) */
+  leadEntry: LeadEntry | undefined
   takenNames: Set<string>
   visa: Visa | null
   runs: Run[]
@@ -112,8 +114,6 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
           : { ...draft, role: r, is_test_account: false, keep_test_data: false, ...(v.status === 'visitor' ? { status: 'active' as const } : {}) },
     )
   const isVisitor = v.role === 'visitor'
-  const phone = v.lead_phone ? normalizePhone(v.lead_phone) : null
-  const phoneBad = Boolean(v.lead_phone?.trim()) && !(phone && isValidPhone(phone))
   const dirty = Object.keys(draft).length > 0
 
   return (
@@ -181,27 +181,9 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
             {t('users.canPatrol')}
           </Checkbox>
         )}
-        {!isVisitor && (
-          <Checkbox checked={Boolean(v.can_lead_shift)} onChange={(can_lead_shift) => setDraft({ ...draft, can_lead_shift })}>
-            👑 {t('users.canLead')}
-          </Checkbox>
-        )}
       </div>
       {isVisitor && <p className="rounded-lg bg-sky-50 p-2 text-xs font-bold text-sky-900">{t('users.visitorNote')}</p>}
-      {!isVisitor && (v.can_lead_shift || v.role === 'manager' || v.role === 'admin') && (
-        <label className="text-xs font-bold text-slate-600">
-          📞 {t('users.leadPhone')}
-          <input
-            className={cx(selectClass, phoneBad && 'border-red-500')}
-            type="tel"
-            inputMode="tel"
-            value={v.lead_phone ?? ''}
-            placeholder={t('users.leadPhoneEmpty')}
-            onChange={(e) => setDraft({ ...draft, lead_phone: e.target.value })}
-          />
-          {phoneBad && <span className="text-red-700">{t('users.leadPhoneBad')}</span>}
-        </label>
-      )}
+      {!isVisitor && leadEntry && <LeadRoleControl entry={leadEntry} />}
       {draft.is_test_account && !user.is_test_account && user.roster_name && (
         <p className="rounded-lg bg-amber-50 p-2 text-xs font-bold text-amber-900">⚠ {t('users.testRoster')}</p>
       )}
@@ -233,10 +215,9 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs }: 
         {dirty && (
           <Button
             className="flex-1"
-            disabled={(draft.full_name !== undefined && (draft.full_name ?? '').trim().length < 2) || phoneBad}
+            disabled={(draft.full_name !== undefined && (draft.full_name ?? '').trim().length < 2)}
             onClick={() => {
-              const patch = draft.lead_phone !== undefined ? { ...draft, lead_phone: phone } : draft
-              onSave(draft.full_name !== undefined ? { ...patch, full_name: (draft.full_name ?? '').trim() } : patch)
+              onSave(draft.full_name !== undefined ? { ...draft, full_name: (draft.full_name ?? '').trim() } : draft)
               setDraft({})
             }}
           >
@@ -262,6 +243,7 @@ export function UsersPage() {
     queryKey: ['staff_roster', 'all-names-sorted'],
     queryFn: async () => unwrap<{ name: string }[]>(await supabase.from('staff_roster').select('name').order('name')).map((r) => r.name),
   })
+  const leadEntries = useLeadEntries()
   const limits = useStaffLimits()
   const windows = useVisaWindows()
   const visaMode = useVisaWeekMode().data ?? 'monday'
@@ -308,6 +290,7 @@ export function UsersPage() {
                   takenNames={takenNames}
                   visa={(u.roster_name && visaOf.get(u.roster_name)) || null}
                   runs={runs.filter((r) => r.name === u.roster_name)}
+                  leadEntry={leadEntries.data?.find((e) => e.name === u.roster_name)}
                   onSave={(patch) => save.mutate({ id: u.id, patch })}
                 />
               ))}

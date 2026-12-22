@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ShiftLead } from '../../domain/shiftLead'
+import type { StoreLeadRow } from '../../domain/storeLeads'
 import type { Shift } from '../../domain/types'
 import { unwrap } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
@@ -14,7 +15,7 @@ export function useShiftLeads(from: string, to: string, opts: { refetchMinutes?:
   })
 }
 
-/** Managers: set (name) or clear (null) one slot. Errors: not_lead_candidate / no_phone. */
+/** Managers: set (name) or clear (null) one slot. Error: not_lead_candidate. */
 export function useSetShiftLead() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -24,3 +25,13 @@ export function useSetShiftLead() {
   })
 }
 
+
+/** 責任者 / サブ責任者 candidates working each date × shift × store (RPC store_leads_between, ≤ 62 days). */
+export function useStoreLeads(from: string, to: string, opts: { refetchMinutes?: number } = {}) {
+  return useQuery({
+    queryKey: ['store_leads', from, to],
+    staleTime: 60 * 1000,
+    refetchInterval: opts.refetchMinutes ? opts.refetchMinutes * 60 * 1000 : false,
+    queryFn: async () => unwrap<StoreLeadRow[]>(await supabase.rpc('store_leads_between', { p_from: from, p_to: to })),
+  })
+}

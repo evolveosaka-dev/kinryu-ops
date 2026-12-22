@@ -15,7 +15,7 @@
       "manager": "Manager",
       "admin": "System admin",
       "test_manager": "Test manager",
-      "visitor": "金龍社 (view only)"
+      "visitor": "金龍本部 (Kinryu HQ)"
     },
     "canPatrol": "Patrol member",
     "homeStore": "Store",
@@ -39,12 +39,12 @@
     "testPurged": "records deleted daily at 4:00",
     "adminOnly": "Only a system admin can make someone a test manager or system admin",
     "testRoster": "Making this person a test manager removes the shift-table name (with a real name, that person's shifts would disappear for everyone).",
-    "visitor": "金龍社",
+    "visitor": "金龍本部 (Kinryu HQ)",
     "canLead": "Can be shift leader",
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
+    "visitorNote": "金龍本部 account: sees only 全店舗シフト, the シフト担当 of each shift and the leaders / sub-leaders of each store (calls go to the store phone)."
   },
   "sync": {
     "tab": "Spreadsheet",
@@ -1573,8 +1573,8 @@
   },
   "leads": {
     "title": "Shift leaders",
-    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
-    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "subtitle": "One person per shift (早番 / 中番 / 遅番) receives calls from 金龍本部 for both stores. Calls go to the store where that person works.",
+    "settingsSub": "Who receives calls from 金龍本部, per shift",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "unset": "Not set (tap to choose)",
@@ -1594,5 +1594,11 @@
     "errNoPhone": "This person has no phone number, so they cannot be chosen.",
     "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
     "homeMissing": "Shifts without a shift leader ({{n}})"
+  },
+  "leadRole": {
+    "chief": "Leader (責任者)",
+    "sub": "Sub-leader (サブ責任者)",
+    "rank": "Priority",
+    "help": "Leaders / sub-leaders are shown per store and shift from the shift table. When several work at the same time, the one with the smaller priority number is shown. Managers are leaders by default."
   }
 }

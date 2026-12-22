@@ -1,70 +1,14 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { useAuth, useMe } from '../../app/auth'
-import { useToast } from '../../components/Toast'
-import { Button, Card, ErrorBox, TextInput } from '../../components/ui'
-import { isValidPhone, leadSlotAt, normalizePhone, slotRank, telHref, type ShiftLead } from '../../domain/shiftLead'
+import { useMe } from '../../app/auth'
+import { Card } from '../../components/ui'
+import { STORE_BY_MARK } from '../../domain/schedule'
+import { leadSlotAt, slotRank, telHref, type ShiftLead } from '../../domain/shiftLead'
+import { segAt, segNext, STORE_PHONE, type LeadSeg, type StoreLeads } from '../../domain/storeLeads'
 import { addDays, formatShortDate } from '../../domain/time'
 import type { Shift } from '../../domain/types'
-import { errorMessage } from '../../lib/format'
-import { supabase } from '../../lib/supabase'
+import { cx } from '../../lib/cx'
 import { useDayLabel } from '../schedule/style'
 import { useShiftLeads } from './data'
-
-/** May be シフト担当: managers and people with can_lead_shift, if they are on the shift table. */
-// eslint-disable-next-line react-refresh/only-export-components
-export function useCanLead(): boolean {
-  const me = useMe()
-  const { isManager } = useAuth()
-  return Boolean(me.roster_name) && (isManager || Boolean(me.can_lead_shift))
-}
-
-/** 設定: the phone number 金龍社 calls while I am シフト担当. */
-export function LeadPhoneCard() {
-  const { t } = useTranslation()
-  const me = useMe()
-  const { refreshProfile } = useAuth()
-  const toast = useToast()
-  const canLead = useCanLead()
-  const [value, setValue] = useState(me.lead_phone ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  if (!canLead) return null
-  const phone = normalizePhone(value)
-  const valid = phone !== null && isValidPhone(phone)
-
-  const save = async () => {
-    setBusy(true)
-    setError(null)
-    const { error: e } = await supabase.from('profiles').update({ lead_phone: phone }).eq('id', me.id)
-    setBusy(false)
-    if (e) return setError(/lead_phone needed/.test(e.message) ? t('lead.phoneNeeded') : errorMessage(e))
-    toast(t('profile.saved'))
-    void refreshProfile()
-  }
-
-  return (
-    <Card className={me.lead_phone ? 'flex flex-col gap-3' : 'flex flex-col gap-3 border-2 border-red-300'}>
-      <h2 className="font-bold">👑 {t('lead.phoneTitle')}</h2>
-      <p className="text-sm text-slate-700">{t('lead.phoneBody')}</p>
-      <TextInput
-        label={t('lead.phoneLabel')}
-        hint={t('lead.phoneHint')}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        error={value.trim() && !valid ? t('lead.phoneInvalid') : null}
-      />
-      {error && <ErrorBox message={error} />}
-      <Button onClick={save} disabled={busy || !valid || phone === me.lead_phone}>
-        {t('action.save')}
-      </Button>
-    </Card>
-  )
-}
 
 /** ホーム: my シフト担当 turns from now to a week ahead (+ red when my phone is missing). */
 export function MyLeadHomeCard() {
@@ -91,33 +35,77 @@ export function MyLeadHomeCard() {
             .join('、')}
         </p>
       )}
-      {!me.lead_phone && (
-        <Link to="/profile" className="rounded-xl bg-red-600 px-3 py-2 text-center font-bold text-white">
-          📞 {t('lead.homeNoPhone')}
-        </Link>
-      )}
     </Card>
   )
 }
 
-/** 全店舗シフト: who is シフト担当 of a shift (both stores). */
+/** 全店舗シフト: who is シフト担当 of a shift (both stores) + the phone of the store where they work. */
 export function LeadLine({ lead, shift }: { lead: ShiftLead | undefined; shift: Shift }) {
   const { t } = useTranslation()
+  const phone = lead?.store_mark ? STORE_PHONE[lead.store_mark] : undefined
   return (
     <p className="flex flex-wrap items-center gap-x-2 rounded-lg bg-white/70 px-3 py-1.5 text-sm">
       <span className="font-bold">👑 {t('lead.title')}</span>
       {lead ? (
         <>
           <span className="font-bold">{lead.roster_name}</span>
-          {lead.phone && (
-            <a href={telHref(lead.phone)} className="font-bold text-brand underline">
-              📞 {lead.phone}
+          {phone && (
+            <a href={telHref(phone)} className="font-bold text-brand underline">
+              📞 {STORE_BY_MARK[lead.store_mark!]?.short} {phone}
             </a>
           )}
         </>
       ) : (
         <span className="text-muted">{t('lead.none', { shift: t(`shift.${shift}`) })}</span>
       )}
+    </p>
+  )
+}
+
+/** HH:MM from minutes of the business date (25:00 → 1:00). */
+const hm = (m: number) => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`
+const segText = (s: LeadSeg) => `${s.name} ${hm(s.from)}–${hm(s.to)}`
+
+/** 全店舗シフト: 責任者 / サブ責任者 of one store × shift, each with their hours (who is on duty when). */
+export function StoreLeadLines({ leads, storeMark }: { leads: StoreLeads; storeMark: string }) {
+  const { t } = useTranslation()
+  const phone = STORE_PHONE[storeMark]
+  return (
+    <div className="flex flex-col gap-0.5 rounded-lg bg-white/70 px-3 py-1.5 text-sm">
+      {leads.absent ? (
+        <p className="font-bold text-red-700">👔 {t('storeLead.absent')}</p>
+      ) : (
+        <>
+          <p className="flex flex-wrap gap-x-2">
+            <span className="font-bold">👔 {t('storeLead.chief')}</span>
+            <span>{leads.chief.length ? leads.chief.map(segText).join(' → ') : '—'}</span>
+          </p>
+          <p className="flex flex-wrap gap-x-2">
+            <span className="font-bold">🔸 {t('storeLead.sub')}</span>
+            <span>{leads.sub.length ? leads.sub.map(segText).join(' → ') : '—'}</span>
+          </p>
+        </>
+      )}
+      {phone && (
+        <a href={telHref(phone)} className="font-bold text-brand underline">
+          📞 {STORE_BY_MARK[storeMark]?.ja} {phone}
+        </a>
+      )}
+    </div>
+  )
+}
+
+/** Now and the next change for one role (金龍本部 ホーム). */
+export function RoleNow({ label, segs, minute }: { label: string; segs: LeadSeg[]; minute: number }) {
+  const { t } = useTranslation()
+  const cur = segAt(segs, minute)
+  const next = segNext(segs, minute)
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2">
+      <span className="w-24 shrink-0 text-sm font-bold">{label}</span>
+      <span className={cx('text-lg font-bold', !cur && 'text-muted')}>{cur ? cur.name : '—'}</span>
+      {cur && <span className="text-sm text-muted">〜{hm(cur.to)}</span>}
+      {next && <span className="text-sm text-slate-700">{t('storeLead.from', { time: hm(next.from), name: next.name })}</span>}
     </p>
   )
 }

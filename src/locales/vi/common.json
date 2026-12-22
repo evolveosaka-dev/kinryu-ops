@@ -93,9 +93,9 @@
     "body3": "Dữ liệu chỉ dùng trong công ty và không bị xóa.",
     "accept": "Tôi đã hiểu",
     "updated": "Nội dung thông báo đã thay đổi. Vui lòng đọc lại.",
-    "body4": "Tuy nhiên, lịch làm việc (tên, giờ) và tên, số điện thoại của người phụ trách ca (シフト担当) cũng được công ty vận hành cửa hàng 金龍社 xem. 金龍社 không xem được biên bản họp ca, tuần tra hay lý do nghỉ.",
-    "visitor1": "Trong app này, bạn xem được lịch làm việc của hai cửa hàng và người phụ trách từng ca (tên, số điện thoại).",
-    "visitor2": "Chỉ dùng tên và số điện thoại của nhân viên cho công việc cửa hàng, không cho người khác biết. Số điện thoại chỉ hiện cho người phụ trách ca hiện tại và ca tiếp theo."
+    "body4": "Tuy nhiên, lịch làm việc (tên, giờ) và tên của người phụ trách ca (シフト担当), trưởng ca (責任者), phó ca (サブ責任者) cũng được nhân viên 金龍本部 – công ty vận hành cửa hàng – xem được (điện thoại sẽ gọi vào số của cửa hàng). Họ không xem được biên bản 朝礼・巡回 hay lý do nghỉ.",
+    "visitor1": "Trong ứng dụng này, bạn có thể xem lịch làm việc của hai cửa hàng và tên người phụ trách ca (シフト担当), trưởng ca (責任者), phó ca (サブ責任者) của từng ca.",
+    "visitor2": "Chỉ dùng tên nhân viên cho việc liên lạc công việc của cửa hàng, không chuyển cho người khác. Khi liên lạc, hãy gọi số điện thoại cửa hàng được hiển thị."
   },
   "home": {
     "hello": "Chào {{name}}",
@@ -811,12 +811,12 @@
     "phoneNeeded": "Bạn có lịch phụ trách ca nên không xóa được số điện thoại (có thể sửa).",
     "homeNow": "Bây giờ bạn là người phụ trách ca {{shift}} (cả hai cửa hàng)",
     "homeNext": "{{day}} ca {{shift}}: bạn là người phụ trách ca (cả hai cửa hàng)",
-    "homeBody": "Bạn nhận liên lạc từ 金龍社. Hãy luôn mang theo điện thoại.",
+    "homeBody": "Bạn là người nhận liên lạc từ 金龍本部 (điện thoại sẽ gọi vào cửa hàng bạn đang làm).",
     "homeAlso": "Lịch khác",
     "homeNoPhone": "Chưa có số điện thoại. Bấm vào đây để nhập"
   },
   "visitor": {
-    "role": "金龍社",
+    "role": "金龍本部",
     "navLeads": "Phụ trách ca",
     "navShifts": "Lịch các cửa hàng",
     "title": "Phụ trách ca",
@@ -828,8 +828,11 @@
     "noPhone": "Chưa đăng ký số điện thoại",
     "notSet": "Chưa có người phụ trách ca",
     "notSetShort": "Chưa có",
-    "phoneNote": "Số điện thoại chỉ hiện cho người phụ trách ca hiện tại và ca tiếp theo. Hãy dùng khi khẩn cấp.",
-    "week": "Phụ trách các ca sắp tới"
+    "phoneNote": "Điện thoại sẽ gọi vào cửa hàng nơi người phụ trách đang làm việc.",
+    "week": "Phụ trách các ca sắp tới",
+    "callStore": "Gọi {{store}} ({{phone}})",
+    "offShift": "Người phụ trách ca không làm trong ca này",
+    "storesNow": "Trưởng ca・phó ca hiện tại (theo cửa hàng)"
   },
   "chat": {
     "title": "Liên lạc",
@@ -877,5 +880,11 @@
     "uploading": "Đang gửi ảnh…",
     "addPhoto": "Thêm ảnh",
     "close": "Đóng"
+  },
+  "storeLead": {
+    "chief": "Trưởng ca (責任者)",
+    "sub": "Phó ca (サブ責任者)",
+    "absent": "Trưởng ca・phó ca: không có",
+    "from": "từ {{time}}: {{name}}"
   }
 }

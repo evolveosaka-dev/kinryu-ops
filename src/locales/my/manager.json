@@ -15,7 +15,7 @@
       "manager": "မန်နေဂျာ",
       "admin": "စနစ်စီမံသူ",
       "test_manager": "စမ်းသပ် မန်နေဂျာ",
-      "visitor": "金龍社 (view only)"
+      "visitor": "金龍本部"
     },
     "canPatrol": "ကင်းလှည့် အဖွဲ့ဝင်",
     "homeStore": "ဆိုင်",
@@ -39,12 +39,12 @@
     "testPurged": "မှတ်တမ်းများကို နေ့စဉ် ၄:၀၀ တွင် ဖျက်သည်",
     "adminOnly": "စမ်းသပ် မန်နေဂျာ သို့မဟုတ် စနစ်စီမံသူ အဖြစ် စနစ်စီမံသူသာ သတ်မှတ်နိုင်သည်",
     "testRoster": "စမ်းသပ် မန်နေဂျာ ဖြစ်စေလျှင် ဆိုင်းဇယားပါ အမည်ကို ဖြုတ်မည် (အမည်အစစ် ရှိနေလျှင် ထိုသူ၏ ဆိုင်းကို အခြားသူများ မမြင်ရတော့ပါ)။",
-    "visitor": "金龍社",
+    "visitor": "金龍本部",
     "canLead": "Can be shift leader",
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍社 account: sees only all-store shifts and the shift leader of each shift (phone number for the current and next shift)."
+    "visitorNote": "金龍本部 အကောင့်: 全店舗シフト၊ အဆိုင်းတစ်ခုစီ၏ シフト担当 နှင့် ဆိုင်တစ်ဆိုင်စီ၏ တာဝန်ခံ / လက်ထောက်ကိုသာ ကြည့်နိုင်သည် (ဖုန်းသည် ဆိုင်နံပါတ်)။"
   },
   "sync": {
     "tab": "စာရင်းဇယား",
@@ -1573,8 +1573,8 @@
   },
   "leads": {
     "title": "Shift leaders",
-    "subtitle": "One person per shift (早番・中番・遅番) takes contacts from 金龍社 for both stores.",
-    "settingsSub": "Who takes 金龍社 contacts in each shift",
+    "subtitle": "အဆိုင်းတစ်ခုစီ (早番・中番・遅番) တွင် ၁ ဦး၊ ဆိုင်နှစ်ဆိုင်လုံးအတွက် 金龍本部 ၏ ဆက်သွယ်မှုကို လက်ခံသည်။ ဖုန်းသည် ထိုသူ အလုပ်လုပ်နေသော ဆိုင်သို့ ခေါ်မည်။",
+    "settingsSub": "အဆိုင်းအလိုက် 金龍本部 ဆက်သွယ်မှုကို လက်ခံသူ",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "unset": "Not set (tap to choose)",
@@ -1594,5 +1594,11 @@
     "errNoPhone": "This person has no phone number, so they cannot be chosen.",
     "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
     "homeMissing": "Shifts without a shift leader ({{n}})"
+  },
+  "leadRole": {
+    "chief": "တာဝန်ခံ (責任者)",
+    "sub": "လက်ထောက်တာဝန်ခံ (サブ責任者)",
+    "rank": "ဦးစားပေးအဆင့်",
+    "help": "တာဝန်ခံ / လက်ထောက်ကို အဆိုင်းဇယားမှ ဆိုင်နှင့် အဆိုင်းအလိုက် အလိုအလျောက် ပြသည်။ တစ်ချိန်တည်းတွင် အများအပြားရှိပါက ဦးစားပေးနံပါတ် ငယ်သူကို ပြသည်။ မန်နေဂျာများသည် မူလကတည်းက တာဝန်ခံ ဖြစ်သည်။"
   }
 }

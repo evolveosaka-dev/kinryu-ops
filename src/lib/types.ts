@@ -53,6 +53,9 @@ export interface RosterEntry {
   name: string
   home_store_id: string | null
   active: boolean
+  /** 責任者 / サブ責任者 (2026-12-22); lead_rank = priority, 1 = first */
+  lead_role?: 'chief' | 'sub' | null
+  lead_rank?: number | null
 }
 
 export interface TargetBowls {

@@ -8,6 +8,7 @@ import { errorMessage, storeName } from '../../lib/format'
 import { unwrap, useStores } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
 import type { RosterEntry } from '../../lib/types'
+import { LeadRoleControl } from '../lead/LeadRoleControl'
 import { ManagerTabs } from './ManagerTabs'
 
 const selectClass = 'min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm'
@@ -49,7 +50,8 @@ export function RosterPage() {
   const inactive = list.filter((r) => !r.active)
 
   const Row = ({ r }: { r: RosterEntry }) => (
-    <li className="flex items-center gap-2 py-1">
+    <li className="flex flex-col gap-1 py-1.5">
+      <div className="flex items-center gap-2">
       <span className={`flex-1 font-bold ${r.active ? '' : 'text-slate-500 line-through'}`}>{r.name}</span>
       <select
         className={selectClass}
@@ -67,6 +69,8 @@ export function RosterPage() {
       <Button variant="secondary" className="min-h-10 px-3 text-sm" onClick={() => update.mutate({ id: r.id, patch: { active: !r.active } })}>
         {r.active ? t('roster.deactivate') : t('roster.activate')}
       </Button>
+      </div>
+      {r.active && <LeadRoleControl entry={r} />}
     </li>
   )
 
@@ -75,6 +79,7 @@ export function RosterPage() {
       <ManagerTabs />
       <PageTitle title={t('roster.title')} />
       <p className="text-sm text-slate-600">{t('roster.body')}</p>
+      <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-950">👔 {t('leadRole.help')}</p>
 
       <Card className="flex flex-col gap-2">
         <TextInput label={t('roster.name')} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />

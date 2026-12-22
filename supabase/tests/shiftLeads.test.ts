@@ -15,9 +15,9 @@ let nowSlot = { business_date: '', shift: '' }
 
 const TODAY = `(now() at time zone 'Asia/Tokyo')::date`
 const leads = (user: string, from = past, to = today) =>
-  t.as<{ business_date: string; shift: string; roster_name: string; phone: string | null; is_now: boolean }>(
+  t.as<{ business_date: string; shift: string; roster_name: string; store_mark: string | null; is_now: boolean }>(
     user,
-    `select business_date::text, shift, roster_name, phone, is_now from public.shift_leads_between($1, $2)`,
+    `select business_date::text, shift, roster_name, store_mark, is_now from public.shift_leads_between($1, $2)`,
     [from, to],
   )
 
@@ -87,10 +87,11 @@ describe('シフト担当', () => {
     await expect(t.as(staff, `update public.profiles set can_lead_shift = true where id = $1`, [staff])).rejects.toThrow(/only managers/)
   })
 
-  it('only managers set a lead; the person must be allowed and have a phone', async () => {
+  it('only managers set a lead; the person must be allowed (no personal phone needed since 2026-12-22)', async () => {
     await expect(t.as(leader, `select public.set_shift_lead($1, 'early', 'リーダー')`, [today])).rejects.toThrow(/managers only/)
     await expect(t.as(manager, `select public.set_shift_lead($1, 'early', 'スタッフ')`, [today])).rejects.toThrow(/not_lead_candidate/)
-    await expect(t.as(manager, `select public.set_shift_lead($1, 'early', 'デンワナシ')`, [today])).rejects.toThrow(/no_phone/)
+    await t.as(manager, `select public.set_shift_lead($1, 'late', 'デンワナシ')`, [past])
+    await t.as(manager, `select public.set_shift_lead($1, 'late', null)`, [past])
     await t.as(manager, `select public.set_shift_lead($1, $2, 'リーダー')`, [nowSlot.business_date, nowSlot.shift])
     await t.as(manager, `select public.set_shift_lead($1, 'middle', 'リーダー')`, [past])
     // one per date × shift (covers both stores): setting again replaces
@@ -103,21 +104,75 @@ describe('シフト担当', () => {
     await expect(t.as(leader, `update public.profiles set lead_phone = null where id = $1`, [leader])).rejects.toThrow(/lead_phone needed/)
   })
 
-  it('who sees the phone: managers, the lead, 金龍社 only for the shift now / next', async () => {
+  it('everyone sees the lead and the store they work at (the app shows that store phone)', async () => {
     const from = past
     const to = nowSlot.business_date > today ? nowSlot.business_date : today
     const byVisitor = await leads(visitor, from, to)
     expect(byVisitor).toHaveLength(2)
-    expect(byVisitor.find((l) => l.is_now)?.phone).toBe('090-1234-5678')
-    expect(byVisitor.find((l) => !l.is_now)?.phone).toBeNull()
-    expect((await leads(staff, from, to)).every((l) => l.phone === null)).toBe(true)
-    expect((await leads(leader, from, to)).every((l) => l.phone === '090-1234-5678')).toBe(true)
-    expect((await leads(manager, from, to)).every((l) => l.phone === '090-1234-5678')).toBe(true)
+    expect(byVisitor.every((l) => l.roster_name === 'リーダー')).toBe(true)
+    expect(byVisitor.find((l) => l.business_date === past)?.store_mark).toBeNull() // not working that shift
+    expect(await leads(staff, from, to)).toEqual(byVisitor)
+    await t.as(manager, `select public.set_shift_lead($1, 'early', 'リーダー')`, [today])
+    expect((await leads(visitor, today, today)).find((l) => l.shift === 'early')?.store_mark).toBe('①')
     expect(await leads(visitor, '2026-01-01', '2026-12-31')).toEqual([]) // > 62 days
   })
 
   it('clearing a lead', async () => {
     await t.as(manager, `select public.set_shift_lead($1, 'middle', null)`, [past])
     expect(await t.admin(`select id from public.shift_leads where business_date = $1`, [past])).toEqual([])
+  })
+})
+
+describe('責任者 / サブ責任者 (2026-12-22)', () => {
+  const rows = (user: string | null) =>
+    t.as<{ roster_name: string; store_mark: string; lead_role: string; lead_rank: number | null; start_min: number }>(
+      user,
+      `select roster_name, store_mark, lead_role, lead_rank, start_min from public.store_leads_between($1, $1) order by start_min, roster_name`,
+      [today],
+    )
+
+  it('a manager with a shift-table name becomes 責任者 by default', async () => {
+    await t.admin(`insert into public.staff_roster (name) values ('ボス'), ('サブ'), ('ヒラ'), ('リーダー') on conflict (name) do nothing`)
+    await t.admin(`update public.profiles set roster_name = null where id = $1`, [manager])
+    await t.admin(`update public.profiles set roster_name = 'ボス' where id = $1`, [manager])
+    const [r] = await t.admin<{ lead_role: string; lead_rank: number }>(`select lead_role, lead_rank from public.staff_roster where name = 'ボス'`)
+    expect(r!.lead_role).toBe('chief')
+    expect(r!.lead_rank).toBeGreaterThan(0)
+    // unticked afterwards: stays unticked (the trigger runs only on role / name / status changes)
+    await t.as(manager, `update public.staff_roster set lead_role = null, lead_rank = null where name = 'ボス'`)
+    await t.as(manager, `update public.profiles set full_name = 'ボス 太郎' where id = $1`, [manager])
+    expect((await t.admin<{ lead_role: string | null }>(`select lead_role from public.staff_roster where name = 'ボス'`))[0]!.lead_role).toBeNull()
+  })
+
+  it('only managers set the lists; staff, managers and 金龍本部 read who is on duty', async () => {
+    await expect(t.as(staff, `update public.staff_roster set lead_role = 'chief' where name = 'スタッフ'`)).resolves.toBeDefined()
+    expect((await t.admin<{ lead_role: string | null }>(`select lead_role from public.staff_roster where name = 'スタッフ'`))[0]?.lead_role ?? null).toBeNull()
+    await expect(t.admin(`update public.staff_roster set lead_role = 'boss' where name = 'サブ'`)).rejects.toThrow()
+    await t.as(manager, `update public.staff_roster set lead_role = 'sub', lead_rank = 2 where name = 'サブ'`)
+    await t.as(manager, `update public.staff_roster set lead_role = 'chief', lead_rank = 1 where name = 'リーダー'`)
+    for (const [name, start, end] of [
+      ['サブ', 420, 660],
+      ['ヒラ', 420, 1020],
+    ] as const)
+      await t.admin(
+        `insert into public.shift_assignments (month, business_date, shift, roster_name, store_mark, store_id, start_min, end_min, raw)
+         values (date_trunc('month', $1::date)::date, $1, 'early', $2, '⑤', (select id from public.stores where code = 'sennichimae'), $3, $4, 'x')`,
+        [today, name, start, end],
+      )
+    const expected = [
+      { roster_name: 'サブ', store_mark: '⑤', lead_role: 'sub', lead_rank: 2, start_min: 420 },
+      { roster_name: 'リーダー', store_mark: '①', lead_role: 'chief', lead_rank: 1, start_min: 420 },
+    ]
+    expect(await rows(visitor)).toEqual(expected) // ヒラ (no list) is not returned
+    expect(await rows(staff)).toEqual(expected)
+    expect(await rows(manager)).toEqual(expected)
+    expect(await rows(null).catch(() => 'denied')).toBe('denied')
+  })
+
+  it('a 責任者 / サブ責任者 with an account may be シフト担当', async () => {
+    await t.admin(`update public.profiles set can_lead_shift = false where id = $1`, [leader])
+    await t.as(manager, `select public.set_shift_lead($1, 'middle', 'リーダー')`, [today])
+    await t.as(manager, `update public.staff_roster set lead_role = null where name = 'リーダー'`)
+    await expect(t.as(manager, `select public.set_shift_lead($1, 'late', 'リーダー')`, [today])).rejects.toThrow(/not_lead_candidate/)
   })
 })
