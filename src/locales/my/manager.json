@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 အကောင့်: 全店舗シフト၊ အဆိုင်းတစ်ခုစီ၏ シフト担当 နှင့် ဆိုင်တစ်ဆိုင်စီ၏ တာဝန်ခံ / လက်ထောက်ကိုသာ ကြည့်နိုင်သည် (ဖုန်းသည် ဆိုင်နံပါတ်)။"
+    "visitorNote": "金龍本部 အကောင့်: 全店舗シフト နှင့် အဆိုင်းတစ်ခုစီ၏ တာဝန်ခံ / လက်ထောက်ကိုသာ ကြည့်နိုင်သည် (ဖုန်းသည် ဆိုင်နံပါတ်)။"
   },
   "sync": {
     "tab": "စာရင်းဇယား",
@@ -1571,34 +1571,13 @@
     "free": "ဆိုင်းဇယားနှင့် မချိတ်ရသေးသော KING OF TIME လူများ",
     "refresh": "အလိုအလျောက် ပြန်ချိတ်ရန် (လက်ဖြင့် ချိတ်ထားသည်များ မပြောင်း)"
   },
-  "leads": {
-    "title": "Shift leaders",
-    "subtitle": "အဆိုင်းတစ်ခုစီ (早番・中番・遅番) တွင် ၁ ဦး၊ ဆိုင်နှစ်ဆိုင်လုံးအတွက် 金龍本部 ၏ ဆက်သွယ်မှုကို လက်ခံသည်။ ဖုန်းသည် ထိုသူ အလုပ်လုပ်နေသော ဆိုင်သို့ ခေါ်မည်။",
-    "settingsSub": "အဆိုင်းအလိုက် 金龍本部 ဆက်သွယ်မှုကို လက်ခံသူ",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "unset": "Not set (tap to choose)",
-    "offShift": "not working this shift",
-    "noPhone": "no phone number",
-    "noPhoneList": "No phone number: {{names}} (cannot be chosen as shift leader)",
-    "noPhoneHow": "They enter it in Settings, or a manager enters it here:",
-    "nobodyCan": "Nobody can be shift leader yet. Turn on “Can be shift leader” in Users (managers always can).",
-    "fill": "Fill empty shifts with people working them ({{n}})",
-    "filled": "{{n}} shift leaders set",
-    "noShiftTable": "no shift table",
-    "sheetHint": "🟢 = works this shift (either store). People without a phone number cannot be chosen.",
-    "working": "Working this shift",
-    "others": "Others",
-    "clear": "Remove (not set)",
-    "saved": "Saved",
-    "errNoPhone": "This person has no phone number, so they cannot be chosen.",
-    "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
-    "homeMissing": "Shifts without a shift leader ({{n}})"
-  },
   "leadRole": {
     "chief": "တာဝန်ခံ (責任者)",
     "sub": "လက်ထောက်တာဝန်ခံ (サブ責任者)",
     "rank": "ဦးစားပေးအဆင့်",
-    "help": "တာဝန်ခံ / လက်ထောက်ကို အဆိုင်းဇယားမှ ဆိုင်နှင့် အဆိုင်းအလိုက် အလိုအလျောက် ပြသည်။ တစ်ချိန်တည်းတွင် အများအပြားရှိပါက ဦးစားပေးနံပါတ် ငယ်သူကို ပြသည်။ မန်နေဂျာများသည် မူလကတည်းက တာဝန်ခံ ဖြစ်သည်။"
+    "help": "တစ်ချိန်တည်းတွင် ဆိုင်နှစ်ဆိုင်အတွက် တာဝန်ခံ (責任者) တစ်ဦး၊ တာဝန်ခံစာရင်း၏ ဦးစားပေးအလိုက်; မရှိပါက လက်ထောက်စာရင်းမှ။ ကျန်ဆိုင်ကို လက်ထောက်တာဝန်ခံ (နံပါတ်အငယ်ဆုံး) က လည်ပတ်သည်။ အဆိုင်းဇယားမှ အလိုအလျောက် ပြသည်; မရှိသောအချိန်ကို အနီရောင် 「不在」 ပြသည်။ မန်နေဂျာများသည် မူလကတည်းက တာဝန်ခံ ဖြစ်သည်။"
+  },
+  "duty": {
+    "homeMissing": "တာဝန်ခံ / လက်ထောက် မရှိသော အဆိုင်း: {{n}}"
   }
 }

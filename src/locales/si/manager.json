@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 ගිණුම: 全店舗シフト, එක් එක් මාරුවේ シフト担当 සහ එක් එක් වෙළඳසැලේ වගකිව යුත්තා / උප පමණක් දැකිය හැක (ඇමතුම් වෙළඳසැලේ අංකයට)."
+    "visitorNote": "金龍本部 ගිණුම: 全店舗シフト සහ එක් එක් මාරුවේ වගකිව යුත්තා / උප පමණක් දැකිය හැක (ඇමතුම් වෙළඳසැලේ අංකයට)."
   },
   "sync": {
     "tab": "පැතුරුම්පත",
@@ -1571,34 +1571,13 @@
     "free": "මාරු වගුවට සම්බන්ධ නැති KING OF TIME අය",
     "refresh": "නැවත ස්වයංක්‍රීයව සම්බන්ධ කරන්න (අතින් කළ ඒවා එලෙසම)"
   },
-  "leads": {
-    "title": "Shift leaders",
-    "subtitle": "එක් එක් මාරුවට (早番・中番・遅番) එක් අයෙක්, වෙළඳසැල් දෙකටම 金龍本部 ගෙන් එන සම්බන්ධතා ලබයි. ඇමතුම එම පුද්ගලයා වැඩ කරන වෙළඳසැලට පැමිණේ.",
-    "settingsSub": "මාරුව අනුව 金龍本部 සම්බන්ධතා ලබන පුද්ගලයා",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "unset": "Not set (tap to choose)",
-    "offShift": "not working this shift",
-    "noPhone": "no phone number",
-    "noPhoneList": "No phone number: {{names}} (cannot be chosen as shift leader)",
-    "noPhoneHow": "They enter it in Settings, or a manager enters it here:",
-    "nobodyCan": "Nobody can be shift leader yet. Turn on “Can be shift leader” in Users (managers always can).",
-    "fill": "Fill empty shifts with people working them ({{n}})",
-    "filled": "{{n}} shift leaders set",
-    "noShiftTable": "no shift table",
-    "sheetHint": "🟢 = works this shift (either store). People without a phone number cannot be chosen.",
-    "working": "Working this shift",
-    "others": "Others",
-    "clear": "Remove (not set)",
-    "saved": "Saved",
-    "errNoPhone": "This person has no phone number, so they cannot be chosen.",
-    "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
-    "homeMissing": "Shifts without a shift leader ({{n}})"
-  },
   "leadRole": {
     "chief": "වගකිව යුත්තා (責任者)",
     "sub": "උප වගකිව යුත්තා (サブ責任者)",
     "rank": "ප්‍රමුඛතාව",
-    "help": "වගකිව යුත්තා / උප මාරු වගුවෙන් වෙළඳසැල සහ මාරුව අනුව ස්වයංක්‍රීයව පෙන්වයි. එකම වේලාවේ කිහිප දෙනෙක් සිටී නම්, ප්‍රමුඛතා අංකය කුඩා අය පෙන්වයි. කළමනාකරුවන් මුල සිටම වගකිව යුත්තන් වේ."
+    "help": "එකම වේලාවේ වෙළඳසැල් දෙකටම එක් වගකිව යුත්තෙක් (責任者), වගකිව යුත්තන්ගේ ලැයිස්තුවේ ප්‍රමුඛතාවෙන්; කිසිවෙක් නැත්නම් උප ලැයිස්තුවෙන්. අනෙක් වෙළඳසැල උප වගකිව යුත්තා (කුඩාම අංකය) පවත්වාගෙන යයි. මාරු වගුවෙන් ස්වයංක්‍රීයව පෙන්වයි; කිසිවෙක් නැති වේලාව රතු 「不在」. කළමනාකරුවන් මුල සිටම වගකිව යුත්තන් වේ."
+  },
+  "duty": {
+    "homeMissing": "වගකිව යුත්තා / උප නැති මාරු: {{n}}"
   }
 }

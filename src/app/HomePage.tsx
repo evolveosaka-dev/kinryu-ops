@@ -10,7 +10,7 @@ import { useUnreadComments } from '../features/comments/Comments'
 import { DutyCard } from '../features/schedule/DutyCard'
 import { HomeShiftAlerts } from '../features/manager/HomeShiftAlerts'
 import { LeadMissingCard } from '../features/lead/LeadMissingCard'
-import { MyLeadHomeCard } from '../features/lead/LeadParts'
+import { MyDutyHomeCard } from '../features/lead/LeadParts'
 import { ShiftNewsCard } from '../features/schedule/ShiftNews'
 import { NextShiftCard } from '../features/schedule/NextShiftCard'
 import { RecruitHomeCard } from '../features/shift/RecruitHomeCard'
@@ -82,7 +82,7 @@ export function HomePage() {
 
       {isManager && <HomeShiftAlerts />}
       {isManager && <LeadMissingCard />}
-      <MyLeadHomeCard />
+      <MyDutyHomeCard />
       <ShiftNewsCard />
 
       <RecruitHomeCard />

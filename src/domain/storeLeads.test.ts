@@ -1,62 +1,79 @@
 import { describe, expect, it } from 'vitest'
-import { pickRole, segAt, segNext, storeLeads, type StoreLeadRow } from './storeLeads'
+import { segAt, segNext, shiftDuty, type StoreLeadRow } from './storeLeads'
 
-const row = (roster_name: string, start: number, end: number, lead_role: 'chief' | 'sub', lead_rank: number | null, store_mark = '⑤'): StoreLeadRow => ({
-  business_date: '2027-01-02',
+const D = '2027-01-05'
+const row = (roster_name: string, store_mark: string, s: number, e: number, lead_role: 'chief' | 'sub', lead_rank: number): StoreLeadRow => ({
+  business_date: D,
   shift: 'early',
   store_mark,
   roster_name,
-  start_min: start * 60,
-  end_min: end * 60,
+  start_min: s * 60,
+  end_min: e * 60,
   lead_role,
   lead_rank,
 })
 
-describe('pickRole', () => {
-  it('7–11 and 11–17 → two people, each for their part', () => {
-    expect(pickRole([row('ミドリ', 11, 17, 'sub', 6), row('アカ', 7, 11, 'sub', 1)], 'sub')).toEqual([
-      { name: 'アカ', from: 420, to: 660 },
-      { name: 'ミドリ', from: 660, to: 1020 },
+describe('shiftDuty: one 責任者 for both stores, a サブ責任者 at the other store', () => {
+  it('chief at one store, sub at the other', () => {
+    const d = shiftDuty([row('アカ', '⑤', 7, 17, 'chief', 1), row('シロ', '①', 7, 17, 'sub', 1), row('クロ', '⑤', 7, 17, 'sub', 2)], D, 'early')
+    expect(d.chief).toEqual([{ from: 420, to: 1020, name: 'アカ', store: '⑤', acting: false }])
+    expect(d.stores['⑤']).toEqual([{ from: 420, to: 1020, role: 'chief', name: 'アカ', acting: false }])
+    expect(d.stores['①']).toEqual([{ from: 420, to: 1020, role: 'sub', name: 'シロ' }])
+    expect(d.missing).toBe(false)
+  })
+
+  it('two chiefs at the same time: only the first is 責任者; the other store still needs a サブ', () => {
+    const d = shiftDuty([row('アオ', '①', 7, 17, 'chief', 2), row('アカ', '⑤', 7, 17, 'chief', 1), row('シロ', '①', 7, 17, 'sub', 3)], D, 'early')
+    expect(d.chief.map((c) => c.name)).toEqual(['アカ'])
+    expect(d.stores['①']![0]).toMatchObject({ role: 'sub', name: 'シロ' })
+  })
+
+  it('without a サブ there, a 責任者-list person at that store runs it', () => {
+    const d = shiftDuty([row('アオ', '①', 7, 17, 'chief', 2), row('アカ', '⑤', 7, 17, 'chief', 1)], D, 'early')
+    expect(d.stores['①']![0]).toMatchObject({ role: 'sub', name: 'アオ' })
+  })
+
+  it('no 責任者-list person: the first サブ becomes 責任者, the next サブ runs the other store', () => {
+    const d = shiftDuty([row('クロ', '①', 7, 17, 'sub', 2), row('シロ', '⑤', 7, 17, 'sub', 1), row('ミドリ', '①', 7, 17, 'sub', 5)], D, 'early')
+    expect(d.chief[0]).toMatchObject({ name: 'シロ', store: '⑤', acting: true })
+    expect(d.stores['①']![0]).toMatchObject({ role: 'sub', name: 'クロ' })
+  })
+
+  it('7–11 / 11–17 hand-overs', () => {
+    const d = shiftDuty(
+      [row('アカ', '⑤', 9, 17, 'chief', 1), row('シロ', '⑤', 7, 11, 'sub', 1), row('クロ', '①', 7, 11, 'sub', 2), row('ニシ', '①', 11, 17, 'sub', 5)],
+      D,
+      'early',
+    )
+    expect(d.chief.map((c) => [c.name, c.from / 60, c.to / 60])).toEqual([
+      ['シロ', 7, 9],
+      ['アカ', 9, 17],
     ])
-  })
-
-  it('several at the same time → only the first by priority', () => {
-    // 「アカ・アオ・ミドリ」: アカ 7–11, アオ 7–17, ミドリ 11–17
-    const rows = [row('アオ', 7, 17, 'sub', 5), row('ミドリ', 11, 17, 'sub', 6), row('アカ', 7, 11, 'sub', 1)]
-    expect(pickRole(rows, 'sub')).toEqual([
-      { name: 'アカ', from: 420, to: 660 },
-      { name: 'アオ', from: 660, to: 1020 },
+    expect(d.stores['①']!.map((s) => [s.name, s.from / 60, s.to / 60])).toEqual([
+      ['クロ', 7, 11],
+      ['ニシ', 11, 17],
     ])
+    expect(d.missing).toBe(false)
   })
 
-  it('one person for the whole shift is one line; no rank comes last', () => {
-    expect(pickRole([row('キタ', 7, 17, 'chief', null), row('ミナミ', 7, 17, 'chief', 1)], 'chief')).toEqual([{ name: 'ミナミ', from: 420, to: 1020 }])
+  it('不在: a store with nobody of the lists, and nobody at all', () => {
+    const d = shiftDuty([row('アカ', '⑤', 7, 17, 'chief', 1)], D, 'early')
+    expect(d.stores['①']).toEqual([{ from: 420, to: 1020, role: null, name: null }])
+    expect(d.missing).toBe(true)
+    const e = shiftDuty([], D, 'early')
+    expect(e.empty).toBe(true)
+    expect(e.chief).toEqual([{ from: 420, to: 1020, name: null, store: null, acting: false }])
+    const late = shiftDuty([{ ...row('アカ', '⑤', 23, 31, 'chief', 1), shift: 'late' }], D, 'late')
+    expect(late.chief[0]).toMatchObject({ from: 1380, to: 1860, name: 'アカ' })
   })
 
-  it('a gap stays a gap', () => {
-    expect(pickRole([row('シロ', 7, 11, 'sub', 8), row('クロ', 13, 17, 'sub', 9)], 'sub')).toEqual([
-      { name: 'シロ', from: 420, to: 660 },
-      { name: 'クロ', from: 780, to: 1020 },
-    ])
-  })
-})
-
-describe('storeLeads', () => {
-  const rows = [row('ニシ', 11, 17, 'chief', 4), row('ミナミ', 7, 17, 'chief', 1, '①'), row('アカ', 7, 11, 'sub', 1)]
-  it('per store; absent when nobody of either list works there', () => {
-    expect(storeLeads(rows, '2027-01-02', 'early', '⑤')).toEqual({
-      chief: [{ name: 'ニシ', from: 660, to: 1020 }],
-      sub: [{ name: 'アカ', from: 420, to: 660 }],
-      absent: false,
-    })
-    expect(storeLeads(rows, '2027-01-02', 'middle', '⑤').absent).toBe(true)
-  })
-
-  it('now / next', () => {
-    const { sub } = storeLeads([row('アカ', 7, 11, 'sub', 1), row('ミドリ', 11, 17, 'sub', 6)], '2027-01-02', 'early', '⑤')
-    expect(segAt(sub, 600)?.name).toBe('アカ')
-    expect(segNext(sub, 600)?.name).toBe('ミドリ')
-    expect(segAt(sub, 660)?.name).toBe('ミドリ')
-    expect(segNext(sub, 700)).toBeUndefined()
+  it('segAt / segNext', () => {
+    const segs = [
+      { name: 'A', from: 420, to: 660 },
+      { name: 'B', from: 660, to: 1020 },
+    ]
+    expect(segAt(segs, 500)?.name).toBe('A')
+    expect(segNext(segs, 500)?.name).toBe('B')
+    expect(segNext(segs, 700)).toBeUndefined()
   })
 })

@@ -45,7 +45,6 @@ export function ProfilePage() {
         <p>
           {t('profile.role')}：{me.role === 'visitor' ? t('visitor.role') : me.role}
           {me.can_patrol && ` / ${t('profile.patroller')}`}
-          {me.can_lead_shift && ` / 👑 ${t('lead.title')}`}
         </p>
       </Card>
       {error && <ErrorBox message={error} />}

@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 खाता: 全店舗シフト, प्रत्येक सिफ्टको シフト担当 र प्रत्येक पसलका जिम्मेवार / सहायक मात्र हेर्न सक्छ (फोन पसलको नम्बरमा)।"
+    "visitorNote": "金龍本部 खाता: 全店舗シフト र प्रत्येक सिफ्टका जिम्मेवार / सहायक मात्र हेर्न सक्छ (फोन पसलको नम्बरमा)।"
   },
   "sync": {
     "tab": "स्प्रेडसिट",
@@ -1571,34 +1571,13 @@
     "free": "सिफ्ट तालिकासँग नजोडिएका KING OF TIME का मान्छे",
     "refresh": "फेरि स्वतः जोड्नुहोस् (हातले गरेका यथावत्)"
   },
-  "leads": {
-    "title": "Shift leaders",
-    "subtitle": "प्रत्येक सिफ्ट (早番・中番・遅番) मा १ जना, दुवै पसलका लागि 金龍本部 को सम्पर्क लिन्छ। फोन त्यो व्यक्ति काम गरिरहेको पसलमा आउँछ।",
-    "settingsSub": "सिफ्ट अनुसार 金龍本部 को सम्पर्क लिने व्यक्ति",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "unset": "Not set (tap to choose)",
-    "offShift": "not working this shift",
-    "noPhone": "no phone number",
-    "noPhoneList": "No phone number: {{names}} (cannot be chosen as shift leader)",
-    "noPhoneHow": "They enter it in Settings, or a manager enters it here:",
-    "nobodyCan": "Nobody can be shift leader yet. Turn on “Can be shift leader” in Users (managers always can).",
-    "fill": "Fill empty shifts with people working them ({{n}})",
-    "filled": "{{n}} shift leaders set",
-    "noShiftTable": "no shift table",
-    "sheetHint": "🟢 = works this shift (either store). People without a phone number cannot be chosen.",
-    "working": "Working this shift",
-    "others": "Others",
-    "clear": "Remove (not set)",
-    "saved": "Saved",
-    "errNoPhone": "This person has no phone number, so they cannot be chosen.",
-    "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
-    "homeMissing": "Shifts without a shift leader ({{n}})"
-  },
   "leadRole": {
     "chief": "जिम्मेवार (責任者)",
     "sub": "सहायक जिम्मेवार (サブ責任者)",
     "rank": "प्राथमिकता",
-    "help": "जिम्मेवार / सहायक सिफ्ट तालिकाबाट पसल र सिफ्ट अनुसार आफैं देखाइन्छ। एकै समयमा धेरै जना भए, प्राथमिकता नम्बर सानो भएको व्यक्ति देखाइन्छ। व्यवस्थापक सुरुदेखि नै जिम्मेवार हुन्छन्।"
+    "help": "एकै समयमा दुवै पसलका लागि एक जना जिम्मेवार (責任者), जिम्मेवार सूचीको प्राथमिकताबाट; कोही नभए सहायक सूचीबाट। अर्को पसल सहायक जिम्मेवार (सबैभन्दा सानो नम्बर) ले चलाउँछन्। सिफ्ट तालिकाबाट आफैं देखाइन्छ; कोही नभएको समय रातो 「不在」। व्यवस्थापक सुरुदेखि नै जिम्मेवार हुन्छन्।"
+  },
+  "duty": {
+    "homeMissing": "जिम्मेवार / सहायक नभएका सिफ्ट: {{n}}"
   }
 }

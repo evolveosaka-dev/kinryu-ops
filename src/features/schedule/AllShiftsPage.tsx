@@ -6,10 +6,9 @@ import { addDays, tokyoParts } from '../../domain/time'
 import { SHIFTS, type Shift } from '../../domain/types'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
-import { slotKey, type ShiftLead } from '../../domain/shiftLead'
-import { storeLeads, type StoreLeads } from '../../domain/storeLeads'
-import { useShiftLeads, useStoreLeads } from '../lead/data'
-import { LeadLine, StoreLeadLines } from '../lead/LeadParts'
+import { shiftDuty, type ShiftDuty } from '../../domain/storeLeads'
+import { useStoreLeads } from '../lead/data'
+import { ShiftDutyLines } from '../lead/LeadParts'
 import { useMonthImported, useStoreMonth, type AssignmentRow } from './data'
 import { ExtensionNote, ShiftChip, TimeRange } from './parts'
 import { SHIFT_STYLE, STORE_DOT, useDayLabel } from './style'
@@ -42,8 +41,6 @@ export function AllShiftsPage() {
   const prev = useMonthImported(shiftMonth(month, -1))
   const next = useMonthImported(shiftMonth(month, 1))
   const data = useStoreMonth(store, month)
-  const leads = useShiftLeads(month, addDays(shiftMonth(month, 1), -1))
-  const leadOf = new Map((leads.data ?? []).map((l) => [slotKey(l.business_date, l.shift), l]))
   const storeLeadRows = useStoreLeads(month, addDays(shiftMonth(month, 1), -1)).data ?? []
 
   const goMonth = (n: number) => {
@@ -178,9 +175,8 @@ export function AllShiftsPage() {
                   key={s}
                   shift={s}
                   rows={on(day, s)}
-                  lead={leadOf.get(slotKey(day, s))}
                   storeMark={store}
-                  leads={storeLeads(storeLeadRows, day, s, store)}
+                  duty={shiftDuty(storeLeadRows, day, s)}
                 />
               ))}
             </section>
@@ -194,15 +190,13 @@ export function AllShiftsPage() {
 function DayShift({
   shift,
   rows,
-  lead,
   storeMark,
-  leads,
+  duty,
 }: {
   shift: Shift
   rows: AssignmentRow[]
-  lead: ShiftLead | undefined
   storeMark: string
-  leads: StoreLeads
+  duty: ShiftDuty
 }) {
   const { t } = useTranslation('shift')
   return (
@@ -211,8 +205,7 @@ function DayShift({
         <ShiftChip shift={shift} />
         <span className="font-bold">{t('allShifts.people', { n: rows.length })}</span>
       </p>
-      <LeadLine lead={lead} shift={shift} />
-      {rows.length > 0 && <StoreLeadLines leads={leads} storeMark={storeMark} />}
+      {!duty.empty || rows.length > 0 ? <ShiftDutyLines duty={duty} storeMark={storeMark} /> : null}
       {rows.length === 0 ? (
         <p className="text-sm text-muted">{t('allShifts.nobody')}</p>
       ) : (

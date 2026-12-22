@@ -36,7 +36,6 @@ const SyncPage = page(() => import('../features/manager/SyncPage'), 'SyncPage')
 const NotifyPage = page(() => import('../features/manager/NotifyPage'), 'NotifyPage')
 const ShiftRequestsAdminPage = page(() => import('../features/manager/ShiftRequestsAdminPage'), 'ShiftRequestsAdminPage')
 const ShiftImportPage = page(() => import('../features/manager/ShiftImportPage'), 'ShiftImportPage')
-const ShiftLeadsPage = page(() => import('../features/lead/ShiftLeadsPage'), 'ShiftLeadsPage')
 const ChatListPage = page(() => import('../features/chat/ChatListPage'), 'ChatListPage')
 const ChatThreadPage = page(() => import('../features/chat/ChatThreadPage'), 'ChatThreadPage')
 const SchedulePage = page(() => import('../features/schedule/SchedulePage'), 'SchedulePage')
@@ -152,7 +151,6 @@ function Gate() {
             <Route path="notify" element={<NotifyPage />} />
             <Route path="shift-requests" element={<ShiftRequestsAdminPage />} />
             <Route path="shift-import" element={<ShiftImportPage />} />
-            <Route path="shift-leads" element={<ShiftLeadsPage />} />
           </Route>
         )}
         <Route path="*" element={<Navigate to="/" replace />} />

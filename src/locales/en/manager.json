@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 account: sees only 全店舗シフト, the シフト担当 of each shift and the leaders / sub-leaders of each store (calls go to the store phone)."
+    "visitorNote": "金龍本部 account: sees only 全店舗シフト and the leader / sub-leader of each shift (calls go to the store phone)."
   },
   "sync": {
     "tab": "Spreadsheet",
@@ -1571,34 +1571,13 @@
     "free": "KING OF TIME people with no shift-table name",
     "refresh": "Link again automatically (manual links stay)"
   },
-  "leads": {
-    "title": "Shift leaders",
-    "subtitle": "One person per shift (早番 / 中番 / 遅番) receives calls from 金龍本部 for both stores. Calls go to the store where that person works.",
-    "settingsSub": "Who receives calls from 金龍本部, per shift",
-    "prevWeek": "Previous week",
-    "nextWeek": "Next week",
-    "unset": "Not set (tap to choose)",
-    "offShift": "not working this shift",
-    "noPhone": "no phone number",
-    "noPhoneList": "No phone number: {{names}} (cannot be chosen as shift leader)",
-    "noPhoneHow": "They enter it in Settings, or a manager enters it here:",
-    "nobodyCan": "Nobody can be shift leader yet. Turn on “Can be shift leader” in Users (managers always can).",
-    "fill": "Fill empty shifts with people working them ({{n}})",
-    "filled": "{{n}} shift leaders set",
-    "noShiftTable": "no shift table",
-    "sheetHint": "🟢 = works this shift (either store). People without a phone number cannot be chosen.",
-    "working": "Working this shift",
-    "others": "Others",
-    "clear": "Remove (not set)",
-    "saved": "Saved",
-    "errNoPhone": "This person has no phone number, so they cannot be chosen.",
-    "errNotCandidate": "This person cannot be shift leader (“Can be shift leader” is off or the account is stopped).",
-    "homeMissing": "Shifts without a shift leader ({{n}})"
-  },
   "leadRole": {
     "chief": "Leader (責任者)",
     "sub": "Sub-leader (サブ責任者)",
     "rank": "Priority",
-    "help": "Leaders / sub-leaders are shown per store and shift from the shift table. When several work at the same time, the one with the smaller priority number is shown. Managers are leaders by default."
+    "help": "At any time there is one leader (責任者) for both stores, chosen by priority from the leader list; if none works, from the sub-leader list. The other store is run by a sub-leader (smallest priority number). Shown automatically from the shift table; times without one show 「不在」 in red. Managers are leaders by default."
+  },
+  "duty": {
+    "homeMissing": "Shifts without a leader / sub-leader: {{n}}"
   }
 }
