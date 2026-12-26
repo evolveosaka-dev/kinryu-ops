@@ -76,10 +76,10 @@ describe('足りない日の募集', () => {
     await expect(decide(minami, a, true)).rejects.toThrow(/managers only/)
     await decide(boss, a, true)
     expect(await names('2031-01-05')).toEqual(['キタ', 'ミナミ'])
-    await expect(decide(boss, b, true)).rejects.toThrow(/no free place/)
-    await decide(boss, b, false)
+    // the last place is given: the other one is declined at once (20261226000002)
+    await expect(decide(boss, b, true)).rejects.toThrow(/not open/)
     expect((await list(minami))[0]).toMatchObject({ business_date: '2031-01-05', free: 0, my_status: 'approved' })
-    expect((await list(higashi)).map((x) => x.business_date)).toEqual(['2031-01-07'])
+    expect((await list(higashi)).map((x) => [x.business_date, x.my_status])).toEqual([['2031-01-05', 'declined'], ['2031-01-07', null]]) // the answer stays visible
     expect(await t.admin(`select data ->> 'ok' ok from public.push_queue where kind = 'open_decided'`)).toEqual([{ ok: 'true' }])
   })
 

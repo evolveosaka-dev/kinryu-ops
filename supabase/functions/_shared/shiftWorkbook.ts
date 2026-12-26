@@ -53,6 +53,8 @@ function sheetCells(xml: string, strings: string[]): Record<string, Record<strin
   for (const [, r, body] of xml.matchAll(/<row [^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)) {
     for (const [, col, attrs, inner] of body!.matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const v = /<v>([^<]*)<\/v>/.exec(inner ?? '')?.[1]
+      const inline = /t="inlineStr"/.test(attrs!) ? [...(inner ?? '').matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map((m) => decodeXml(m[1]!)).join('') : ''
+      if (inline) (rows[r!] ??= {})[col!] = inline
       if (v !== undefined) (rows[r!] ??= {})[col!] = /t="s"/.test(attrs!) ? (strings[Number(v)] ?? '') : decodeXml(v)
     }
   }

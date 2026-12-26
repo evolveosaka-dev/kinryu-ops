@@ -58,7 +58,8 @@ function Item({ o, chain }: { o: OpenShift; chain: number }) {
           </Button>
         </>
       )}
-      {(o.my_status === 'declined' || o.my_status === 'cancelled') && <p className="text-sm text-muted">{t('open.declined')}</p>}
+      {o.my_status === 'declined' && <p className="text-sm text-muted">{t('open.declined')}</p>}
+      {o.my_status === 'cancelled' && <p className="text-sm font-bold text-red-800">⚠️ {t('open.cancelled')}</p>}
       {o.problem && o.my_status === null && (
         <p className="text-sm font-bold text-slate-600">
           ✗ {o.problem.problem === 'busy' ? t('open.busy') : o.problem.problem === 'visa' ? t('open.visa', { h: Math.round((o.problem.minutes! / 60) * 10) / 10 }) : problemText(o.problem)}

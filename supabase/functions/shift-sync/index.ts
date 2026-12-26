@@ -11,6 +11,8 @@
 // Months listed in app_kv shift_test_months (e.g. "2027-01", owner 2026-12-26): while the month's workbook has no shifts yet,
 // 「金龍YYYY年M月シフト テスト用.xlsm」 is read instead; as soon as the real one has shifts it is used. Such a month is a call of
 // its own too (action month). Every import also counts the people still missing (必要人数) → apply_open_shifts (足りない日の募集).
+// Approved 足りない日の応募 (action cells, every minute while one waits; owner 2026-12-26): the person's cell in 早番 / 中番 / 遅番 is
+// written into the workbook the month was last imported from (_shared/shiftCells.ts, one cell, under check-out).
 // Daily at 6:00 JST via pg_cron (x-cron-secret), or by a manager (今すぐ取り込む).
 import { deflateSync, strFromU8, unzipSync } from 'npm:fflate@0.8.2'
 import { kvGet, kvSet } from '../_shared/google.ts'
@@ -20,7 +22,8 @@ import type { ExportRequest } from '../_shared/requestSheets.ts'
 import { WRITE_FROM, writeRequests, type WriteResult } from '../_shared/requestWriteback.ts'
 import { openSlots } from '../_shared/openShifts.ts'
 import { parseSalesSheet, SALES_SHEET } from '../_shared/salesWorkbook.ts'
-import { downloadFromFolder, enc, openFolder, releaseLock, rest, type Folder } from '../_shared/sharepoint.ts'
+import { patchWorkbook, type CellEdit, type CellState } from '../_shared/shiftCells.ts'
+import { downloadFromFolder, editLocked, enc, FileBusy, openFolder, releaseLock, rest, type Folder } from '../_shared/sharepoint.ts'
 import { parseNeeds, parseSharedStrings, parseWorkbook, sheetPaths, SHIFT_SHEETS, type Shift } from '../_shared/shiftWorkbook.ts'
 
 /** A OneDrive / SharePoint share link → the file bytes. The link answers with a redirect that sets the cookie
@@ -133,6 +136,7 @@ serve(async (req) => {
   if (cronSecret) {
     if (cronSecret !== env('SHEETS_SYNC_SECRET')) throw new HttpError(401, 'bad cron secret')
     if (body.action === 'requests') return await syncRequests(admin, body.month ?? '')
+    if (body.action === 'cells') return await writeCells(admin)
     if (body.action === 'month') return await importTestMonth(admin, body.month ?? '', body.by ?? null)
   } else {
     const caller = await requireUser(req, admin)
@@ -167,7 +171,7 @@ serve(async (req) => {
           months.push({ month, ok: month !== tokyoMonth(0), found: false })
           continue
         }
-        months.push({ ok: true, found: true, file: file.split('/').pop(), ...(await importBook(admin, await downloadFromFolder(folder, file), by, month)) })
+        months.push({ ok: true, found: true, file: file.split('/').pop(), ...(await importBook(admin, await downloadFromFolder(folder, file), by, month, file)) })
       } catch (err) {
         console.error('shift month', month, err)
         months.push({ month, ok: false, found: true, error: (err instanceof Error ? err.message : String(err)).slice(0, 200) })
@@ -248,7 +252,7 @@ async function importTestMonth(admin: ReturnType<typeof adminClient>, month: str
     if (book.shifts.rows.length === 0) continue
     // the real one is still being filled in: stay with the テスト用 copy as long as that exists
     if (!test && files.test && book.shifts.rows.length < before / 2) continue
-    return { ok: true, found: true, file: file.split('/').pop(), ...(await importRead(admin, book, by, month, !test)) }
+    return { ok: true, found: true, file: file.split('/').pop(), ...(await importRead(admin, book, by, month, !test, file)) }
   }
   return { month, ok: month !== tokyoMonth(0), found: false }
 }
@@ -257,6 +261,67 @@ async function importTestMonth(admin: ReturnType<typeof adminClient>, month: str
 const OPEN_FROM = '2027-01-01'
 
 const LOCK_KEY = 'shift_requests_lock'
+const CELLS_LOCK_KEY = 'shift_cells_lock'
+
+const zip = {
+  unzip: (b: Uint8Array, wanted: (name: string) => boolean) => unzipSync(b, { filter: (f) => wanted(f.name) }),
+  deflate: (b: Uint8Array) => deflateSync(b, { level: 4 }),
+}
+
+/** Approved / cancelled 応募 → their cells in the workbook. Nothing is lost when the file is open: tried again in 3 minutes. */
+async function writeCells(admin: ReturnType<typeof adminClient>) {
+  if ((await kvGet(admin, 'open_excel_write')) !== 'on') return { state: 'off' }
+  if (await kvGet(admin, LOCK_KEY)) return { state: 'busy' } // シフト希望 are being written
+  const { data, error } = await admin.rpc('claim_open_cells')
+  if (error) throw new HttpError(500, error.message)
+  const job = data as { month: string; edits: CellEdit[] } | null
+  if (!job) return { state: 'none' }
+  const finish = async (states: Record<string, CellState>, file: string | null, problem: string | null) => {
+    const { error: fe } = await admin.rpc('finish_open_cells', { p_edits: job.edits, p_states: states, p_file: file, p_error: problem })
+    if (fe) throw new HttpError(500, fe.message)
+  }
+  try {
+    const url = await kvGet(admin, 'shift_workbook_url')
+    if (!url || !/\/:f:\//.test(url)) throw new Error('no folder link set')
+    const file = await kvGet(admin, `shift_month_file:${job.month}`)
+    if (!file) throw new Error('the month was not imported yet')
+    const folder = await openFolder(url)
+    // a run that was cut off while it held the file: give it back first
+    const left = await kvGet(admin, CELLS_LOCK_KEY)
+    if (left) await releaseLock(folder, left)
+    await kvSet(admin, CELLS_LOCK_KEY, file)
+    let states: Record<string, CellState> = {}
+    let sent: Uint8Array | null = null
+    try {
+      await editLocked(
+        folder,
+        file,
+        (now) => {
+          const r = patchWorkbook(now, job.edits, zip)
+          states = r.states
+          sent = r.bytes
+          return r.bytes
+        },
+        // SharePoint may rewrite document properties: then every cell must read back as wanted
+        (saved) => {
+          if (sent && saved.length === sent.length && saved.every((x, i) => x === sent![i])) return true
+          const decided = job.edits.filter((e) => states[e.id])
+          const again = patchWorkbook(saved, decided, zip)
+          return again.bytes === null && decided.every((e) => again.states[e.id] === states[e.id])
+        },
+      )
+    } finally {
+      await kvSet(admin, CELLS_LOCK_KEY, '')
+    }
+    await finish(states, file, null)
+    return { state: 'ok', states: Object.values(states) }
+  } catch (err) {
+    const message = err instanceof FileBusy ? 'busy' : err instanceof Error ? err.message : String(err)
+    if (!(err instanceof FileBusy)) console.error('shift cells', err)
+    await finish({}, null, message)
+    return { state: 'retry', error: message }
+  }
+}
 
 async function syncRequests(admin: ReturnType<typeof adminClient>, month: string): Promise<WriteResult> {
   if (!/^\d{4}-\d{2}-01$/.test(month) || month < WRITE_FROM) throw new HttpError(400, 'bad month')
@@ -271,6 +336,7 @@ async function syncRequests(admin: ReturnType<typeof adminClient>, month: string
   }
   const file = await findMonthFile(folder, month)
   if (!file) return { state: 'none', people: 0 }
+  if (await kvGet(admin, CELLS_LOCK_KEY)) return { state: 'busy', people: 0 } // a 応募 is being written: next run
   const { data, error } = await admin
     .from('shift_requests')
     .select('shifts, days, answers, submitted_at, updated_at, profiles!inner(display_name, roster_name, email, status, is_test_account)')
@@ -293,22 +359,19 @@ async function syncRequests(admin: ReturnType<typeof adminClient>, month: string
   const key = `shift_requests_written:${month}`
   const last = await kvGet(admin, key)
   await kvSet(admin, LOCK_KEY, file)
-  const { sheets, ...result } = await writeRequests(folder, file, await downloadFromFolder(folder, file), month, requests, last ? JSON.parse(last) : null, {
-    unzip: (b, wanted) => unzipSync(b, { filter: (f) => wanted(f.name) }),
-    deflate: (b) => deflateSync(b, { level: 4 }),
-  })
+  const { sheets, ...result } = await writeRequests(folder, file, await downloadFromFolder(folder, file), month, requests, last ? JSON.parse(last) : null, zip)
   await kvSet(admin, LOCK_KEY, '')
   if (sheets) await kvSet(admin, key, JSON.stringify(sheets))
   return result
 }
 
 /** Imports one monthly workbook (shifts + the payroll sheets); `expect` = the month its file name says. */
-async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Array, by: string | null, expect: string | null) {
-  return await importRead(admin, readWorkbook(bytes), by, expect, true)
+async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Array, by: string | null, expect: string | null, file: string | null = null) {
+  return await importRead(admin, readWorkbook(bytes), by, expect, true, file)
 }
 
 /** `pay` = also keep the payroll sheets (not from a テスト用 copy). */
-async function importRead(admin: ReturnType<typeof adminClient>, book: ReturnType<typeof readWorkbook>, by: string | null, expect: string | null, pay: boolean) {
+async function importRead(admin: ReturnType<typeof adminClient>, book: ReturnType<typeof readWorkbook>, by: string | null, expect: string | null, pay: boolean, file: string | null) {
   const wb = book.shifts
   if (expect && expect > tokyoMonth(0) && wb.rows.length === 0 && !wb.missingSheets.length) {
     // next month's workbook was just made: the shifts are not typed in yet
@@ -322,6 +385,14 @@ async function importRead(admin: ReturnType<typeof adminClient>, book: ReturnTyp
   const { data: last } = await admin.from('shift_import_log').select('rows').eq('month', wb.month).order('imported_at', { ascending: false }).limit(1).maybeSingle()
   const before = Array.isArray(last?.rows) ? last.rows.length : 0
   if (before > 0 && wb.rows.length < before / 2) throw new HttpError(422, `only ${wb.rows.length} shifts (before: ${before}); not imported`)
+  // cells of approved 応募: what the workbook says about them; one cancelled a moment ago is not imported again
+  if (file && wb.month >= OPEN_FROM) {
+    const { data: drop, error: de } = await admin.rpc('open_cells_before_import', { p_month: wb.month, p_file: file, p_rows: wb.rows })
+    if (de) throw new HttpError(500, de.message)
+    const gone = new Set((drop as { roster_name: string; business_date: string; shift: string }[]).map((d) => `${d.business_date}|${d.shift}|${d.roster_name}`))
+    if (gone.size) wb.rows = wb.rows.filter((r) => !gone.has(`${r.business_date}|${r.shift}|${r.roster_name}`))
+    await kvSet(admin, `shift_month_file:${wb.month}`, file)
+  }
   const { data, error } = await admin.rpc('apply_shift_import', { p_month: wb.month, p_rows: wb.rows, p_source: 'office365', p_by: by })
   if (error) throw new HttpError(500, error.message)
   // 足りない日の募集; a problem here does not stop the import either

@@ -1591,7 +1591,7 @@
   },
   "open": {
     "tab": "Open days",
-    "help": "Days below the shift table’s 必要人数 (people needed). Staff can apply. Approving adds the shift (please also type it into the Excel table).",
+    "help": "Days below 必要人数 in the shift table. Staff can apply. An approved shift goes into the schedule and into the Excel shift table automatically. When all places are filled, the other applicants are told they were not chosen.",
     "summary": "{{free}} more needed ・ {{waiting}} waiting",
     "waitingOnly": "Only waiting",
     "free": "{{n}} more needed",
@@ -1610,6 +1610,11 @@
     "keep": "Back",
     "cancelledToast": "Cancelled.",
     "none": "No days are short of people.",
-    "homeCard": "{{n}} application(s) for open days waiting"
+    "homeCard": "{{n}} application(s) for open days waiting",
+    "excelDone": "Written to Excel",
+    "excelWaiting": "Writing to Excel (1–2 minutes)",
+    "excelBusy": "The Excel file is in use. It will be written when it is closed",
+    "excelByHand": "The Excel cell has other content, or the name is missing. Please type “{{cell}}” by hand",
+    "excelRemoveByHand": "The Excel cell was changed. Please delete “{{cell}}” by hand"
   }
 }

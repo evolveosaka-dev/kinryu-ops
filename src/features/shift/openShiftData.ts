@@ -21,13 +21,16 @@ export interface OpenShift extends Slot {
   applicants: number
   my_application: string | null
   my_status: 'applied' | 'approved' | 'declined' | 'cancelled' | null
+  my_decided_at: string | null
   /** why I cannot take it */
   problem: CoverProblem | null
 }
+/** the person's cell in the shift workbook on Office 365 */
+export type ExcelState = 'waiting' | 'writing' | 'done' | 'conflict' | 'no_column'
 export interface OpenShiftAdmin extends Slot {
   needed: number
   closed: boolean
-  applications: { id: string; name: string; status: 'applied' | 'approved'; applied_at: string; problem: CoverProblem | null }[]
+  applications: { id: string; name: string; status: 'applied' | 'approved' | 'cancelled'; applied_at: string; problem: CoverProblem | null; excel: ExcelState | null; excel_error: string | null; cell: string }[]
 }
 
 export function useOpenShifts(enabled = true) {
@@ -57,3 +60,7 @@ export function useRefreshOpenShifts() {
 
 /** Shifts I may apply for now. */
 export const canApply = (o: OpenShift) => o.free > 0 && !o.problem && o.my_status === null
+
+/** Decided in the last 3 days (Home). */
+export const newAnswer = (o: OpenShift, status: 'approved' | 'declined' | 'cancelled') =>
+  o.my_status === status && o.my_decided_at !== null && Date.now() - Date.parse(o.my_decided_at) < 3 * 86400_000

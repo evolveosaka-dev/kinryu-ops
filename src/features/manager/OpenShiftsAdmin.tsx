@@ -59,7 +59,7 @@ function Row({ o }: { o: OpenShiftAdmin }) {
         <div key={x.id} className={cx('flex flex-col gap-2 rounded-lg p-2', x.status === 'approved' ? 'bg-green-50' : 'bg-brand-soft')}>
           <span className="flex items-center justify-between gap-2">
             <b>
-              {x.status === 'approved' ? '✅' : '🙋'} {x.name}
+              {x.status === 'approved' ? '✅' : x.status === 'cancelled' ? '✗' : '🙋'} {x.name}
             </b>
             {x.status === 'approved' && asking !== x.id && (
               <button type="button" className="min-h-10 px-2 text-sm font-bold text-red-700 underline" onClick={() => setAsking(x.id)}>
@@ -67,6 +67,15 @@ function Row({ o }: { o: OpenShiftAdmin }) {
               </button>
             )}
           </span>
+          {x.status !== 'applied' && x.excel && (
+            <p className={cx('text-sm', x.excel === 'done' ? 'text-green-800' : x.excel === 'conflict' || x.excel === 'no_column' ? 'font-bold text-red-800' : 'text-muted')}>
+              {x.excel === 'done'
+                ? `📗 ${t('open.excelDone')}`
+                : x.excel === 'conflict' || x.excel === 'no_column'
+                  ? `⚠️ ${t(x.status === 'cancelled' ? 'open.excelRemoveByHand' : 'open.excelByHand', { cell: x.cell })}`
+                  : `⏳ ${t(x.excel_error === 'busy' ? 'open.excelBusy' : 'open.excelWaiting')}`}
+            </p>
+          )}
           {x.problem && <p className="text-sm font-bold text-red-800">✗ {problemText(x.problem)}</p>}
           {x.status === 'applied' && (
             <span className="grid grid-cols-2 gap-2">

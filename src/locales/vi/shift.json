@@ -340,6 +340,10 @@
     "gone": "Ca này đã đủ người.",
     "none": "Hiện không có ngày nào bạn ứng tuyển được.",
     "blocked": "Ngày không ứng tuyển được ({{n}})",
-    "home": "Có {{n}} ca thiếu người. Bạn làm được không?"
+    "home": "Có {{n}} ca thiếu người. Bạn làm được không?",
+    "cancelled": "Ca này đã bị hủy.",
+    "homeGot": "Bạn đã được nhận {{n}} ca đã ứng tuyển",
+    "homeNot": "{{n}} ca lần này chưa được nhận. Cảm ơn bạn",
+    "homeCancelled": "{{n}} ca đã nhận bị hủy"
   }
 }

@@ -1591,7 +1591,7 @@
   },
   "open": {
     "tab": "Ngày thiếu người",
-    "help": "Những ngày chưa đủ 必要人数 trong bảng ca. Nhân viên có thể ứng tuyển. Duyệt xong ca vào lịch ngay (hãy nhập cả vào bảng ca Excel).",
+    "help": "Những ngày chưa đủ 必要人数 trong bảng ca. Nhân viên có thể ứng tuyển. Duyệt xong, ca tự vào lịch và vào bảng ca Excel. Khi đủ người, những người còn lại được báo là chưa được nhận.",
     "summary": "Cần thêm {{free}} người ・ Chờ duyệt {{waiting}}",
     "waitingOnly": "Chỉ hiện đơn chờ duyệt",
     "free": "Cần thêm {{n}} người",
@@ -1610,6 +1610,11 @@
     "keep": "Quay lại",
     "cancelledToast": "Đã hủy.",
     "none": "Không có ngày nào thiếu người.",
-    "homeCard": "Có {{n}} đơn ứng tuyển ca thiếu người chờ duyệt"
+    "homeCard": "Có {{n}} đơn ứng tuyển ca thiếu người chờ duyệt",
+    "excelDone": "Đã ghi vào Excel",
+    "excelWaiting": "Đang ghi vào Excel (1–2 phút)",
+    "excelBusy": "File Excel đang có người mở. App sẽ tự ghi khi file được đóng",
+    "excelByHand": "Ô Excel đã có nội dung khác hoặc không có tên. Hãy nhập tay “{{cell}}”",
+    "excelRemoveByHand": "Ô Excel đã bị sửa. Hãy xóa tay “{{cell}}”"
   }
 }

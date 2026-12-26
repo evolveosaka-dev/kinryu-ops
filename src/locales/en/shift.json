@@ -340,6 +340,10 @@
     "gone": "This one is already filled.",
     "none": "No days you can apply for now.",
     "blocked": "Days you cannot apply for ({{n}})",
-    "home": "{{n}} shift(s) need people. Can you work?"
+    "home": "{{n}} shift(s) need people. Can you work?",
+    "cancelled": "This shift was cancelled.",
+    "homeGot": "{{n}} shift(s) you applied for are decided",
+    "homeNot": "Not this time for {{n}} shift(s). Thank you for applying",
+    "homeCancelled": "{{n}} decided shift(s) were cancelled"
   }
 }
