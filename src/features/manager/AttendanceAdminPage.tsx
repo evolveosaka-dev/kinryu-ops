@@ -21,6 +21,7 @@ import { ScoreView } from '../shift/AbsencePage'
 import { noticeText, STATUS_STYLE, today, useAttendance, useChangeLabel, useChanges, useProblemText, useReasonLabel, useStaffLimits, useVisaWeekMode, type ChangeWithOffers } from '../shift/changeData'
 import { jstDateTime } from './data'
 import { ManagerTabs } from './ManagerTabs'
+import { OpenShiftsAdmin } from './OpenShiftsAdmin'
 
 type Row = Assignment & { id: string; roster_name: string }
 
@@ -624,7 +625,7 @@ function ScoresTab() {
 export function AttendanceAdminPage() {
   const { t } = useTranslation('manager')
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'score' ? 'score' : 'reports'
+  const tab = params.get('tab') === 'score' ? 'score' : params.get('tab') === 'open' ? 'open' : 'reports'
   return (
     <div className="flex flex-col gap-3">
       <ManagerTabs />
@@ -635,10 +636,11 @@ export function AttendanceAdminPage() {
         onChange={(v) => setParams(v === 'reports' ? {} : { tab: v }, { replace: true })}
         options={[
           { value: 'reports', label: t('attendance.tabReports') },
+          { value: 'open', label: t('open.tab') },
           { value: 'score', label: t('attendance.tabScore') },
         ]}
       />
-      {tab === 'reports' ? <ReportsTab /> : <ScoresTab />}
+      {tab === 'reports' ? <ReportsTab /> : tab === 'open' ? <OpenShiftsAdmin /> : <ScoresTab />}
     </div>
   )
 }

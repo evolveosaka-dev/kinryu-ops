@@ -1588,5 +1588,28 @@
   },
   "duty": {
     "homeMissing": "Ca thiếu trưởng ca / phó ca: {{n}}"
+  },
+  "open": {
+    "tab": "Ngày thiếu người",
+    "help": "Những ngày chưa đủ 必要人数 trong bảng ca. Nhân viên có thể ứng tuyển. Duyệt xong ca vào lịch ngay (hãy nhập cả vào bảng ca Excel).",
+    "summary": "Cần thêm {{free}} người ・ Chờ duyệt {{waiting}}",
+    "waitingOnly": "Chỉ hiện đơn chờ duyệt",
+    "free": "Cần thêm {{n}} người",
+    "filled": "Đã đủ người",
+    "closed": "Đang ngừng tuyển",
+    "close": "Ngừng tuyển",
+    "reopen": "Tuyển lại",
+    "closedToast": "Đã ngừng tuyển.",
+    "reopened": "Đã tuyển lại.",
+    "approve": "Duyệt",
+    "decline": "Không nhận",
+    "approvedToast": "Đã duyệt. Ca đã vào lịch.",
+    "declinedToast": "Đã từ chối.",
+    "cancel": "Hủy ca",
+    "cancelAsk": "Hủy ca của {{name}}? Người đó sẽ nhận thông báo.",
+    "keep": "Quay lại",
+    "cancelledToast": "Đã hủy.",
+    "none": "Không có ngày nào thiếu người.",
+    "homeCard": "Có {{n}} đơn ứng tuyển ca thiếu người chờ duyệt"
   }
 }

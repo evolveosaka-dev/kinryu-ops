@@ -322,5 +322,24 @@
   "publish": {
     "staff": "The shifts for {{month}} will be shown on {{date}}.",
     "manager": "Only managers can see this month now. Staff can see it from {{date}}."
+  },
+  "open": {
+    "tab": "Open shifts",
+    "title": "Days that need people",
+    "help": "If you can work, press “Apply”. When a manager approves, it goes into your shifts.",
+    "free": "{{n}} more needed",
+    "applicants": "{{n}} applied",
+    "apply": "Apply",
+    "appliedToast": "Applied.",
+    "waiting": "Applied. Waiting for a manager",
+    "withdraw": "Cancel my application",
+    "approved": "Decided (added to your shifts)",
+    "declined": "Not this time. Thank you for applying.",
+    "busy": "You have another shift at this time",
+    "visa": "That week would be {{h}} hours, over the 28-hour limit",
+    "gone": "This one is already filled.",
+    "none": "No days you can apply for now.",
+    "blocked": "Days you cannot apply for ({{n}})",
+    "home": "{{n}} shift(s) need people. Can you work?"
   }
 }

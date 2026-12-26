@@ -48,7 +48,7 @@ export function sheetPaths(workbookXml: string, relsXml: string): Record<string,
 const isSerial = (v: string | undefined) => Boolean(v && /^\d{5}(\.\d+)?$/.test(v))
 const serialToDate = (v: string) => new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000).toISOString().slice(0, 10)
 
-export function parseShiftSheet(xml: string, strings: string[], shift: Shift): ImportedRow[] {
+function sheetCells(xml: string, strings: string[]): Record<string, Record<string, string>> {
   const rows: Record<string, Record<string, string>> = {}
   for (const [, r, body] of xml.matchAll(/<row [^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)) {
     for (const [, col, attrs, inner] of body!.matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
@@ -56,6 +56,26 @@ export function parseShiftSheet(xml: string, strings: string[], shift: Shift): I
       if (v !== undefined) (rows[r!] ??= {})[col!] = /t="s"/.test(attrs!) ? (strings[Number(v)] ?? '') : decodeXml(v)
     }
   }
+  return rows
+}
+
+/** 必要人数 per day of one shift sheet, with the trainees (研修…) the 過不足 formula leaves out (the column just before it … 過不足). */
+export function parseNeeds(xml: string, strings: string[], shift: Shift): { business_date: string; shift: Shift; total: number; trainees: number }[] {
+  const rows = sheetCells(xml, strings)
+  const header = Object.entries(rows['4'] ?? {}).map(([col, v]) => [col, v.replace(/\s/g, '')] as const)
+  const order = (col: string) => [...col].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0)
+  const total = header.find(([, v]) => v === '必要人数')?.[0]
+  if (!total) return []
+  const trainee = header.find(([col, v]) => v.startsWith('研修') && order(col) === order(total) - 1)?.[0]
+  return Object.entries(rows).flatMap(([r, cells]) => {
+    if (Number(r) < 5 || !isSerial(cells.B)) return []
+    const n = Number(cells[total])
+    return Number.isFinite(n) && n > 0 ? [{ business_date: serialToDate(cells.B!), shift, total: n, trainees: (trainee && Number(cells[trainee])) || 0 }] : []
+  })
+}
+
+export function parseShiftSheet(xml: string, strings: string[], shift: Shift): ImportedRow[] {
+  const rows = sheetCells(xml, strings)
   const header = rows['4'] ?? {}
   const out: ImportedRow[] = []
   for (const [r, cells] of Object.entries(rows)) {

@@ -379,6 +379,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⏰ 期限を過ぎたクレーム・事故",
       "{kind}。アプリで対応してください。"
     ],
+    "open_shift": [
+      "📢 {month}月、人が足りない日があります",
+      "働ける日があれば、アプリで「応募する」を押してください（あと{n}人）。"
+    ],
+    "open_ok": [
+      "✅ 勤務が決まりました",
+      "{date} {shift} {time} {store}。勤務予定に入りました。"
+    ],
+    "open_ng": [
+      "今回は入れませんでした",
+      "{date} {shift} {time} {store}。応募ありがとうございました。"
+    ],
+    "open_cancelled": [
+      "⚠️ 勤務が取り消されました",
+      "{date} {shift} {time} {store}。この勤務はなくなりました。"
+    ],
+    "mgr_open": [
+      "📢 {name}さんが応募しました",
+      "{date} {shift} {time} {store}。承認してください。"
+    ],
     "mgr_signup": [
       "👤 新しい登録があります",
       "アプリで承認してください。"
@@ -499,6 +519,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "mgr_overdue": [
       "⏰ Complaint / accident past its deadline",
       "{kind}. Please handle it in the app."
+    ],
+    "open_shift": [
+      "📢 Some days in month {month} need people",
+      "If you can work, press “Apply” in the app ({n} more needed)."
+    ],
+    "open_ok": [
+      "✅ Your shift is decided",
+      "{date} {shift} {time} {store}. Added to your shifts."
+    ],
+    "open_ng": [
+      "Not this time",
+      "{date} {shift} {time} {store}. Thank you for applying."
+    ],
+    "open_cancelled": [
+      "⚠️ Your shift was cancelled",
+      "{date} {shift} {time} {store}. You do not work this shift any more."
+    ],
+    "mgr_open": [
+      "📢 {name} applied",
+      "{date} {shift} {time} {store}. Please approve."
     ],
     "mgr_signup": [
       "👤 New sign-up",
@@ -621,6 +661,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⏰ Khiếu nại / sự cố đã quá hạn",
       "{kind}. Hãy xử lý trong app."
     ],
+    "open_shift": [
+      "📢 Tháng {month} có ngày thiếu người",
+      "Nếu đi làm được, hãy bấm “Ứng tuyển” trong app (cần thêm {n} người)."
+    ],
+    "open_ok": [
+      "✅ Bạn đã được nhận ca",
+      "{date} {shift} {time} {store}. Ca đã vào lịch của bạn."
+    ],
+    "open_ng": [
+      "Lần này chưa được nhận",
+      "{date} {shift} {time} {store}. Cảm ơn bạn đã ứng tuyển."
+    ],
+    "open_cancelled": [
+      "⚠️ Ca của bạn đã bị hủy",
+      "{date} {shift} {time} {store}. Bạn không làm ca này nữa."
+    ],
+    "mgr_open": [
+      "📢 {name} đã ứng tuyển",
+      "{date} {shift} {time} {store}. Hãy duyệt."
+    ],
     "mgr_signup": [
       "👤 Có người đăng ký mới",
       "Vui lòng duyệt trong app."
@@ -741,6 +801,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "mgr_overdue": [
       "⏰ म्याद नाघेको गुनासो / दुर्घटना",
       "{kind}। एपमा काम गर्नुहोस्।"
+    ],
+    "open_shift": [
+      "📢 {month} महिनामा मान्छे कम भएका दिन छन्",
+      "काम गर्न सक्नुहुन्छ भने एपमा «आवेदन दिने» थिच्नुहोस् (अझै {n} जना)।"
+    ],
+    "open_ok": [
+      "✅ तपाईंको सिफ्ट पक्का भयो",
+      "{date} {shift} {time} {store}। तपाईंको सिफ्टमा थपियो।"
+    ],
+    "open_ng": [
+      "यसपटक मिलेन",
+      "{date} {shift} {time} {store}। आवेदनका लागि धन्यवाद।"
+    ],
+    "open_cancelled": [
+      "⚠️ तपाईंको सिफ्ट रद्द भयो",
+      "{date} {shift} {time} {store}। अब यो सिफ्ट छैन।"
+    ],
+    "mgr_open": [
+      "📢 {name} ले आवेदन दिए",
+      "{date} {shift} {time} {store}। स्वीकृत गर्नुहोस्।"
     ],
     "mgr_signup": [
       "👤 नयाँ दर्ता छ",
@@ -863,6 +943,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⏰ කාලය ඉක්මවූ පැමිණිල්ල / අනතුර",
       "{kind}. ඇප් එකේ කටයුතු කරන්න."
     ],
+    "open_shift": [
+      "📢 {month} මාසයේ අය අඩු දින තියෙනවා",
+      "වැඩ කළ හැකි නම් ඇප් එකේ «අයදුම් කරන්න» ඔබන්න (තව {n} දෙනෙක්)."
+    ],
+    "open_ok": [
+      "✅ ඔබේ ෂිෆ්ට් එක තීරණය වුණා",
+      "{date} {shift} {time} {store}. ඔබේ ෂිෆ්ට් වලට එකතු වුණා."
+    ],
+    "open_ng": [
+      "මෙවර නොලැබුණා",
+      "{date} {shift} {time} {store}. අයදුම් කළාට ස්තූතියි."
+    ],
+    "open_cancelled": [
+      "⚠️ ඔබේ ෂිෆ්ට් එක අවලංගු වුණා",
+      "{date} {shift} {time} {store}. මේ ෂිෆ්ට් එක තවදුරටත් නැත."
+    ],
+    "mgr_open": [
+      "📢 {name} අයදුම් කළා",
+      "{date} {shift} {time} {store}. අනුමත කරන්න."
+    ],
     "mgr_signup": [
       "👤 නව ලියාපදිංචියක් ඇත",
       "ඇප් එකේ අනුමත කරන්න."
@@ -983,6 +1083,26 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "mgr_overdue": [
       "⏰ သတ်မှတ်ချိန်ကျော်သော တိုင်ကြားချက် / မတော်တဆမှု",
       "{kind}။ အက်ပ်တွင် ဆောင်ရွက်ပါ။"
+    ],
+    "open_shift": [
+      "📢 {month} လပိုင်းတွင် လူလိုသော နေ့များ ရှိသည်",
+      "လုပ်နိုင်ပါက အက်ပ်တွင် «လျှောက်မည်» ကို နှိပ်ပါ (နောက်ထပ် {n} ယောက်)။"
+    ],
+    "open_ok": [
+      "✅ သင့်ဆိုင်း အတည်ဖြစ်ပြီ",
+      "{date} {shift} {time} {store}။ သင့်ဆိုင်းထဲ ထည့်ပြီးပါပြီ။"
+    ],
+    "open_ng": [
+      "ဒီတစ်ခါ မရပါ",
+      "{date} {shift} {time} {store}။ လျှောက်ထားသည့်အတွက် ကျေးဇူးတင်ပါသည်။"
+    ],
+    "open_cancelled": [
+      "⚠️ သင့်ဆိုင်း ပယ်ဖျက်ခံရသည်",
+      "{date} {shift} {time} {store}။ ဤဆိုင်း မရှိတော့ပါ။"
+    ],
+    "mgr_open": [
+      "📢 {name} လျှောက်ထားသည်",
+      "{date} {shift} {time} {store}။ အတည်ပြုပါ။"
     ],
     "mgr_signup": [
       "👤 စာရင်းသွင်းသူအသစ် ရှိပါသည်",
@@ -1206,6 +1326,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
   }
   const key =
     kind === 'decided' ? (data.ok ? 'decided_ok' : 'decided_ng')
+    : kind === 'open_decided' ? (data.ok ? 'open_ok' : data.cancelled ? 'open_cancelled' : 'open_ng')
     : kind === 'consent' ? (data.ok ? 'consent_ok' : 'consent_ng')
     : kind === 'mgr_change'
       ? data.event === 'offer' ? 'mgr_offer'

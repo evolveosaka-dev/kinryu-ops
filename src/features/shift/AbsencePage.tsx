@@ -17,6 +17,8 @@ import { useMySchedule } from '../schedule/data'
 import { ShiftChip, StoreLabel, TimeRange } from '../schedule/parts'
 import { hours, useDayLabel } from '../schedule/style'
 import { ChangeForm } from './ChangeForm'
+import { OpenShiftList } from './OpenShiftList'
+import { canApply, useOpenShifts } from './openShiftData'
 import { noticeText, STATUS_STYLE, useAttendance, useChangeLabel, useMyChanges, useProblemText, useReasonLabel, useRecruits, type ChangeWithOffers } from './changeData'
 
 type Tab = 'report' | 'recruit' | 'score'
@@ -311,6 +313,8 @@ function RecruitTab() {
   const list = recruits.data ?? []
   return (
     <div className="flex flex-col gap-2">
+      <OpenShiftList />
+      <h2 className="mt-3 text-[17px] font-bold">🙋 {t('change.tabRecruit')}</h2>
       <p className="text-sm text-muted">{t('change.recruitHelp')}</p>
       {list.length === 0 ? (
         <p className="rounded-xl bg-surface p-4 text-center text-muted">{t('change.noRecruits')}</p>
@@ -396,7 +400,8 @@ export function AbsencePage() {
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab | null) ?? 'report'
   const recruits = useRecruits(Boolean(me.roster_name))
-  const openCount = (recruits.data ?? []).filter((r) => r.status === 'open' && !r.my_offer_id && r.my_over_min === null).length
+  const missing = useOpenShifts(Boolean(me.roster_name))
+  const openCount = (recruits.data ?? []).filter((r) => r.status === 'open' && !r.my_offer_id && r.my_over_min === null).length + (missing.data ?? []).filter(canApply).length
   return (
     <div className="flex flex-col gap-4">
       <PageTitle title={t('change.title')} subtitle={t('change.subtitle')} />
@@ -410,7 +415,7 @@ export function AbsencePage() {
             onChange={(v) => setParams(v === 'report' ? {} : { tab: v }, { replace: true })}
             options={[
               { value: 'report', label: t('change.tabReport') },
-              { value: 'recruit', label: `${t('change.tabRecruit')}${openCount ? ` (${openCount})` : ''}` },
+              { value: 'recruit', label: `${t('open.tab')}${openCount ? ` (${openCount})` : ''}` },
               { value: 'score', label: t('change.tabScore') },
             ]}
           />

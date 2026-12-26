@@ -8,6 +8,9 @@
 // シフト希望 (2026-12-22): when next month's workbook is in the folder, the requests sent in the app are written into its
 // sheets 早番希望 / 中番希望 / 遅番希望 (_shared/requestWriteback.ts, from February 2027 on) — the only thing this function
 // changes in a file. It runs as a call of its own (action requests) because of the CPU time limit per call.
+// Months listed in app_kv shift_test_months (e.g. "2027-01", owner 2026-12-26): while the month's workbook has no shifts yet,
+// 「金龍YYYY年M月シフト テスト用.xlsm」 is read instead; as soon as the real one has shifts it is used. Such a month is a call of
+// its own too (action month). Every import also counts the people still missing (必要人数) → apply_open_shifts (足りない日の募集).
 // Daily at 6:00 JST via pg_cron (x-cron-secret), or by a manager (今すぐ取り込む).
 import { deflateSync, strFromU8, unzipSync } from 'npm:fflate@0.8.2'
 import { kvGet, kvSet } from '../_shared/google.ts'
@@ -15,9 +18,10 @@ import { adminClient, env, HttpError, requireUser, serve } from '../_shared/http
 import { EXTRA_SHEETS, extractPayrollSource, PAY_SHEETS } from '../_shared/payrollWorkbook.ts'
 import type { ExportRequest } from '../_shared/requestSheets.ts'
 import { WRITE_FROM, writeRequests, type WriteResult } from '../_shared/requestWriteback.ts'
+import { openSlots } from '../_shared/openShifts.ts'
 import { parseSalesSheet, SALES_SHEET } from '../_shared/salesWorkbook.ts'
 import { downloadFromFolder, enc, openFolder, releaseLock, rest, type Folder } from '../_shared/sharepoint.ts'
-import { parseSharedStrings, parseWorkbook, sheetPaths, SHIFT_SHEETS } from '../_shared/shiftWorkbook.ts'
+import { parseNeeds, parseSharedStrings, parseWorkbook, sheetPaths, SHIFT_SHEETS, type Shift } from '../_shared/shiftWorkbook.ts'
 
 /** A OneDrive / SharePoint share link → the file bytes. The link answers with a redirect that sets the cookie
  *  (FedAuth) the download needs, so redirects are followed by hand, carrying the cookies. */
@@ -52,8 +56,8 @@ async function download(shareUrl: string): Promise<Uint8Array> {
 
 const halfWidth = (s: string) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
 
-/** 「金龍YYYY年M月シフト.xlsm」 of a month inside the shared folder (server-relative path), or null. */
-async function findMonthFile(f: Folder, month: string): Promise<string | null> {
+/** 「金龍YYYY年M月シフト.xlsm」 (or its 「 テスト用」 copy) of a month inside the shared folder (server-relative path), or null. */
+async function findMonthFile(f: Folder, month: string, test = false): Promise<string | null> {
   const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7))
   for (const dir of [`${f.path}/${y}年/${y}年${m}月`, `${f.path}/${y}年${m}月`, f.path]) {
     const res = await rest(f, `GetFolderByServerRelativeUrl('${enc(dir)}')/Files`)
@@ -63,7 +67,7 @@ async function findMonthFile(f: Folder, month: string): Promise<string | null> {
     }
     const files = ((await res.json()) as { value?: { Name: string; ServerRelativeUrl: string }[] }).value ?? []
     const hit = files.find((x) => {
-      const n = halfWidth(x.Name).match(/^金龍\s*(\d{4})年\s*(\d{1,2})月シフト\.(xlsm|xlsx)$/)
+      const n = halfWidth(x.Name).match(test ? /^金龍\s*(\d{4})年\s*(\d{1,2})月シフト\s*テスト用\.(xlsm|xlsx)$/ : /^金龍\s*(\d{4})年\s*(\d{1,2})月シフト\.(xlsm|xlsx)$/)
       return n && Number(n[1]) === y && Number(n[2]) === m
     })
     if (hit) return hit.ServerRelativeUrl
@@ -124,11 +128,12 @@ async function syncSales(admin: ReturnType<typeof adminClient>, at: string) {
 serve(async (req) => {
   const admin = adminClient()
   const cronSecret = req.headers.get('x-cron-secret')
-  const body = (await req.json().catch(() => ({}))) as { action?: string; month?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; month?: string; by?: string | null }
   let by: string | null = null
   if (cronSecret) {
     if (cronSecret !== env('SHEETS_SYNC_SECRET')) throw new HttpError(401, 'bad cron secret')
     if (body.action === 'requests') return await syncRequests(admin, body.month ?? '')
+    if (body.action === 'month') return await importTestMonth(admin, body.month ?? '', body.by ?? null)
   } else {
     const caller = await requireUser(req, admin)
     if (!caller.isManager) throw new HttpError(403, 'managers only')
@@ -150,8 +155,13 @@ serve(async (req) => {
     // a folder: this month and next month, each on its own (next month may not exist yet)
     const folder = await openFolder(url)
     const months: MonthResult[] = []
+    const testMonths = ((await kvGet(admin, 'shift_test_months')) ?? '').split(',').map((m) => m.trim())
     for (const month of [tokyoMonth(0), tokyoMonth(1)]) {
       try {
+        if (testMonths.includes(month.slice(0, 7))) {
+          months.push(await callSelf<MonthResult>({ action: 'month', month, by }))
+          continue
+        }
         const file = await findMonthFile(folder, month)
         if (!file) {
           months.push({ month, ok: month !== tokyoMonth(0), found: false })
@@ -193,25 +203,58 @@ interface MonthResult {
   rows?: number
   changes?: number
   payroll?: string
+  /** people still missing (足りない日の募集) */
+  open?: number | string
   error?: string
   /** シフト希望 written into the workbook */
   requests?: WriteResult
 }
 
-/** The write-back as a call of its own; a problem there never stops the import. */
+/** A part of the run as a call of its own (CPU time limit per call). */
+async function callSelf<T>(body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${env('SUPABASE_URL')}/functions/v1/shift-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-cron-secret': env('SHEETS_SYNC_SECRET') },
+    body: JSON.stringify(body),
+  })
+  const out = (await res.json()) as T & { error?: string }
+  if (!res.ok) throw new Error((out.error ?? `HTTP ${res.status}`).slice(0, 200))
+  return out
+}
+
+/** The write-back; a problem there never stops the import. */
 async function callRequests(month: string): Promise<WriteResult> {
   try {
-    const res = await fetch(`${env('SUPABASE_URL')}/functions/v1/shift-sync`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-cron-secret': env('SHEETS_SYNC_SECRET') },
-      body: JSON.stringify({ action: 'requests', month }),
-    })
-    const out = (await res.json()) as WriteResult & { error?: string }
-    return res.ok ? out : { state: 'error', people: 0, error: (out.error ?? `HTTP ${res.status}`).slice(0, 200) }
+    return await callSelf<WriteResult>({ action: 'requests', month })
   } catch (err) {
     return { state: 'error', people: 0, error: (err instanceof Error ? err.message : String(err)).slice(0, 200) }
   }
 }
+
+/** A month of shift_test_months: its workbook when that has shifts, else the テスト用 copy. */
+async function importTestMonth(admin: ReturnType<typeof adminClient>, month: string, by: string | null): Promise<MonthResult> {
+  if (!/^\d{4}-\d{2}-01$/.test(month)) throw new HttpError(400, 'bad month')
+  const url = await kvGet(admin, 'shift_workbook_url')
+  if (!url || !/\/:f:\//.test(url)) throw new HttpError(400, 'no folder link set')
+  const folder = await openFolder(url)
+  const files = { real: await findMonthFile(folder, month), test: await findMonthFile(folder, month, true) }
+  const { data: last } = await admin.from('shift_import_log').select('rows').eq('month', month).order('imported_at', { ascending: false }).limit(1).maybeSingle()
+  const before = Array.isArray(last?.rows) ? last.rows.length : 0
+  for (const test of [false, true]) {
+    const file = test ? files.test : files.real
+    if (!file) continue
+    const bytes = await downloadFromFolder(folder, file)
+    const book = readWorkbook(bytes)
+    if (book.shifts.rows.length === 0) continue
+    // the real one is still being filled in: stay with the テスト用 copy as long as that exists
+    if (!test && files.test && book.shifts.rows.length < before / 2) continue
+    return { ok: true, found: true, file: file.split('/').pop(), ...(await importRead(admin, book, by, month, !test)) }
+  }
+  return { month, ok: month !== tokyoMonth(0), found: false }
+}
+
+/** The first month whose missing people are offered in the app. */
+const OPEN_FROM = '2027-01-01'
 
 const LOCK_KEY = 'shift_requests_lock'
 
@@ -261,7 +304,11 @@ async function syncRequests(admin: ReturnType<typeof adminClient>, month: string
 
 /** Imports one monthly workbook (shifts + the payroll sheets); `expect` = the month its file name says. */
 async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Array, by: string | null, expect: string | null) {
-  const book = readWorkbook(bytes)
+  return await importRead(admin, readWorkbook(bytes), by, expect, true)
+}
+
+/** `pay` = also keep the payroll sheets (not from a テスト用 copy). */
+async function importRead(admin: ReturnType<typeof adminClient>, book: ReturnType<typeof readWorkbook>, by: string | null, expect: string | null, pay: boolean) {
   const wb = book.shifts
   if (expect && expect > tokyoMonth(0) && wb.rows.length === 0 && !wb.missingSheets.length) {
     // next month's workbook was just made: the shifts are not typed in yet
@@ -277,6 +324,22 @@ async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Arr
   if (before > 0 && wb.rows.length < before / 2) throw new HttpError(422, `only ${wb.rows.length} shifts (before: ${before}); not imported`)
   const { data, error } = await admin.rpc('apply_shift_import', { p_month: wb.month, p_rows: wb.rows, p_source: 'office365', p_by: by })
   if (error) throw new HttpError(500, error.message)
+  // 足りない日の募集; a problem here does not stop the import either
+  let open: number | string | undefined
+  if (wb.month >= OPEN_FROM) {
+    try {
+      const strings = parseSharedStrings(book.sharedStrings)
+      const needs = (Object.entries(SHIFT_SHEETS) as [Shift, string][]).flatMap(([shift, name]) => parseNeeds(book.sheets[name]!, strings, shift))
+      if (needs.length === 0) throw new Error('column 必要人数 not found')
+      const { data: places, error: oe } = await admin.rpc('apply_open_shifts', { p_month: wb.month, p_rows: openSlots(wb.rows, needs) })
+      if (oe) throw new Error(oe.message)
+      open = places as number
+    } catch (err) {
+      open = (err instanceof Error ? err.message : String(err)).slice(0, 200)
+      console.error('open shifts', err)
+    }
+  }
+  if (!pay) return { month: wb.month, rows: data.rows as number, changes: data.changes as number, payroll: 'ok', open }
   // 給与計算の元データ (System Admin only); a problem here does not stop the shift import
   let payroll: string = 'ok'
   try {
@@ -287,5 +350,5 @@ async function importBook(admin: ReturnType<typeof adminClient>, bytes: Uint8Arr
     payroll = (err instanceof Error ? err.message : String(err)).slice(0, 200)
     console.error('payroll source', err)
   }
-  return { month: wb.month, rows: data.rows as number, changes: data.changes as number, payroll }
+  return { month: wb.month, rows: data.rows as number, changes: data.changes as number, payroll, open }
 }

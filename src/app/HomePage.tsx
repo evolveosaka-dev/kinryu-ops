@@ -9,6 +9,7 @@ import { Card, SectionTitle } from '../components/ui'
 import { useUnreadComments } from '../features/comments/Comments'
 import { DutyCard } from '../features/schedule/DutyCard'
 import { HomeShiftAlerts } from '../features/manager/HomeShiftAlerts'
+import { OpenShiftsHomeCard } from '../features/manager/OpenShiftsAdmin'
 import { LeadMissingCard } from '../features/lead/LeadMissingCard'
 import { MyDutyHomeCard } from '../features/lead/LeadParts'
 import { StoresNowLeads } from '../features/lead/LeadNow'
@@ -86,6 +87,7 @@ export function HomePage() {
       <PushHomeCard />
 
       {isManager && <HomeShiftAlerts />}
+      {isManager && <OpenShiftsHomeCard />}
       {isManager && <LeadMissingCard />}
       <MyDutyHomeCard />
       <ShiftNewsCard />

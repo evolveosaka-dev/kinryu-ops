@@ -1588,5 +1588,28 @@
   },
   "duty": {
     "homeMissing": "Shifts without a leader / sub-leader: {{n}}"
+  },
+  "open": {
+    "tab": "Open days",
+    "help": "Days below the shift table’s 必要人数 (people needed). Staff can apply. Approving adds the shift (please also type it into the Excel table).",
+    "summary": "{{free}} more needed ・ {{waiting}} waiting",
+    "waitingOnly": "Only waiting",
+    "free": "{{n}} more needed",
+    "filled": "Enough people",
+    "closed": "Not recruiting",
+    "close": "Stop",
+    "reopen": "Restart",
+    "closedToast": "Stopped.",
+    "reopened": "Restarted.",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approvedToast": "Approved and added to the shifts.",
+    "declinedToast": "Declined.",
+    "cancel": "Cancel",
+    "cancelAsk": "Cancel {{name}}’s shift? They get a notice.",
+    "keep": "Back",
+    "cancelledToast": "Cancelled.",
+    "none": "No days are short of people.",
+    "homeCard": "{{n}} application(s) for open days waiting"
   }
 }

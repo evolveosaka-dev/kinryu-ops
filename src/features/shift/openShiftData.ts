@@ -1,0 +1,59 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { CoverProblem } from '../../domain/shiftChange'
+import type { Shift } from '../../domain/types'
+import { unwrap } from '../../lib/queries'
+import { supabase } from '../../lib/supabase'
+
+// 足りない日の募集 (migration 20261226000001): shifts that still need people in the workbook.
+
+interface Slot {
+  id: string
+  business_date: string
+  shift: Shift
+  store_mark: string
+  start_min: number
+  end_min: number
+  /** places still free */
+  free: number
+}
+export interface OpenShift extends Slot {
+  /** people waiting for a decision */
+  applicants: number
+  my_application: string | null
+  my_status: 'applied' | 'approved' | 'declined' | 'cancelled' | null
+  /** why I cannot take it */
+  problem: CoverProblem | null
+}
+export interface OpenShiftAdmin extends Slot {
+  needed: number
+  closed: boolean
+  applications: { id: string; name: string; status: 'applied' | 'approved'; applied_at: string; problem: CoverProblem | null }[]
+}
+
+export function useOpenShifts(enabled = true) {
+  return useQuery({
+    queryKey: ['open_shifts', 'mine'],
+    enabled,
+    staleTime: 30_000,
+    refetchInterval: 2 * 60_000,
+    queryFn: async () => unwrap<OpenShift[]>(await supabase.rpc('open_shift_list')),
+  })
+}
+
+export function useOpenShiftsAdmin() {
+  return useQuery({
+    queryKey: ['open_shifts', 'admin'],
+    refetchInterval: 60_000,
+    queryFn: async () => unwrap<OpenShiftAdmin[]>(await supabase.rpc('open_shift_admin')),
+  })
+}
+
+export function useRefreshOpenShifts() {
+  const queryClient = useQueryClient()
+  return () => {
+    for (const k of ['open_shifts', 'shift_assignments']) void queryClient.invalidateQueries({ queryKey: [k] })
+  }
+}
+
+/** Shifts I may apply for now. */
+export const canApply = (o: OpenShift) => o.free > 0 && !o.problem && o.my_status === null

@@ -322,5 +322,24 @@
   "publish": {
     "staff": "Lịch làm tháng {{m}} sẽ được hiển thị vào ngày {{date}}.",
     "manager": "Hiện chỉ quản lý xem được tháng này. Nhân viên xem được từ {{date}}."
+  },
+  "open": {
+    "tab": "Tuyển người",
+    "title": "Ngày còn thiếu người",
+    "help": "Nếu đi làm được, hãy bấm “Ứng tuyển”. Khi quản lý duyệt, ca sẽ vào lịch của bạn.",
+    "free": "Cần thêm {{n}} người",
+    "applicants": "{{n}} người đã ứng tuyển",
+    "apply": "Ứng tuyển",
+    "appliedToast": "Đã ứng tuyển.",
+    "waiting": "Đã ứng tuyển. Đang chờ quản lý duyệt",
+    "withdraw": "Hủy ứng tuyển",
+    "approved": "Đã được nhận (ca đã vào lịch của bạn)",
+    "declined": "Lần này chưa được nhận. Cảm ơn bạn.",
+    "busy": "Bạn có ca khác vào giờ này",
+    "visa": "Tuần đó sẽ thành {{h}} tiếng, vượt 28 tiếng",
+    "gone": "Ca này đã đủ người.",
+    "none": "Hiện không có ngày nào bạn ứng tuyển được.",
+    "blocked": "Ngày không ứng tuyển được ({{n}})",
+    "home": "Có {{n}} ca thiếu người. Bạn làm được không?"
   }
 }
