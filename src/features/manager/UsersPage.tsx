@@ -153,7 +153,7 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs, le
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs font-bold text-slate-600">
           {t('users.status')}
-          <select className={selectClass} value={v.status} disabled={isSelf} onChange={(e) => setDraft({ ...draft, status: e.target.value as ProfileStatus })}>
+          <select className={selectClass} value={v.status} disabled={isSelf || (!isAdmin && user.role === 'admin')} onChange={(e) => setDraft({ ...draft, status: e.target.value as ProfileStatus })}>
             {STATUSES.filter((s) => (isVisitor ? s !== 'active' : s !== 'visitor')).map((s) => (
               <option key={s} value={s}>
                 {t(`users.${s}`)}
