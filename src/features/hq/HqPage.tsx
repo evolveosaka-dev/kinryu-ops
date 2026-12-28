@@ -316,13 +316,15 @@ function Calls() {
 /** 本部の担当: schedule, people, calls. For 管理者 (設定) and 金龍本部 accounts (own tab). */
 export function HqPage() {
   const { t } = useTranslation('manager')
-  const { isManager } = useAuth()
+  const { isManager, profile } = useAuth()
   const [tab, setTab] = useState<'plan' | 'people' | 'calls'>('plan')
   const people = useHqContacts()
   return (
     <div className="flex flex-col gap-3">
       {isManager && <ManagerTabs />}
       <PageTitle title={t('hq.title')} subtitle={t(`hq.sub.${tab}`)} />
+      {/* a test account sees and edits its own set only (is_test, migration 20261228000007) */}
+      {profile?.is_test_account && <p className="rounded-xl bg-violet-100 p-3 font-bold text-violet-900">{t('users.testBadge')}</p>}
       <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-slate-200 p-1">
         {(['plan', 'people', 'calls'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('min-h-11 rounded-lg px-1 text-[15px] font-bold', tab === k ? 'bg-white text-brand' : 'text-slate-600')}>

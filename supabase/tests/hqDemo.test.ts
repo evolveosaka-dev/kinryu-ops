@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createTestDb, type TestDb } from './harness'
 
-// Demo account of 金龍本部 (migration 20261228000006).
+// Demo account of 金龍本部 (migrations 20261228000006 / 7).
 let t: TestDb
 let manager: string
 let staff: string
@@ -43,5 +43,52 @@ describe('金龍本部 demo account', () => {
       await expect(t.as(demo, `select public.${q}`, [id])).rejects.toThrow(/not allowed|managers only/)
     await expect(t.as(demo, `select public.send_hq_report($1, 'equipment', false, 'x', null, null, null, true)`, [store])).rejects.toThrow(/not allowed/)
     expect(await status(id)).toBe('open')
+  })
+
+  it('keeps its own 担当, numbers and plan, apart from the real ones in both directions', async () => {
+    const person = async (u: string, name: string, phone: string) =>
+      (await t.as<{ id: string }>(u, `select public.save_hq_contact(null, $1, null, $2, true, true, true, true) as id`, [name, phone]))[0]!.id
+    const week = (u: string, id: string) => t.as(u, `select public.save_hq_week($1)`, [JSON.stringify([{ start_min: 540, end_min: 1080, days: Array(7).fill(id) }])])
+    const names = async (u: string) => (await t.as<{ name: string }>(u, `select name from public.hq_contacts`)).map((r) => r.name)
+    const now = async (u: string) => (await t.as<{ n: string }>(u, `select kind || ':' || name || ':' || coalesce(phone, '-') as n from public.hq_now('2027-01-04 14:00+09') where kind = 'now'`)).map((r) => r.n)
+    const demoId = await person(demo, 'デモ担当', '090-0000-0001')
+    await week(demo, demoId)
+    // only the demo exists: the stores still see nobody
+    expect(await now(demo)).toEqual(['now:デモ担当:090-0000-0001'])
+    expect(await now(manager)).toEqual([])
+    expect(await now(staff)).toEqual([])
+    expect(await names(manager)).toEqual([])
+
+    const realId = await person(manager, '本物', '090-0000-0002')
+    await week(manager, realId)
+    expect(await names(demo)).toEqual(['デモ担当'])
+    expect(await names(manager)).toEqual(['本物'])
+    expect(await now(manager)).toEqual(['now:本物:090-0000-0002'])
+    expect(await now(staff)).toEqual(['now:本物:-'])
+    // saving one plan leaves the other
+    await week(demo, demoId)
+    expect(await t.as(manager, `select id from public.hq_duty_bands`)).toHaveLength(1)
+    expect(await t.admin(`select id from public.hq_duty_bands`)).toHaveLength(2)
+
+    // the same date can be changed on both sides
+    const day = async (u: string, cells: string | null) => t.as(u, `select public.set_hq_day('2027-01-04', $1)`, [cells])
+    const band = async (u: string) => (await t.as<{ id: string }>(u, `select id from public.hq_duty_bands`))[0]!.id
+    await day(demo, JSON.stringify({ [await band(demo)]: null }))
+    await day(manager, JSON.stringify({ [await band(manager)]: realId }))
+    expect(await t.as(demo, `select contact_id from public.hq_schedule('2027-01-04', '2027-01-04')`)).toEqual([{ contact_id: null }])
+    expect(await t.as(manager, `select contact_id from public.hq_schedule('2027-01-04', '2027-01-04')`)).toEqual([{ contact_id: realId }])
+    await day(demo, null)
+    expect(await t.admin(`select is_test from public.hq_duty_days`)).toEqual([{ is_test: false }])
+
+    // no touching or using the people of the other side
+    await expect(t.as(demo, `select public.save_hq_contact($1, 'x', null, null, false, false, false, true)`, [realId])).rejects.toThrow(/contact not found/)
+    await expect(t.as(manager, `select public.save_hq_contact($1, 'x', null, null, false, false, false, true)`, [demoId])).rejects.toThrow(/contact not found/)
+    await expect(week(demo, realId)).rejects.toThrow(/unknown_person/)
+    await expect(week(manager, demoId)).rejects.toThrow(/unknown_person/)
+
+    // who called the real people is not shown to the demo
+    await t.as(manager, `select public.log_hq_call($1, 'phone')`, [realId])
+    expect(await t.as(demo, `select id from public.hq_call_log`)).toHaveLength(0)
+    expect(await t.as(manager, `select id from public.hq_call_log`)).toHaveLength(1)
   })
 })
