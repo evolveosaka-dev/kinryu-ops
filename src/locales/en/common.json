@@ -809,7 +809,6 @@
     "now": "Now",
     "next": "Next shift",
     "phoneNote": "Calls go to the store phone. Please call the store where the leader is.",
-    "week": "Leaders in the coming days",
     "callStore": "Call {{store}} ({{phone}})"
   },
   "chat": {

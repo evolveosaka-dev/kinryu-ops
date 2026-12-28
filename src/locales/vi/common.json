@@ -809,7 +809,6 @@
     "now": "Ca hiện tại",
     "next": "Ca tiếp theo",
     "phoneNote": "Điện thoại gọi vào số cửa hàng. Hãy gọi cửa hàng có trưởng ca.",
-    "week": "Trưởng ca những ngày tới",
     "callStore": "Gọi {{store}} ({{phone}})"
   },
   "chat": {

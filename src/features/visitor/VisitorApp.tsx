@@ -3,10 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { useMe } from '../../app/auth'
 import { Card, ErrorBox, PageTitle, Spinner } from '../../components/ui'
-import { leadSlotAt, nextLeadSlot, slotKey, slotsBetween, telHref, type LeadSlot } from '../../domain/shiftLead'
+import { leadSlotAt, nextLeadSlot, telHref, type LeadSlot } from '../../domain/shiftLead'
 import { STORE_BY_MARK } from '../../domain/schedule'
 import { LEAD_STORES, minuteNow, SHIFT_WINDOW, shiftDuty, STORE_PHONE, type StoreLeadRow, type StoreSeg } from '../../domain/storeLeads'
-import { addDays } from '../../domain/time'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
 import { ProfilePage } from '../profile/ProfilePage'
@@ -92,16 +91,13 @@ function DutyCard({ label, slot, rows, minute, big }: { label: string; slot: Lea
   )
 }
 
-/** ホーム of 金龍本部: 責任者 / サブ責任者 now and in the next shift, then the 責任者 of the week. */
+/** ホーム of 金龍本部: 責任者 / サブ責任者 now and in the next shift (no list of later days: owner, 2026-12-28). */
 function VisitorHome() {
   const { t } = useTranslation()
-  const dayLabel = useDayLabel()
   const now = leadSlotAt(new Date())
   const next = nextLeadSlot(now)
-  const to = addDays(now.businessDate, 7)
-  const q = useStoreLeads(now.businessDate, to, { refetchMinutes: 5 })
+  const q = useStoreLeads(now.businessDate, next.businessDate, { refetchMinutes: 5 })
   const rows = q.data ?? []
-  const later = slotsBetween(now.businessDate, to).slice(2 + ['early', 'middle', 'late'].indexOf(now.shift))
 
   return (
     <div className="flex flex-col gap-4">
@@ -115,31 +111,6 @@ function VisitorHome() {
           <DutyCard label={t('visitor.now')} slot={now} rows={rows} minute={minuteNow(now.businessDate)} big />
           <DutyCard label={t('visitor.next')} slot={next} rows={rows} minute={SHIFT_WINDOW[next.shift][0]} />
           <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{t('visitor.phoneNote')}</p>
-          <section className="flex flex-col gap-2">
-            <h2 className="font-bold">{t('visitor.week')}</h2>
-            <Card className="p-0">
-              <ul className="divide-y divide-line">
-                {later.map((s) => {
-                  const d = shiftDuty(rows, s.businessDate, s.shift)
-                  const names = [...new Set(d.chief.map((c) => c.name).filter(Boolean))].join(' → ')
-                  return (
-                    <li key={slotKey(s.businessDate, s.shift)} className="flex items-center gap-2 px-3 py-2.5">
-                      <span className="w-20 shrink-0 text-sm font-bold">{dayLabel(s.businessDate)}</span>
-                      <ShiftChip shift={s.shift} />
-                      {d.empty ? (
-                        <span className="flex-1 text-right text-muted">—</span>
-                      ) : (
-                        <span className={cx('flex-1 text-right font-bold', (!names || d.missing) && 'text-red-700')}>
-                          {names || t('storeLead.absentShort')}
-                          {names && d.missing && ` ⚠ ${t('storeLead.missingShort')}`}
-                        </span>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </Card>
-          </section>
         </>
       )}
     </div>
