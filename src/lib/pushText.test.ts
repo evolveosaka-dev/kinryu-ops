@@ -29,6 +29,14 @@ describe('web push texts', () => {
     expect(pushMessage('test', {}, 'my').title).toBe(PUSH_TEXT.my.test![0])
   })
 
+  it('writes the 本部への連絡 notifications', () => {
+    const d = { kind: 'equipment', store: '御堂筋店', actor: '山田', body: '製氷機が動きません' }
+    expect(pushMessage('hq_report', { ...d, event: 'new', urgent: true, test: true }, 'ja')).toEqual({ title: '🧪 🚨 📨 御堂筋店からの連絡：設備の故障', body: '山田さん：製氷機が動きません' })
+    expect(pushMessage('hq_report', { ...d, event: 'confirmed', body: '' }, 'vi').title).toBe('✅ 山田 (本部) đã xác nhận')
+    for (const loc of PUSH_LOCALES)
+      for (const event of ['new', 'reply', 'confirmed', 'closed', 'reopened', 'remind']) expect(pushMessage('hq_report', { ...d, event }, loc).title).not.toBe(PUSH_TEXT[loc].test![0])
+  })
+
   it('writes the staff notifications of part 2', () => {
     const items = [
       { date: '2026-10-20', shift: 'middle', kind: 'added', detail: '⑤17-23' },

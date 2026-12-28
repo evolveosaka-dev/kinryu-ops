@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { Sheet } from '../../components/Sheet'
 import { Button, Card, Checkbox, ErrorBox, Segmented, TextArea, TextInput } from '../../components/ui'
@@ -32,6 +33,7 @@ import { unwrap, useStores } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
 import { AttachmentPicker } from '../attachments/AttachmentPicker'
 import { useUploadQueue } from '../attachments/uploadQueue'
+import { useHqAccess, useHqReports } from '../hq/reportData'
 import { AttachmentList } from '../manager/AttachmentList'
 import { fromLocalInput, toLocalInput } from '../manager/data'
 import { TranslationCancelled, useTranslationGate } from '../translate/useTranslationGate'
@@ -84,6 +86,21 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** The details sheet of one workflow incident: staff and managers, the buttons follow the role. */
+/** Send this record's text to 金龍本部 (the writer checks it first), or open what was sent. */
+function ToHq({ r }: { r: WfIncident }) {
+  const { t } = useTranslation()
+  const canSend = useHqAccess().data?.can_send
+  const sent = (useHqReports().data ?? []).find((x) => x.incident_id === r.id)
+  const style = 'flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand bg-white font-bold text-brand'
+  if (sent) return <Link className={style} to={`/hq-reports?open=${sent.id}`}>✅ {t('hqr.already')} ›</Link>
+  if (!canSend) return null
+  return (
+    <Link className={style} to="/hq-reports?new=1" state={{ store: r.store_id, kind: r.kind, body: r.description.slice(0, 1000), incident: r.id }}>
+      📨 {t('hqr.toHq')}
+    </Link>
+  )
+}
+
 export function WfDetail({ r, onClose }: { r: WfIncident; onClose: () => void }) {
   const { t } = useTranslation()
   const tm = useTranslation('manager').t
@@ -193,6 +210,7 @@ export function WfDetail({ r, onClose }: { r: WfIncident; onClose: () => void })
   return (
     <Sheet title={`${incidentNo(r.incident_no, r.kind)} ${isEq ? (r.equipment_name ?? t('incident.kinds.equipment')) : t(`incident.kinds.${r.kind}`)}`} onClose={onClose}>
       {gate.review}
+      <ToHq r={r} />
       <Card className="flex flex-col gap-2 text-sm">
         <div className="flex items-start justify-between gap-2">
           <span className="text-base font-bold">

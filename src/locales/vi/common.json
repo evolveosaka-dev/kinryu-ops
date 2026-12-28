@@ -286,7 +286,8 @@
       "schedule": "Khi lịch ca thay đổi (cập nhật bảng ca, sau khi được duyệt)",
       "comment": "Khi quản lý bình luận vào họp ca / tuần tra của bạn",
       "request": "Khi bạn chưa nộp nguyện vọng ca (ngày 15, 18, 20)",
-      "reports": "Khi khiếu nại / sự cố hoặc đồ thất lạc bạn ghi được xử lý tiếp"
+      "reports": "Khi khiếu nại / sự cố hoặc đồ thất lạc bạn ghi được xử lý tiếp",
+      "hq": "本部 xác nhận hoặc trả lời"
     },
     "unsupported": "Điện thoại / trình duyệt này không nhận được thông báo. Hãy dùng Safari trên iPhone, Chrome trên Android.",
     "needInstall": "Để nhận thông báo trên iPhone, trước hết hãy thêm app vào màn hình chính và mở bằng biểu tượng đó (iOS 16.4 trở lên).",
@@ -810,7 +811,8 @@
     "next": "Ca tiếp theo",
     "phoneNote": "Điện thoại gọi vào số cửa hàng. Hãy gọi cửa hàng có trưởng ca.",
     "callStore": "Gọi {{store}} ({{phone}})",
-    "navHq": "本部 trực"
+    "navHq": "本部 trực",
+    "navReports": "Liên lạc"
   },
   "chat": {
     "title": "Liên lạc",
@@ -966,6 +968,50 @@
       "no_answer": "Không nghe máy",
       "sent": "Đã gửi",
       "not_sent": "Chưa gửi"
+    }
+  },
+  "hqr": {
+    "title": "Báo cho 金龍本部",
+    "titleHq": "Liên lạc từ cửa hàng",
+    "sub": "Báo vấn đề của cửa hàng cho 金龍本部",
+    "subHq": "Bấm \"Đã xác nhận\" thì cửa hàng sẽ nhận được thông báo",
+    "new": "Báo cho 本部",
+    "all": "Xem tất cả",
+    "none": "Chưa có liên lạc nào.",
+    "body": "Nội dung",
+    "bodyHint": "Viết khi nào, ở đâu, chuyện gì xảy ra. Không viết tên và số điện thoại của khách.",
+    "urgent": "Khẩn cấp",
+    "urgentCheck": "Khẩn cấp (cần xem ngay)",
+    "urgentHint": "Khi khẩn cấp, hãy gọi điện nữa.",
+    "test": "Thử",
+    "testCheck": "Gửi thử (có thể xóa sau)",
+    "sendToHq": "Gửi cho 本部",
+    "sent": "Đã gửi cho 本部",
+    "noReceiver": "Chưa có ai ở 本部 bật thông báo. Hãy gọi điện nữa.",
+    "confirm": "Đã xác nhận",
+    "waiting": "Đang chờ 本部 xác nhận. Nếu gấp, hãy gọi điện.",
+    "reply": "Viết trả lời",
+    "send": "Gửi",
+    "close": "Đánh dấu hoàn tất",
+    "reopen": "Mở lại",
+    "deleteTest": "Xóa bản gửi thử này",
+    "deleted": "Đã xóa",
+    "openIncident": "Xem bản ghi sự cố",
+    "hq": "本部",
+    "closedList": "Đã hoàn tất ({{n}})",
+    "switch": "Cho phép trưởng ca và phó ca gửi",
+    "receivers": "Tài khoản 本部: {{accounts}} người, bật thông báo: {{n}} người",
+    "toHq": "Báo cho 本部",
+    "already": "Đã báo 本部",
+    "status": {
+      "open": "Chờ 本部 xác nhận",
+      "confirmed": "本部 đã xác nhận",
+      "closed": "Hoàn tất"
+    },
+    "event": {
+      "confirmed": "{{name}} đã xác nhận",
+      "closed": "{{name}} đã đánh dấu hoàn tất",
+      "reopened": "{{name}} đã mở lại"
     }
   }
 }

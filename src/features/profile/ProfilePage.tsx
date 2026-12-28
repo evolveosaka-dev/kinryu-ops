@@ -32,7 +32,7 @@ export function ProfilePage() {
           {t('action.save')}
         </Button>
       </Card>
-      {me.role !== 'visitor' && <PushSettings />}
+      <PushSettings />
       <Card className="flex flex-col gap-2">
         <LanguageSelect onChange={(locale) => update({ locale })} />
       </Card>

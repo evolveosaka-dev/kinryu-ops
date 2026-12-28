@@ -395,6 +395,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ 勤務が取り消されました",
       "{date} {shift} {time} {store}。この勤務はなくなりました。"
     ],
+    "hqr_new": ["📨 {store}からの連絡：{kind}", "{actor}さん：{body}"],
+    "hqr_reply": ["💬 {actor}さんの返事：{kind}", "{body}"],
+    "hqr_confirmed": ["✅ 本部の{actor}さんが確認しました", "{store} {kind}"],
+    "hqr_closed": ["🏁 完了：{kind}", "{store}。{actor}さんが完了にしました。"],
+    "hqr_reopened": ["🔄 もう一度開きました：{kind}", "{store}。{actor}さん"],
+    "hqr_remind": ["⏳ 本部がまだ確認していません：{kind}", "急ぎのときは、本部に電話してください。"],
     "mgr_open": [
       "📢 {name}さんが応募しました",
       "{date} {shift} {time} {store}。承認してください。"
@@ -536,6 +542,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ Your shift was cancelled",
       "{date} {shift} {time} {store}. You do not work this shift any more."
     ],
+    "hqr_new": ["📨 From {store}: {kind}", "{actor}: {body}"],
+    "hqr_reply": ["💬 {actor} replied: {kind}", "{body}"],
+    "hqr_confirmed": ["✅ {actor} of 金龍本部 confirmed", "{store} {kind}"],
+    "hqr_closed": ["🏁 Done: {kind}", "{store}. Marked as done by {actor}."],
+    "hqr_reopened": ["🔄 Opened again: {kind}", "{store}. {actor}"],
+    "hqr_remind": ["⏳ 金龍本部 has not confirmed yet: {kind}", "If it is urgent, call 金龍本部."],
     "mgr_open": [
       "📢 {name} applied",
       "{date} {shift} {time} {store}. Please approve."
@@ -677,6 +689,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ Ca của bạn đã bị hủy",
       "{date} {shift} {time} {store}. Bạn không làm ca này nữa."
     ],
+    "hqr_new": ["📨 {store} báo: {kind}", "{actor}: {body}"],
+    "hqr_reply": ["💬 {actor} trả lời: {kind}", "{body}"],
+    "hqr_confirmed": ["✅ {actor} (本部) đã xác nhận", "{store} {kind}"],
+    "hqr_closed": ["🏁 Hoàn tất: {kind}", "{store}. {actor} đã đánh dấu hoàn tất."],
+    "hqr_reopened": ["🔄 Mở lại: {kind}", "{store}. {actor}"],
+    "hqr_remind": ["⏳ 本部 chưa xác nhận: {kind}", "Nếu gấp, hãy gọi điện cho 本部."],
     "mgr_open": [
       "📢 {name} đã ứng tuyển",
       "{date} {shift} {time} {store}. Hãy duyệt."
@@ -818,6 +836,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ तपाईंको सिफ्ट रद्द भयो",
       "{date} {shift} {time} {store}। अब यो सिफ्ट छैन।"
     ],
+    "hqr_new": ["📨 {store} बाट खबर: {kind}", "{actor}: {body}"],
+    "hqr_reply": ["💬 {actor} को जवाफ: {kind}", "{body}"],
+    "hqr_confirmed": ["✅ 本部 को {actor} ले पुष्टि गर्नुभयो", "{store} {kind}"],
+    "hqr_closed": ["🏁 सकियो: {kind}", "{store}। {actor}"],
+    "hqr_reopened": ["🔄 फेरि खोलियो: {kind}", "{store}। {actor}"],
+    "hqr_remind": ["⏳ 本部 ले अझै पुष्टि गरेको छैन: {kind}", "हतार भएमा 本部 मा फोन गर्नुहोस्।"],
     "mgr_open": [
       "📢 {name} ले आवेदन दिए",
       "{date} {shift} {time} {store}। स्वीकृत गर्नुहोस्।"
@@ -959,6 +983,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ ඔබේ ෂිෆ්ට් එක අවලංගු වුණා",
       "{date} {shift} {time} {store}. මේ ෂිෆ්ට් එක තවදුරටත් නැත."
     ],
+    "hqr_new": ["📨 {store} වෙතින්: {kind}", "{actor}: {body}"],
+    "hqr_reply": ["💬 {actor} ගේ පිළිතුර: {kind}", "{body}"],
+    "hqr_confirmed": ["✅ 本部 හි {actor} තහවුරු කළා", "{store} {kind}"],
+    "hqr_closed": ["🏁 අවසන්: {kind}", "{store}. {actor}"],
+    "hqr_reopened": ["🔄 නැවත විවෘත කළා: {kind}", "{store}. {actor}"],
+    "hqr_remind": ["⏳ 本部 තවම තහවුරු කර නැත: {kind}", "හදිසි නම් 本部 අමතන්න."],
     "mgr_open": [
       "📢 {name} අයදුම් කළා",
       "{date} {shift} {time} {store}. අනුමත කරන්න."
@@ -1100,6 +1130,12 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
       "⚠️ သင့်ဆိုင်း ပယ်ဖျက်ခံရသည်",
       "{date} {shift} {time} {store}။ ဤဆိုင်း မရှိတော့ပါ။"
     ],
+    "hqr_new": ["📨 {store} မှ အကြောင်းကြားချက်: {kind}", "{actor}: {body}"],
+    "hqr_reply": ["💬 {actor} ၏ ပြန်စာ: {kind}", "{body}"],
+    "hqr_confirmed": ["✅ 本部 မှ {actor} အတည်ပြုခဲ့သည်", "{store} {kind}"],
+    "hqr_closed": ["🏁 ပြီးစီး: {kind}", "{store}။ {actor}"],
+    "hqr_reopened": ["🔄 ပြန်ဖွင့်ခဲ့သည်: {kind}", "{store}။ {actor}"],
+    "hqr_remind": ["⏳ 本部 အတည်မပြုသေးပါ: {kind}", "အရေးကြီးပါက 本部 သို့ ဖုန်းခေါ်ပါ။"],
     "mgr_open": [
       "📢 {name} လျှောက်ထားသည်",
       "{date} {shift} {time} {store}။ အတည်ပြုပါ။"
@@ -1322,7 +1358,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
     state: L.state[str('to')] ?? str('to'),
     lost: W.lost[str('action') || 'comment'] ?? W.lost.comment!,
     items: listed + (more > 0 ? ` / ${W.more.replace('{n}', String(more))}` : ''),
-    kind: kind === 'mgr_incident' || kind === 'inc_step' ? (L.incident[str('kind')] ?? str('kind')) : (L.change[str('kind')] ?? str('kind')),
+    kind: kind === 'mgr_incident' || kind === 'inc_step' || kind === 'hq_report' ? (L.incident[str('kind')] ?? str('kind')) : (L.change[str('kind')] ?? str('kind')),
   }
   const key =
     kind === 'decided' ? (data.ok ? 'decided_ok' : 'decided_ng')
@@ -1337,10 +1373,12 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
         : 'mgr_report'
     : kind === 'mgr_incident' ? (data.event === 'overdue' ? 'mgr_overdue' : 'mgr_created')
     : kind === 'shift_request' ? (data.last ? 'shift_request_last' : 'shift_request')
+    : kind === 'hq_report' ? `hqr_${str('event')}`
     : kind === 'chat' ? (data.group ? 'chat_group' : 'chat')
     : kind === 'inc_step' ? (data.event === 'assign' ? (data.you ? 'inc_assign_you' : 'inc_assign') : data.event === 'comment' ? 'inc_comment' : 'inc_state')
     : kind
   const [title, body] = t[key] ?? t.test!
   const tidy = (x: string) => x.replace(/\s+([。.,、।])/g, '$1').replace(/\s+/g, ' ').trim().replace(/\s*[:：]$/, '')
-  return { title: tidy(fill(title!, v)), body: tidy(fill(body!, v)) }
+  const mark = kind === 'hq_report' ? `${data.test ? '🧪 ' : ''}${data.urgent && data.event === 'new' ? '🚨 ' : ''}` : ''
+  return { title: mark + tidy(fill(title!, v)), body: tidy(fill(body!, v)) }
 }

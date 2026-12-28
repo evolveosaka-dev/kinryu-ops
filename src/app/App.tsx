@@ -53,6 +53,7 @@ const StockPage = page(() => import('../features/stock/StockPage'), 'StockPage')
 const StockItemsPage = page(() => import('../features/manager/StockItemsPage'), 'StockItemsPage')
 const EquipmentPage = page(() => import('../features/manager/EquipmentPage'), 'EquipmentPage')
 const HqPage = page(() => import('../features/hq/HqPage'), 'HqPage')
+const HqReportsPage = page(() => import('../features/hq/HqReportsPage'), 'HqReportsPage')
 const EmergencyContactsPage = page(() => import('../features/manager/EmergencyContactsPage'), 'EmergencyContactsPage')
 const ShiftRequestPage = page(() => import('../features/shift/ShiftRequestPage'), 'ShiftRequestPage')
 const AbsencePage = page(() => import('../features/shift/AbsencePage'), 'AbsencePage')
@@ -111,6 +112,7 @@ function Gate() {
         <Route path="absence" element={<AbsencePage />} />
         <Route path="incident" element={<IncidentPage />} />
         <Route path="lost-items" element={<LostItemsPage />} />
+        <Route path="hq-reports" element={<HqReportsPage />} />
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="stock" element={<StockPage />} />
         <Route path="sales" element={<SalesPage />} />

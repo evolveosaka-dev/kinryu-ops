@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { useMe } from '../../app/auth'
@@ -8,6 +8,9 @@ import { STORE_BY_MARK } from '../../domain/schedule'
 import { LEAD_STORES, minuteNow, SHIFT_WINDOW, shiftDuty, STORE_PHONE, type StoreLeadRow, type StoreSeg } from '../../domain/storeLeads'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
+import { syncPush } from '../../lib/push'
+import { useHqReports } from '../hq/reportData'
+import { PushHomeCard } from '../profile/PushSettings'
 import { ProfilePage } from '../profile/ProfilePage'
 import { ShiftChip } from '../schedule/parts'
 import { useDayLabel } from '../schedule/style'
@@ -19,12 +22,19 @@ import { RoleNow } from '../lead/LeadParts'
 
 const AllShiftsPage = lazy(async () => ({ default: (await import('../schedule/AllShiftsPage')).AllShiftsPage }))
 const HqPage = lazy(async () => ({ default: (await import('../hq/HqPage')).HqPage }))
+const HqReportsPage = lazy(async () => ({ default: (await import('../hq/HqReportsPage')).HqReportsPage }))
 
 function VisitorLayout() {
   const { t } = useTranslation()
   const me = useMe()
+  const waiting = (useHqReports().data ?? []).filter((r) => r.status === 'open').length
+  // keep this phone saved for notifications (failures only mean no notifications)
+  useEffect(() => {
+    syncPush().catch(() => undefined)
+  }, [me.id])
   const items = [
     { to: '/', icon: '👔', label: t('visitor.navLeads') },
+    { to: '/hq-reports', icon: '📨', label: t('visitor.navReports'), badge: waiting },
     { to: '/hq', icon: '☎️', label: t('visitor.navHq') },
     { to: '/all-shifts', icon: '🗓️', label: t('visitor.navShifts') },
     { to: '/profile', icon: '⚙️', label: t('nav.profile') },
@@ -55,8 +65,9 @@ function VisitorLayout() {
               cx('flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-xs', isActive ? 'bg-brand-soft font-bold text-brand' : 'text-slate-600')
             }
           >
-            <span aria-hidden className="text-[21px] leading-none">
+            <span aria-hidden className="relative text-[21px] leading-none">
               {i.icon}
+              {Boolean(i.badge) && <span className="absolute -top-1.5 -right-3 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs leading-5 font-bold text-white">{i.badge}</span>}
             </span>
             {i.label}
           </NavLink>
@@ -103,6 +114,7 @@ function VisitorHome() {
 
   return (
     <div className="flex flex-col gap-4">
+      <PushHomeCard />
       <PageTitle title={t('visitor.title')} subtitle={t('visitor.subtitle')} />
       {q.isLoading ? (
         <Spinner />
@@ -124,6 +136,7 @@ export function VisitorRoutes() {
     <Routes>
       <Route element={<VisitorLayout />}>
         <Route index element={<VisitorHome />} />
+        <Route path="hq-reports" element={<HqReportsPage />} />
         <Route path="hq" element={<HqPage />} />
         <Route path="all-shifts" element={<AllShiftsPage />} />
         <Route path="profile" element={<ProfilePage />} />

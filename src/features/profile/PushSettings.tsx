@@ -36,7 +36,8 @@ function usePushState() {
 /** 設定 → 通知: turn web push on / off on this phone, テスト通知, and what to do on iPhone (ホーム画面に追加) or when blocked. */
 export function PushSettings() {
   const { t } = useTranslation()
-  const { isManager } = useAuth()
+  const { isManager, profile } = useAuth()
+  const isHq = profile?.role === 'visitor'
   const toast = useToast()
   const { support, state, refresh } = usePushState()
   const [busy, setBusy] = useState(false)
@@ -62,13 +63,19 @@ export function PushSettings() {
         🔔 {t('push.title')}
       </p>
       <ul className="flex list-disc flex-col gap-0.5 pl-5 text-sm text-slate-700">
-        <li>{t('push.what.recruit')}</li>
-        <li>{t('push.what.result')}</li>
-        <li>{t('push.what.schedule')}</li>
-        <li>{t('push.what.comment')}</li>
-        <li>{t('push.what.request')}</li>
-        <li>{t('push.what.reports')}</li>
-        <li>{t('push.what.upload')}</li>
+        {isHq && <li>{t('hqr.titleHq')}</li>}
+        {!isHq && (
+          <>
+            <li>{t('push.what.recruit')}</li>
+            <li>{t('push.what.result')}</li>
+            <li>{t('push.what.schedule')}</li>
+            <li>{t('push.what.comment')}</li>
+            <li>{t('push.what.request')}</li>
+            <li>{t('push.what.reports')}</li>
+            <li>{t('push.what.upload')}</li>
+            <li>{t('push.what.hq')}</li>
+          </>
+        )}
         {isManager && <li>{t('push.what.manager')}</li>}
       </ul>
       {support === 'unsupported' && <p className="rounded-lg bg-slate-100 p-3 text-sm">{t('push.unsupported')}</p>}

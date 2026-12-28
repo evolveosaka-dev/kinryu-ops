@@ -286,7 +286,8 @@
       "schedule": "When your shifts change (shift table update, after an approval)",
       "comment": "When a manager comments on your meeting / patrol",
       "request": "When you have not sent your shift wishes yet (15th, 18th, 20th)",
-      "reports": "When your complaint / accident record or lost item moves forward"
+      "reports": "When your complaint / accident record or lost item moves forward",
+      "hq": "Confirmations and replies from 金龍本部"
     },
     "unsupported": "This phone / browser cannot receive notifications. Use Safari on iPhone or Chrome on Android.",
     "needInstall": "To get notifications on iPhone, first add the app to your home screen and open it from the icon (iOS 16.4 or later).",
@@ -810,7 +811,8 @@
     "next": "Next shift",
     "phoneNote": "Calls go to the store phone. Please call the store where the leader is.",
     "callStore": "Call {{store}} ({{phone}})",
-    "navHq": "HQ duty"
+    "navHq": "HQ duty",
+    "navReports": "Messages"
   },
   "chat": {
     "title": "Messages",
@@ -966,6 +968,50 @@
       "no_answer": "No answer",
       "sent": "Sent",
       "not_sent": "Not sent"
+    }
+  },
+  "hqr": {
+    "title": "Contact 金龍本部",
+    "titleHq": "Messages from the stores",
+    "sub": "Report a store problem to 金龍本部",
+    "subHq": "When you press Confirmed, the store is notified",
+    "new": "Contact 金龍本部",
+    "all": "See all",
+    "none": "No messages yet.",
+    "body": "What happened",
+    "bodyHint": "Write when, where and what happened. Do not write customer names or phone numbers.",
+    "urgent": "Urgent",
+    "urgentCheck": "Urgent (needs attention now)",
+    "urgentHint": "If it is urgent, call as well.",
+    "test": "Test",
+    "testCheck": "Send as a test (can be deleted later)",
+    "sendToHq": "Send to 金龍本部",
+    "sent": "Sent to 金龍本部",
+    "noReceiver": "Nobody at 金龍本部 has notifications on. Please call as well.",
+    "confirm": "Confirmed",
+    "waiting": "Waiting for 金龍本部 to confirm. If it is urgent, call.",
+    "reply": "Write a reply",
+    "send": "Send",
+    "close": "Mark as done",
+    "reopen": "Open again",
+    "deleteTest": "Delete this test",
+    "deleted": "Deleted",
+    "openIncident": "See the incident record",
+    "hq": "金龍本部",
+    "closedList": "Done ({{n}})",
+    "switch": "Leaders and sub-leaders can send too",
+    "receivers": "金龍本部 accounts: {{accounts}}, notifications on: {{n}}",
+    "toHq": "Contact 金龍本部",
+    "already": "Sent to 金龍本部",
+    "status": {
+      "open": "Waiting for 金龍本部",
+      "confirmed": "Confirmed by 金龍本部",
+      "closed": "Done"
+    },
+    "event": {
+      "confirmed": "{{name}} confirmed",
+      "closed": "{{name}} marked it as done",
+      "reopened": "{{name}} opened it again"
     }
   }
 }
