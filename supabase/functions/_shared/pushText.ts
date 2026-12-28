@@ -401,6 +401,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 完了：{kind}", "{store}。{actor}さんが完了にしました。"],
     "hqr_reopened": ["🔄 もう一度開きました：{kind}", "{store}。{actor}さん"],
     "hqr_remind": ["⏳ 本部がまだ確認していません：{kind}", "急ぎのときは、本部に電話してください。"],
+    "lead_incident": ["⚠️ あなたのシフトで報告がありました：{kind}", "{store}。アプリのホームで内容を見てください。"],
+    "lead_change": ["🙋 {name}さん：{kind}", "{date} {shift} {store}。今のシフトの人数を確認してください。"],
+    "lead_cover": ["✅ 代わりの人が決まりました", "{date} {shift} {store}：{name}さんの代わりに{cover}さんが入ります。"],
+    "hqr_handover": ["🔁 前のシフトから続いている本部への連絡：{kind}", "{store}：{body}"],
     "mgr_open": [
       "📢 {name}さんが応募しました",
       "{date} {shift} {time} {store}。承認してください。"
@@ -548,6 +552,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 Done: {kind}", "{store}. Marked as done by {actor}."],
     "hqr_reopened": ["🔄 Opened again: {kind}", "{store}. {actor}"],
     "hqr_remind": ["⏳ 金龍本部 has not confirmed yet: {kind}", "If it is urgent, call 金龍本部."],
+    "lead_incident": ["⚠️ Reported in your shift: {kind}", "{store}. See the details on the home screen of the app."],
+    "lead_change": ["🙋 {name}: {kind}", "{date} {shift} {store}. Please check the number of people in the shift."],
+    "lead_cover": ["✅ A replacement is decided", "{date} {shift} {store}: {cover} works instead of {name}."],
+    "hqr_handover": ["🔁 Still open from the last shift (金龍本部): {kind}", "{store}: {body}"],
     "mgr_open": [
       "📢 {name} applied",
       "{date} {shift} {time} {store}. Please approve."
@@ -695,6 +703,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 Hoàn tất: {kind}", "{store}. {actor} đã đánh dấu hoàn tất."],
     "hqr_reopened": ["🔄 Mở lại: {kind}", "{store}. {actor}"],
     "hqr_remind": ["⏳ 本部 chưa xác nhận: {kind}", "Nếu gấp, hãy gọi điện cho 本部."],
+    "lead_incident": ["⚠️ Có báo cáo trong ca của bạn: {kind}", "{store}. Xem nội dung ở trang chủ của app."],
+    "lead_change": ["🙋 {name}: {kind}", "{date} {shift} {store}. Hãy kiểm tra số người trong ca."],
+    "lead_cover": ["✅ Đã có người làm thay", "{date} {shift} {store}: {cover} làm thay {name}."],
+    "hqr_handover": ["🔁 Liên lạc với 本部 còn dở từ ca trước: {kind}", "{store}: {body}"],
     "mgr_open": [
       "📢 {name} đã ứng tuyển",
       "{date} {shift} {time} {store}. Hãy duyệt."
@@ -842,6 +854,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 सकियो: {kind}", "{store}। {actor}"],
     "hqr_reopened": ["🔄 फेरि खोलियो: {kind}", "{store}। {actor}"],
     "hqr_remind": ["⏳ 本部 ले अझै पुष्टि गरेको छैन: {kind}", "हतार भएमा 本部 मा फोन गर्नुहोस्।"],
+    "lead_incident": ["⚠️ तपाईंको सिफ्टमा खबर आयो: {kind}", "{store}। एपको गृहपृष्ठमा हेर्नुहोस्।"],
+    "lead_change": ["🙋 {name}: {kind}", "{date} {shift} {store}। सिफ्टको मान्छेको सङ्ख्या जाँच्नुहोस्।"],
+    "lead_cover": ["✅ सट्टामा आउने व्यक्ति तय भयो", "{date} {shift} {store}: {name} को सट्टा {cover} आउनुहुन्छ।"],
+    "hqr_handover": ["🔁 अघिल्लो सिफ्टबाट बाँकी 本部 को खबर: {kind}", "{store}: {body}"],
     "mgr_open": [
       "📢 {name} ले आवेदन दिए",
       "{date} {shift} {time} {store}। स्वीकृत गर्नुहोस्।"
@@ -989,6 +1005,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 අවසන්: {kind}", "{store}. {actor}"],
     "hqr_reopened": ["🔄 නැවත විවෘත කළා: {kind}", "{store}. {actor}"],
     "hqr_remind": ["⏳ 本部 තවම තහවුරු කර නැත: {kind}", "හදිසි නම් 本部 අමතන්න."],
+    "lead_incident": ["⚠️ ඔබේ මාරුවේ වාර්තාවක්: {kind}", "{store}. යෙදුමේ මුල් පිටුවේ බලන්න."],
+    "lead_change": ["🙋 {name}: {kind}", "{date} {shift} {store}. මාරුවේ සිටින ගණන පරීක්ෂා කරන්න."],
+    "lead_cover": ["✅ ආදේශකයා තීරණය විය", "{date} {shift} {store}: {name} වෙනුවට {cover}."],
+    "hqr_handover": ["🔁 පෙර මාරුවෙන් ඉතිරි 本部 පණිවිඩය: {kind}", "{store}: {body}"],
     "mgr_open": [
       "📢 {name} අයදුම් කළා",
       "{date} {shift} {time} {store}. අනුමත කරන්න."
@@ -1136,6 +1156,10 @@ export const PUSH_TEXT: Record<PushLocale, Record<string, string[]>> = {
     "hqr_closed": ["🏁 ပြီးစီး: {kind}", "{store}။ {actor}"],
     "hqr_reopened": ["🔄 ပြန်ဖွင့်ခဲ့သည်: {kind}", "{store}။ {actor}"],
     "hqr_remind": ["⏳ 本部 အတည်မပြုသေးပါ: {kind}", "အရေးကြီးပါက 本部 သို့ ဖုန်းခေါ်ပါ။"],
+    "lead_incident": ["⚠️ သင့်အဆိုင်းတွင် အကြောင်းကြားချက် ရှိသည်: {kind}", "{store}။ အက်ပ်၏ ပင်မစာမျက်နှာတွင် ကြည့်ပါ။"],
+    "lead_change": ["🙋 {name}: {kind}", "{date} {shift} {store}။ အဆိုင်းရှိ လူဦးရေကို စစ်ဆေးပါ။"],
+    "lead_cover": ["✅ အစားထိုးသူ ဆုံးဖြတ်ပြီး", "{date} {shift} {store}: {name} အစား {cover} ဝင်မည်။"],
+    "hqr_handover": ["🔁 ယခင်အဆိုင်းမှ ကျန်နေသော 本部 အကြောင်းကြားချက်: {kind}", "{store}: {body}"],
     "mgr_open": [
       "📢 {name} လျှောက်ထားသည်",
       "{date} {shift} {time} {store}။ အတည်ပြုပါ။"
@@ -1358,7 +1382,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
     state: L.state[str('to')] ?? str('to'),
     lost: W.lost[str('action') || 'comment'] ?? W.lost.comment!,
     items: listed + (more > 0 ? ` / ${W.more.replace('{n}', String(more))}` : ''),
-    kind: kind === 'mgr_incident' || kind === 'inc_step' || kind === 'hq_report' ? (L.incident[str('kind')] ?? str('kind')) : (L.change[str('kind')] ?? str('kind')),
+    kind: kind === 'mgr_incident' || kind === 'inc_step' || kind === 'hq_report' || kind === 'lead_incident' ? (L.incident[str('kind')] ?? str('kind')) : (L.change[str('kind')] ?? str('kind')),
   }
   const key =
     kind === 'decided' ? (data.ok ? 'decided_ok' : 'decided_ng')
@@ -1373,6 +1397,7 @@ export function pushMessage(kind: string, data: PushData, locale: string): { tit
         : 'mgr_report'
     : kind === 'mgr_incident' ? (data.event === 'overdue' ? 'mgr_overdue' : 'mgr_created')
     : kind === 'shift_request' ? (data.last ? 'shift_request_last' : 'shift_request')
+    : kind === 'lead_change' ? (data.cover ? 'lead_cover' : 'lead_change')
     : kind === 'hq_report' ? `hqr_${str('event')}`
     : kind === 'chat' ? (data.group ? 'chat_group' : 'chat')
     : kind === 'inc_step' ? (data.event === 'assign' ? (data.you ? 'inc_assign_you' : 'inc_assign') : data.event === 'comment' ? 'inc_comment' : 'inc_state')

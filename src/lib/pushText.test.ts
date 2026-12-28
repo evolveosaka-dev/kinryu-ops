@@ -37,6 +37,15 @@ describe('web push texts', () => {
       for (const event of ['new', 'reply', 'confirmed', 'closed', 'reopened', 'remind']) expect(pushMessage('hq_report', { ...d, event }, loc).title).not.toBe(PUSH_TEXT[loc].test![0])
   })
 
+  it('writes the notifications of the lead on duty', () => {
+    const d = { name: 'ソン', kind: 'late', date: '2026-12-28', shift: 'early', store: '御堂筋店' }
+    expect(pushMessage('lead_change', d, 'ja').title).toBe('🙋 ソンさん：遅れる')
+    expect(pushMessage('lead_change', { ...d, cover: 'アン' }, 'ja').body).toContain('ソンさんの代わりにアンさん')
+    expect(pushMessage('lead_incident', { kind: 'complaint', store: '御堂筋店' }, 'ja').title).toContain('お客様のクレーム')
+    for (const loc of PUSH_LOCALES)
+      for (const [k, x] of [['lead_change', d], ['lead_incident', d], ['hq_report', { ...d, event: 'handover' }]] as const) expect(pushMessage(k, x, loc).title).not.toBe(PUSH_TEXT[loc].test![0])
+  })
+
   it('writes the staff notifications of part 2', () => {
     const items = [
       { date: '2026-10-20', shift: 'middle', kind: 'added', detail: '⑤17-23' },

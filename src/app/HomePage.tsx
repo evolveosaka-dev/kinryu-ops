@@ -12,6 +12,7 @@ import { HomeShiftAlerts } from '../features/manager/HomeShiftAlerts'
 import { OpenShiftsHomeCard } from '../features/manager/OpenShiftsAdmin'
 import { LeadMissingCard } from '../features/lead/LeadMissingCard'
 import { MyDutyHomeCard } from '../features/lead/LeadParts'
+import { LeadShiftCard } from '../features/lead/LeadShiftCard'
 import { StoresNowLeads } from '../features/lead/LeadNow'
 import { HqNowCard } from '../features/hq/HqNowCard'
 import { HqReportsHomeCard } from '../features/hq/HqReportsHomeCard'
@@ -92,6 +93,7 @@ export function HomePage() {
       {isManager && <OpenShiftsHomeCard />}
       {isManager && <LeadMissingCard />}
       <MyDutyHomeCard />
+      <LeadShiftCard />
       <ShiftNewsCard />
 
       <RecruitHomeCard />

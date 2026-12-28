@@ -74,6 +74,7 @@ export function PushSettings() {
             <li>{t('push.what.reports')}</li>
             <li>{t('push.what.upload')}</li>
             <li>{t('push.what.hq')}</li>
+            <li>{t('push.what.lead')}</li>
           </>
         )}
         {isManager && <li>{t('push.what.manager')}</li>}

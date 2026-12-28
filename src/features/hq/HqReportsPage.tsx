@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
@@ -61,6 +61,12 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
   const messages = useHqMessages(r.id)
   const [text, setText] = useState('')
   const isHq = me.role === 'visitor'
+  // a サブ責任者 may have sent somebody else's record: no link when it cannot be opened
+  const record = useQuery({
+    queryKey: ['hq', 'record', r.incident_id],
+    enabled: !isHq && Boolean(r.incident_id),
+    queryFn: async () => unwrap<{ id: string }[]>(await supabase.from('incidents').select('id').eq('id', r.incident_id!)),
+  })
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['hq'] })
   const act = useMutation({
     mutationFn: async (action: 'confirmed' | 'closed' | 'reopened') => unwrap(await supabase.rpc('act_hq_report', { p_id: r.id, p_action: action })),
@@ -97,7 +103,7 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
         <p className="mt-1 text-[17px] break-words whitespace-pre-wrap">{r.body}</p>
         {!isHq && r.original_text && <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted">{r.original_text}</p>}
       </div>
-      {!isHq && r.incident_id && (
+      {Boolean(record.data?.length) && (
         <Link to={`/incident?tab=wf&open=${r.incident_id}`} className="font-bold text-brand underline">
           {t('hqr.openIncident')} ›
         </Link>

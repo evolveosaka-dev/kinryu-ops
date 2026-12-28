@@ -102,10 +102,11 @@ describe('本部への連絡', () => {
     await t.admin(`update public.hq_reports set created_at = now() - interval '15 minutes' where id in ($1, $2)`, [a, b])
     await t.admin(`select public.remind_hq_reports()`)
     await t.admin(`select public.remind_hq_reports()`)
-    expect(await pushes()).toEqual(['lead:remind'])
+    // 管理者 hear about it too since 20261228000004
+    expect(await pushes()).toEqual(['lead:remind', 'manager:remind'])
     await t.admin(`update public.hq_reports set created_at = now() - interval '31 minutes' where id = $1`, [b])
     await t.admin(`select public.remind_hq_reports()`)
-    expect(await pushes()).toEqual(['lead:remind'])
+    expect(await pushes()).toEqual(['lead:remind', 'manager:remind'])
   })
 
   it('after the shift a lead sees only what they sent', async () => {

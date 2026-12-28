@@ -287,7 +287,8 @@
       "comment": "Khi quản lý bình luận vào họp ca / tuần tra của bạn",
       "request": "Khi bạn chưa nộp nguyện vọng ca (ngày 15, 18, 20)",
       "reports": "Khi khiếu nại / sự cố hoặc đồ thất lạc bạn ghi được xử lý tiếp",
-      "hq": "本部 xác nhận hoặc trả lời"
+      "hq": "本部 xác nhận hoặc trả lời",
+      "lead": "Trưởng ca, phó ca đang trực: nghỉ, đi muộn và sự cố trong ca"
     },
     "unsupported": "Điện thoại / trình duyệt này không nhận được thông báo. Hãy dùng Safari trên iPhone, Chrome trên Android.",
     "needInstall": "Để nhận thông báo trên iPhone, trước hết hãy thêm app vào màn hình chính và mở bằng biểu tượng đó (iOS 16.4 trở lên).",
@@ -1013,5 +1014,21 @@
       "closed": "{{name}} đã đánh dấu hoàn tất",
       "reopened": "{{name}} đã mở lại"
     }
+  },
+  "leadShift": {
+    "title": "{{shift}}: nghỉ, đi muộn và sự cố",
+    "next": "{{shift}} tiếp theo: nghỉ, đi muộn",
+    "none": "Hiện chưa có thông tin nào.",
+    "note": "Quản lý là người duyệt và quyết định người làm thay.",
+    "kind": {
+      "absence": "Nghỉ",
+      "late": "Đến muộn {{n}} phút",
+      "early_leave": "Về sớm lúc {{time}}"
+    },
+    "status": {
+      "open": "Chờ quản lý xác nhận",
+      "approved": "Đã duyệt"
+    },
+    "cover": "Làm thay: {{name}}"
   }
 }
