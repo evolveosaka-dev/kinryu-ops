@@ -13,18 +13,38 @@ import { cx } from '../../lib/cx'
 import { errorMessage, storeName } from '../../lib/format'
 import { unwrap, useStores } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
+import { Translated } from '../comments/Comments'
+import { useDayLabel } from '../schedule/style'
 import { TranslationCancelled, useTranslationGate } from '../translate/useTranslationGate'
+import { NewMessage } from './NewMessage'
 import { HQ_KINDS, useHqAccess, useHqMessages, useHqReports, type HqReport } from './reportData'
 
 const STATUS_STYLE = { open: 'bg-red-100 text-red-800', confirmed: 'bg-sky-100 text-sky-900', closed: 'bg-slate-200 text-slate-700' }
 const stamp = (iso: string) => `${formatShortDate(tokyoParts(new Date(iso)).date)} ${formatTokyoTime(new Date(iso))}`
+
+/** Title and origin line of a report (store → 金龍本部) or a message (金龍本部 → 責任者 / 管理者). */
+function useHead() {
+  const { t } = useTranslation()
+  const stores = useStores()
+  const dayLabel = useDayLabel()
+  return (r: HqReport) =>
+    r.to_role
+      ? {
+          title: `💬 ${t(r.to_role === 'lead' ? 'hqr.msg.fromLead' : 'hqr.msg.fromManager')}`,
+          from: `${stamp(r.created_at)}・${r.created_name}${r.slot_date && r.slot_shift ? ` → ${r.lead_name}（${dayLabel(r.slot_date)} ${t(`shift.${r.slot_shift}`)}）` : ''}`,
+        }
+      : {
+          title: r.kind ? `${INCIDENT_ICON[r.kind]} ${t(`incident.kinds.${r.kind}`)}` : '',
+          from: `${stamp(r.created_at)}・${storeName(stores.data?.find((s) => s.id === r.store_id), currentLocale())}・${r.created_name}`,
+        }
+}
 
 function Chips({ r }: { r: HqReport }) {
   const { t } = useTranslation()
   const chip = 'rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap'
   return (
     <span className="flex flex-wrap gap-1">
-      <span className={cx(chip, STATUS_STYLE[r.status])}>{t(`hqr.status.${r.status}`)}</span>
+      <span className={cx(chip, STATUS_STYLE[r.status])}>{r.to_role && r.status !== 'closed' ? t(r.status === 'open' ? 'hqr.msg.stOpen' : 'hqr.msg.stConfirmed') : t(`hqr.status.${r.status}`)}</span>
       {r.urgent && <span className={cx(chip, 'bg-red-600 text-white')}>{t('hqr.urgent')}</span>}
       {r.is_test && <span className={cx(chip, 'bg-violet-100 text-violet-900')}>🧪 {t('hqr.test')}</span>}
     </span>
@@ -32,20 +52,15 @@ function Chips({ r }: { r: HqReport }) {
 }
 
 export function HqReportRow({ r, onOpen }: { r: HqReport; onOpen: () => void }) {
-  const { t } = useTranslation()
-  const stores = useStores()
+  const head = useHead()(r)
   return (
     <button type="button" onClick={onOpen} className={cx('flex w-full flex-col gap-1 rounded-2xl border bg-white p-3.5 text-left hover:bg-surface', r.status === 'open' ? 'border-2 border-red-300' : 'border-line')}>
       <span className="flex items-start justify-between gap-2">
-        <span className="font-bold">
-          {INCIDENT_ICON[r.kind]} {t(`incident.kinds.${r.kind}`)}
-        </span>
+        <span className="font-bold">{head.title}</span>
         <Chips r={r} />
       </span>
       <span className="line-clamp-2 break-words">{r.body}</span>
-      <span className="text-sm text-muted">
-        {stamp(r.created_at)}・{storeName(stores.data?.find((s) => s.id === r.store_id), currentLocale())}・{r.created_name}
-      </span>
+      <span className="text-sm text-muted">{head.from}</span>
     </button>
   )
 }
@@ -56,11 +71,13 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
   const { isManager } = useAuth()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const stores = useStores()
   const gate = useTranslationGate()
   const messages = useHqMessages(r.id)
   const [text, setText] = useState('')
   const isHq = me.role === 'visitor'
+  const head = useHead()(r)
+  // the side that was written to confirms
+  const toConfirm = isHq !== Boolean(r.to_role)
   // the demo account works on 🧪 reports only (hq_report_lock)
   const readOnly = Boolean(me.is_test_account) && !r.is_test
   // a サブ責任者 may have sent somebody else's record: no link when it cannot be opened
@@ -96,14 +113,13 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
   const error = [act.error, reply.error, remove.error, messages.error].find((e) => e && !(e instanceof TranslationCancelled))
   const busy = act.isPending || reply.isPending
   return (
-    <Sheet title={`${INCIDENT_ICON[r.kind]} ${t(`incident.kinds.${r.kind}`)}（No.${r.report_no}）`} onClose={onClose}>
+    <Sheet title={`${head.title}（No.${r.report_no}）`} onClose={onClose}>
       <Chips r={r} />
       <div className="rounded-xl bg-surface p-3">
-        <p className="text-sm text-muted">
-          {stamp(r.created_at)}・{storeName(stores.data?.find((s) => s.id === r.store_id), currentLocale())}・{r.created_name}
-        </p>
+        <p className="text-sm text-muted">{head.from}</p>
         <p className="mt-1 text-[17px] break-words whitespace-pre-wrap">{r.body}</p>
         {!isHq && r.original_text && <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted">{r.original_text}</p>}
+        {!isHq && r.to_role && <Translated text={r.body} />}
       </div>
       {Boolean(record.data?.length) && (
         <Link to={`/incident?tab=wf&open=${r.incident_id}`} className="font-bold text-brand underline">
@@ -111,12 +127,12 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
         </Link>
       )}
       {r.status === 'open' &&
-        (isHq ? (
+        (toConfirm ? (
           <Button disabled={busy || readOnly} onClick={() => act.mutate('confirmed')} className="min-h-14 text-lg">
             ✅ {t('hqr.confirm')}
           </Button>
         ) : (
-          <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-950">⏳ {t('hqr.waiting')}</p>
+          <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-950">⏳ {t(isHq ? 'hqr.msg.waiting' : 'hqr.waiting')}</p>
         ))}
       <ul className="flex flex-col gap-2">
         {(messages.data ?? []).map((m) =>
@@ -131,6 +147,7 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
                 {m.author_name} <span className="font-normal">{stamp(m.created_at)}</span>
               </p>
               <p className="break-words whitespace-pre-wrap">{m.body}</p>
+              {!isHq && m.side === 'hq' && m.body && <Translated text={m.body} />}
               {!isHq && m.original_text && <p className="text-sm break-words whitespace-pre-wrap text-muted">{m.original_text}</p>}
             </li>
           ),
@@ -144,7 +161,7 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
       ) : (
         <>
           <TextArea label={t('hqr.reply')} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} />
-          <Button variant={isHq && r.status === 'open' ? 'secondary' : 'primary'} disabled={busy || !text.trim()} onClick={() => reply.mutate()}>
+          <Button variant={toConfirm && r.status === 'open' ? 'secondary' : 'primary'} disabled={busy || !text.trim()} onClick={() => reply.mutate()}>
             {t('hqr.send')}
           </Button>
           <Button variant="secondary" disabled={busy} onClick={() => act.mutate('closed')}>
@@ -263,6 +280,7 @@ export function HqReportsPage() {
           {toggle.error && <ErrorBox message={errorMessage(toggle.error)} />}
         </Card>
       )}
+      {isHq && <Button onClick={() => setParams({ msg: '1' })}>💬 {t('hqr.msg.new')}</Button>}
       {access?.can_send && <Button onClick={() => setParams({ new: '1' })}>📨 {t('hqr.new')}</Button>}
       {q.isLoading ? (
         <Spinner />
@@ -288,6 +306,7 @@ export function HqReportsPage() {
         </>
       )}
       {opened && <Detail key={opened.id} r={opened} onClose={() => setParams({})} />}
+      {isHq && params.get('msg') && <NewMessage start={params.get('msg')!} onDone={(id) => setParams(id ? { open: id } : {})} />}
       {params.get('new') && access?.can_send && (
         <NewReport start={start} onDone={(id) => setParams(id ? { open: id } : {})} />
       )}

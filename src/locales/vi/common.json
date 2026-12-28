@@ -974,7 +974,7 @@
   },
   "hqr": {
     "title": "Báo cho 金龍本部",
-    "titleHq": "Liên lạc từ cửa hàng",
+    "titleHq": "Liên lạc với cửa hàng",
     "sub": "Báo vấn đề của cửa hàng cho 金龍本部",
     "subHq": "Bấm \"Đã xác nhận\" thì cửa hàng sẽ nhận được thông báo",
     "new": "Báo cho 本部",
@@ -1014,6 +1014,30 @@
       "confirmed": "{{name}} đã xác nhận",
       "closed": "{{name}} đã đánh dấu hoàn tất",
       "reopened": "{{name}} đã mở lại"
+    },
+    "msg": {
+      "new": "Gửi tin nhắn",
+      "toLead": "Nhắn tin cho 責任者",
+      "toManagers": "Nhắn tin cho tất cả quản lý",
+      "to": "Người nhận",
+      "optNow": "責任者 hiện tại",
+      "optNext": "責任者 ca sau",
+      "optManager": "Tất cả quản lý",
+      "people": "{{n}} người",
+      "nobody": "Không có 責任者",
+      "noAccount": "Người này không dùng app. Quản lý sẽ nhận thông báo.",
+      "noPush": "Người này đang tắt thông báo. Quản lý cũng sẽ nhận thông báo.",
+      "noPushManagers": "Chưa có quản lý nào bật thông báo. Nếu gấp, hãy gọi điện.",
+      "testNote": "Thử: 責任者 thật không nhận được. Chỉ quản trị hệ thống nhận được.",
+      "body": "Tin nhắn",
+      "visible": "Tất cả quản lý và mọi người ở 金龍本部 đều xem được cuộc trao đổi này.",
+      "fromLead": "本部 gửi 責任者",
+      "fromManager": "本部 gửi quản lý",
+      "waiting": "Đang chờ trả lời. Nếu gấp, hãy gọi điện.",
+      "stOpen": "Chờ trả lời",
+      "stConfirmed": "Đã xác nhận",
+      "sent": "Đã gửi",
+      "changed": "Ca đã đổi. Hãy chọn lại người nhận."
     }
   },
   "leadShift": {

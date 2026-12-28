@@ -60,7 +60,8 @@ export function useMarkCommentsRead(kind: CommentKind, comments: RecordComment[]
   }, [kind, unread, queryClient])
 }
 
-function Translated({ text }: { text: string }) {
+/** 🌐 翻訳を見る: Japanese text in the reader's language (nothing in Japanese) */
+export function Translated({ text }: { text: string }) {
   const { t } = useTranslation()
   const [back, setBack] = useState<string | null>(null)
   const translate = useMutation({

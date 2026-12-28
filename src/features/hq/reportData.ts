@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { IncidentKind } from '../../domain/incident'
+import type { Shift } from '../../domain/types'
 import { unwrap } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
 
@@ -9,8 +10,9 @@ export const HQ_KINDS: IncidentKind[] = ['equipment', 'complaint', 'injury', 'fo
 export interface HqReport {
   id: string
   report_no: number
-  store_id: string
-  kind: IncidentKind
+  /** null for messages of 金龍本部 (to_role) */
+  store_id: string | null
+  kind: IncidentKind | null
   urgent: boolean
   body: string
   original_text: string | null
@@ -21,6 +23,11 @@ export interface HqReport {
   confirmed_name: string | null
   confirmed_at: string | null
   is_test: boolean
+  /** message of 金龍本部 to the 責任者 of a shift / to all 管理者; null = report of a store to 金龍本部 */
+  to_role: 'lead' | 'manager' | null
+  slot_date: string | null
+  slot_shift: Shift | null
+  lead_name: string | null
   created_at: string
 }
 
@@ -47,6 +54,31 @@ export const useHqAccess = () =>
     queryKey: ['hq', 'access'],
     staleTime: 60 * 1000,
     queryFn: async () => unwrap<HqAccess>(await supabase.rpc('hq_report_access')),
+  })
+
+export interface HqTarget {
+  date: string
+  shift: Shift
+  /** missing = nobody */
+  name?: string
+  account?: boolean
+  push?: boolean
+}
+
+export interface HqTargets {
+  test: boolean
+  managers: number
+  managers_push: number
+  now: HqTarget
+  next: HqTarget
+}
+
+/** Whom 金龍本部 can write to. */
+export const useHqTargets = () =>
+  useQuery({
+    queryKey: ['hq', 'targets'],
+    refetchInterval: 60 * 1000,
+    queryFn: async () => unwrap<HqTargets>(await supabase.rpc('hq_message_targets')),
   })
 
 /** Reports I may see (RLS), newest first. */

@@ -974,7 +974,7 @@
   },
   "hqr": {
     "title": "Contact 金龍本部",
-    "titleHq": "Messages from the stores",
+    "titleHq": "Messages with the stores",
     "sub": "Report a store problem to 金龍本部",
     "subHq": "When you press Confirmed, the store is notified",
     "new": "Contact 金龍本部",
@@ -1014,6 +1014,30 @@
       "confirmed": "{{name}} confirmed",
       "closed": "{{name}} marked it as done",
       "reopened": "{{name}} opened it again"
+    },
+    "msg": {
+      "new": "Send a message",
+      "toLead": "Message the 責任者",
+      "toManagers": "Message all managers",
+      "to": "To",
+      "optNow": "責任者 now",
+      "optNext": "Next 責任者",
+      "optManager": "All managers",
+      "people": "{{n}} people",
+      "nobody": "No 責任者",
+      "noAccount": "This person does not use the app. The managers will be notified.",
+      "noPush": "This person has notifications off. The managers will be notified too.",
+      "noPushManagers": "No manager has notifications on. If it is urgent, call.",
+      "testNote": "Test: the real 責任者 does not get this. Only the system admin does.",
+      "body": "Message",
+      "visible": "All managers and everyone at 金龍本部 can read this conversation.",
+      "fromLead": "金龍本部 → 責任者",
+      "fromManager": "金龍本部 → managers",
+      "waiting": "Waiting for an answer. If it is urgent, call.",
+      "stOpen": "Waiting for an answer",
+      "stConfirmed": "Confirmed",
+      "sent": "Sent",
+      "changed": "The shift has changed. Choose the receiver again."
     }
   },
   "leadShift": {

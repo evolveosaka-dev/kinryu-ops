@@ -27,7 +27,7 @@ const HqReportsPage = lazy(async () => ({ default: (await import('../hq/HqReport
 function VisitorLayout() {
   const { t } = useTranslation()
   const me = useMe()
-  const waiting = (useHqReports().data ?? []).filter((r) => r.status === 'open').length
+  const waiting = (useHqReports().data ?? []).filter((r) => r.status === 'open' && !r.to_role).length
   // keep this phone saved for notifications (failures only mean no notifications)
   useEffect(() => {
     syncPush().catch(() => undefined)
@@ -78,7 +78,7 @@ function VisitorLayout() {
 }
 
 /** One shift: 責任者 of both stores and who runs each store (now = at this minute, else from the shift start), + store phones. */
-function DutyCard({ label, slot, rows, minute, big }: { label: string; slot: LeadSlot; rows: StoreLeadRow[]; minute: number; big?: boolean }) {
+function DutyCard({ label, slot, rows, minute, big, msg }: { label: string; slot: LeadSlot; rows: StoreLeadRow[]; minute: number; big?: boolean; msg: 'now' | 'next' }) {
   const { t } = useTranslation()
   const dayLabel = useDayLabel()
   const duty = shiftDuty(rows, slot.businessDate, slot.shift)
@@ -92,6 +92,9 @@ function DutyCard({ label, slot, rows, minute, big }: { label: string; slot: Lea
         <span className="text-sm font-normal text-muted">{t(`shiftTime.${slot.shift}`)}</span>
       </p>
       <RoleNow label={`👔 ${t('storeLead.chiefBoth')}`} segs={duty.chief} minute={minute} extra={(c) => `（${STORE_BY_MARK[c.store ?? '']?.ja ?? ''}）`} />
+      <Link to={`/hq-reports?msg=${msg}`} className="flex min-h-11 items-center justify-center rounded-xl bg-brand font-bold text-white">
+        💬 {t('hqr.msg.toLead')}
+      </Link>
       {LEAD_STORES.map((mark) => (
         <div key={mark} className="flex flex-col gap-1 rounded-xl bg-surface p-3">
           <RoleNow label={STORE_BY_MARK[mark]?.ja ?? mark} segs={duty.stores[mark] ?? []} minute={minute} extra={roleLabel} />
@@ -122,8 +125,11 @@ function VisitorHome() {
         <ErrorBox message={errorMessage(q.error)} />
       ) : (
         <>
-          <DutyCard label={t('visitor.now')} slot={now} rows={rows} minute={minuteNow(now.businessDate)} big />
-          <DutyCard label={t('visitor.next')} slot={next} rows={rows} minute={SHIFT_WINDOW[next.shift][0]} />
+          <DutyCard label={t('visitor.now')} slot={now} rows={rows} minute={minuteNow(now.businessDate)} big msg="now" />
+          <DutyCard label={t('visitor.next')} slot={next} rows={rows} minute={SHIFT_WINDOW[next.shift][0]} msg="next" />
+          <Link to="/hq-reports?msg=manager" className="flex min-h-12 items-center justify-center rounded-xl border-[1.5px] border-brand bg-white font-bold text-brand">
+            👥 {t('hqr.msg.toManagers')}
+          </Link>
           <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{t('visitor.phoneNote')}</p>
         </>
       )}

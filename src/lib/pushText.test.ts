@@ -37,6 +37,12 @@ describe('web push texts', () => {
       for (const event of ['new', 'reply', 'confirmed', 'closed', 'reopened', 'remind']) expect(pushMessage('hq_report', { ...d, event }, loc).title).not.toBe(PUSH_TEXT[loc].test![0])
   })
 
+  it('writes the messages of 金龍本部', () => {
+    for (const loc of PUSH_LOCALES)
+      for (const event of ['new', 'reply', 'confirmed', 'closed', 'reopened'])
+        expect(pushMessage('hq_report', { event, msg: true, actor: '山田', body: '在庫を確認' }, loc)).toMatchObject({ title: expect.stringContaining('山田'), body: '在庫を確認' })
+  })
+
   it('writes the notifications of the lead on duty', () => {
     const d = { name: 'ソン', kind: 'late', date: '2026-12-28', shift: 'early', store: '御堂筋店' }
     expect(pushMessage('lead_change', d, 'ja').title).toBe('🙋 ソンさん：遅れる')
