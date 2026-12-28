@@ -1,37 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { useToast } from '../../components/Toast'
 import { Button, Card, ErrorBox } from '../../components/ui'
-import { currentSubscription, disablePush, enablePush, pushSupport, testPush } from '../../lib/push'
+import { disablePush, enablePush, testPush } from '../../lib/push'
 import { PhoneGuide } from '../attachments/VideoSizeGuide'
-
-type State = 'loading' | 'on' | 'off' | 'denied'
-
-async function readState(): Promise<State> {
-  if (pushSupport() !== 'ok') return 'off'
-  if (Notification.permission === 'denied') return 'denied'
-  try {
-    return (await currentSubscription()) && Notification.permission === 'granted' ? 'on' : 'off'
-  } catch {
-    return 'off'
-  }
-}
-
-function usePushState() {
-  const support = pushSupport()
-  const [state, setState] = useState<State>('loading')
-  const refresh = () => readState().then(setState)
-  useEffect(() => {
-    let alive = true
-    void readState().then((s) => alive && setState(s))
-    return () => {
-      alive = false
-    }
-  }, [])
-  return { support, state, refresh }
-}
+import { usePushState } from './usePushState'
 
 /** 設定 → 通知: turn web push on / off on this phone, テスト通知, and what to do on iPhone (ホーム画面に追加) or when blocked. */
 export function PushSettings() {

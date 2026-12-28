@@ -1030,5 +1030,17 @@
       "approved": "Đã duyệt"
     },
     "cover": "Làm thay: {{name}}"
+  },
+  "setup": {
+    "title": "Hãy bật thông báo",
+    "intro": "Bạn sẽ nhận ngay tin tìm người làm thay, thay đổi ca và tin gấp. Chỉ mất khoảng 2 phút.",
+    "step1": "Thêm vào màn hình chính",
+    "step1Done": "Đã thêm",
+    "step2": "Bật thông báo",
+    "step2Locked": "Hãy mở app từ biểu tượng trên màn hình chính, rồi bật thông báo tại đây. Có thể phải đăng nhập lại.",
+    "testAsk": "Đã gửi thông báo thử. Bạn có nhận được không?",
+    "got": "Đã nhận được (xong)",
+    "notGot": "Không nhận được",
+    "later": "Để sau (ngày mai sẽ nhắc lại)"
   }
 }

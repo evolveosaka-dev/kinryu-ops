@@ -9,10 +9,12 @@
 //    figures from report_data(), 要点・提案 by Claude, saved in ai_reports and mailed to the recipients with kind 'report'.
 //  - action "daily_report" (pg_cron 7:30 JST, or a manager with action "report" kind "daily"): AI日報 of yesterday from
 //    daily_report_data() (朝礼・巡回・休み連絡・クレーム事故 + open cases), mailed to the recipients with kind 'daily_report'.
+//  - action "setup" (pg_cron 10:00 JST while somebody is due): 「通知をオンにしてください」 to people without notifications.
 // The cron caller sends x-cron-secret (checked against Vault); managers send their access token.
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { workedMin } from '../_shared/breaks.ts'
 import { adminClient, env, HttpError, requireUser, serve } from '../_shared/http.ts'
+import { setupMail } from '../_shared/setupMail.ts'
 
 type Admin = ReturnType<typeof adminClient>
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -957,6 +959,22 @@ async function sendTest(admin: Admin, recipientId: string) {
   return { sent: 1 }
 }
 
+/** Claimed first, so nobody gets the same mail twice; given back when Resend refuses the batch. */
+async function sendSetupReminders(admin: Admin) {
+  const { data, error } = await admin.rpc('claim_setup_reminders')
+  if (error) throw new HttpError(500, error.message)
+  const people = (data ?? []) as { user_id: string; email: string; name: string; locale: string; round: number }[]
+  if (!people.length) return { sent: 0 }
+  try {
+    // at most 100 people = one Resend call: all or nothing
+    await sendBatch(people.slice(0, 100).map((p) => ({ to: p.email, ...setupMail(p.locale, p.name, appUrl('/')) })), `setup-${tokyoToday()}`, 'setup', admin)
+  } catch (e) {
+    for (const p of people) await admin.from('setup_reminders').delete().eq('user_id', p.user_id).eq('round', p.round)
+    throw e
+  }
+  return { sent: people.length }
+}
+
 serve(async (req) => {
   const admin = adminClient()
   const body = (await req.json().catch(() => ({}))) as { action?: string; recipient_id?: string; kind?: string; from?: string; to?: string; mail?: boolean }
@@ -966,6 +984,7 @@ serve(async (req) => {
     if (error || !ok) throw new HttpError(401, 'bad cron secret')
     if (body.action === 'digest') return sendDigest(admin)
     if (body.action === 'report') return scheduledReports(admin)
+    if (body.action === 'setup') return sendSetupReminders(admin)
     if (body.action === 'daily_report') return scheduledDailyReport(admin)
     return sendInstant(admin)
   }

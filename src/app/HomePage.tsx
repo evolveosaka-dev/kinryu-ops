@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WfHandoverCard } from '../features/incident/WfList'
 import { PhoneGuide } from '../features/attachments/VideoSizeGuide'
-import { PushHomeCard } from '../features/profile/PushSettings'
 import { Link } from 'react-router'
 import { SpokenPhrase } from '../components/SpokenPhrase'
 import { Card, SectionTitle } from '../components/ui'
@@ -16,7 +15,7 @@ import { LeadShiftCard } from '../features/lead/LeadShiftCard'
 import { StoresNowLeads } from '../features/lead/LeadNow'
 import { HqNowCard } from '../features/hq/HqNowCard'
 import { HqReportsHomeCard } from '../features/hq/HqReportsHomeCard'
-import { InstallCard } from '../features/install/InstallCard'
+import { SetupGuide } from '../features/install/SetupGuide'
 import { ShareAppCard } from '../features/install/ShareAppCard'
 import { ShiftNewsCard } from '../features/schedule/ShiftNews'
 import { NextShiftCard } from '../features/schedule/NextShiftCard'
@@ -69,7 +68,7 @@ export function HomePage() {
         <p className="mt-1 text-muted">{t('home.welcome')}</p>
       </div>
 
-      <InstallCard />
+      <SetupGuide />
 
       {me.is_test_account && (
         <p className="rounded-2xl border-2 border-dashed border-violet-400 bg-violet-50 px-4 py-3 font-bold text-violet-900">🧪 {t(me.keep_test_data ? 'home.testManager' : 'home.testAccount')}</p>
@@ -86,8 +85,6 @@ export function HomePage() {
           </span>
         </Link>
       )}
-
-      <PushHomeCard />
 
       {isManager && <HomeShiftAlerts />}
       {isManager && <OpenShiftsHomeCard />}

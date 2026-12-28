@@ -1030,5 +1030,17 @@
       "approved": "Approved"
     },
     "cover": "Cover: {{name}}"
+  },
+  "setup": {
+    "title": "Turn on notifications",
+    "intro": "You get cover requests, shift changes and urgent messages right away. It takes 2 minutes.",
+    "step1": "Add to home screen",
+    "step1Done": "Added",
+    "step2": "Turn on notifications",
+    "step2Locked": "Open the app from the icon on your home screen, then you can turn notifications on here. You may need to log in again.",
+    "testAsk": "We sent a test notification. Did it arrive?",
+    "got": "Yes, it arrived (done)",
+    "notGot": "It did not arrive",
+    "later": "Later (we will ask again tomorrow)"
   }
 }

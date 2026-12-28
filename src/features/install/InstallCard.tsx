@@ -25,7 +25,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 /** Steps for this phone only (iPhone: the share menu of this iOS version; in LINE etc.: open in Safari first). */
-export function InstallSteps({ onClose }: { onClose: () => void }) {
+export function InstallStepList() {
   const { t } = useTranslation()
   const phone = detectPhone() ?? 'iphone'
   const inApp = isInAppBrowser()
@@ -40,7 +40,7 @@ export function InstallSteps({ onClose }: { onClose: () => void }) {
     }
   }
   return (
-    <Sheet title={`📲 ${t('install.title')}`} onClose={onClose}>
+    <>
       {inApp ? (
         <>
           <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-950 ring-1 ring-amber-300">⚠️ {t('install.inApp', { browser: phone === 'iphone' ? 'Safari' : 'Chrome' })}</p>
@@ -88,6 +88,15 @@ export function InstallSteps({ onClose }: { onClose: () => void }) {
         </ol>
       )}
       <p className="text-sm text-slate-700">{t('installGuide.note')}</p>
+    </>
+  )
+}
+
+function InstallSteps({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Sheet title={`📲 ${t('install.title')}`} onClose={onClose}>
+      <InstallStepList />
     </Sheet>
   )
 }

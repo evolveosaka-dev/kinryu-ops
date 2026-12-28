@@ -10,7 +10,7 @@ import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
 import { syncPush } from '../../lib/push'
 import { useHqReports } from '../hq/reportData'
-import { PushHomeCard } from '../profile/PushSettings'
+import { SetupGuide } from '../install/SetupGuide'
 import { ProfilePage } from '../profile/ProfilePage'
 import { ShiftChip } from '../schedule/parts'
 import { useDayLabel } from '../schedule/style'
@@ -114,7 +114,7 @@ function VisitorHome() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PushHomeCard />
+      <SetupGuide />
       <PageTitle title={t('visitor.title')} subtitle={t('visitor.subtitle')} />
       {q.isLoading ? (
         <Spinner />
