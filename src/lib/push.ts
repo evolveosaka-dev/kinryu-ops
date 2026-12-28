@@ -22,15 +22,57 @@ function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
   return out
 }
 
-async function registration(): Promise<ServiceWorkerRegistration> {
-  const ready = navigator.serviceWorker.ready
-  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('service worker not ready')), 10000))
-  return Promise.race([ready, timeout])
+/** The worker did not start (iPhone right after ホーム画面に追加); `detail` is for us, the person sees push.notReady. */
+export class PushNotReadyError extends Error {
+  constructor(readonly detail: string) {
+    super(`service worker not ready (${detail})`)
+  }
 }
 
+/** Resolves once this registration has a running worker. */
+function whenActive(reg: ServiceWorkerRegistration, ms: number): Promise<ServiceWorkerRegistration> {
+  return new Promise((resolve, reject) => {
+    const started = Date.now()
+    const look = () => {
+      if (reg.active) resolve(reg)
+      else if (Date.now() - started >= ms) reject(new PushNotReadyError(reg.installing ? 'installing' : reg.waiting ? 'waiting' : 'none'))
+      else setTimeout(look, 200)
+    }
+    look()
+  })
+}
+
+/**
+ * The app's own worker first has to store the whole app (80+ files) and can hang on an iPhone right after
+ * ホーム画面に追加 (owner, 2026-12-28). Push does not need those files: after a short wait, a small worker with
+ * only push-sw.js takes over, under its own scope so that it never touches the pages.
+ */
+async function registration(): Promise<ServiceWorkerRegistration> {
+  const base = import.meta.env.BASE_URL
+  const main = await navigator.serviceWorker.getRegistration(base)
+  if (main?.active) return main
+  if (main) {
+    try {
+      return await whenActive(main, 4000)
+    } catch {
+      // the small worker below
+    }
+  }
+  try {
+    return await whenActive(await navigator.serviceWorker.register(`${base}push-sw.js`, { scope: `${base}push/` }), 10000)
+  } catch (e) {
+    throw e instanceof PushNotReadyError ? e : new PushNotReadyError(e instanceof Error ? `${e.name}: ${e.message}` : String(e))
+  }
+}
+
+/** This phone's subscription, whichever worker holds it. Never waits for a worker, so the button shows at once. */
 export async function currentSubscription(): Promise<PushSubscription | null> {
   if (pushSupport() !== 'ok') return null
-  return (await registration()).pushManager.getSubscription()
+  for (const reg of await navigator.serviceWorker.getRegistrations()) {
+    const sub = await reg.pushManager.getSubscription()
+    if (sub) return sub
+  }
+  return null
 }
 
 async function save(sub: PushSubscription) {
@@ -48,8 +90,8 @@ async function save(sub: PushSubscription) {
 export async function enablePush(): Promise<boolean> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return false
-  const reg = await registration()
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) }))
+  const sub =
+    (await currentSubscription()) ?? (await (await registration()).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) }))
   await save(sub)
   return true
 }

@@ -13,6 +13,8 @@ export function UpdateBanner() {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
+    // not after window load: right after the Google login on an iPhone the worker started too late or not at all
+    immediate: true,
     onRegisteredSW(_url, registration) {
       if (!registration) return
       const check = () => {

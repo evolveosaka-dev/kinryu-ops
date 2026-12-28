@@ -303,7 +303,8 @@
     "turnedOff": "Notifications are off",
     "homeCard": "Turn on notifications to get shift cover requests right away",
     "homeInstall": "To get notifications, add the app to your home screen",
-    "later": "Later"
+    "later": "Later",
+    "notReady": "Notifications are not ready yet. Close the app (swipe it away), open it again and tap the button once more."
   },
   "fullName": {
     "title": "Register your full name",

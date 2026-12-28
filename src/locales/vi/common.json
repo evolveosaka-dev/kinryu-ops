@@ -303,7 +303,8 @@
     "turnedOff": "Đã tắt thông báo",
     "homeCard": "Bật thông báo để nhận ngay tin tìm người làm thay",
     "homeInstall": "Để nhận thông báo, hãy thêm app vào màn hình chính",
-    "later": "Để sau"
+    "later": "Để sau",
+    "notReady": "Thông báo chưa sẵn sàng. Hãy tắt hẳn app (vuốt lên), mở lại rồi bấm nút lần nữa."
   },
   "fullName": {
     "title": "Đăng ký họ tên",

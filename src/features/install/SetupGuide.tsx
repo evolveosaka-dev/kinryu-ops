@@ -9,7 +9,7 @@ import { tokyoParts } from '../../domain/time'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
 import { canPromptInstall, isInAppBrowser, isStandalone, onInstallChange, promptInstall, wasInstalled } from '../../lib/install'
-import { enablePush, testPush } from '../../lib/push'
+import { enablePush, PushNotReadyError, testPush } from '../../lib/push'
 import { unwrap } from '../../lib/queries'
 import { supabase } from '../../lib/supabase'
 import { detectPhone } from '../attachments/VideoSizeGuide'
@@ -87,7 +87,7 @@ export function SetupGuide() {
         await testPush()
       }
     } catch (e) {
-      setError(errorMessage(e))
+      setError(e instanceof PushNotReadyError ? `${t('push.notReady')} (${e.detail})` : errorMessage(e))
     } finally {
       setBusy(false)
       void refresh()

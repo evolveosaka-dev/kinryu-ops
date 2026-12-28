@@ -1,5 +1,8 @@
-// Web push, loaded into the generated service worker (vite.config.ts workbox.importScripts).
+// Web push, loaded into the generated service worker (vite.config.ts workbox.importScripts), or running alone
+// under the scope push/ when that worker is not ready (src/lib/push.ts). So: app root = folder of this script.
 // The payload comes from the Edge Function send-push: { title, body, url, tag }; url is an app route (HashRouter).
+const APP_ROOT = new URL('./', self.location.href).href
+
 self.addEventListener('push', (event) => {
   let d = {}
   try {
@@ -20,10 +23,10 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const route = (event.notification.data && event.notification.data.url) || '/'
-  const target = new URL(`#${route}`, self.registration.scope).href
+  const target = new URL(`#${route}`, APP_ROOT).href
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      const open = list.find((c) => c.url.startsWith(self.registration.scope))
+      const open = list.find((c) => c.url.startsWith(APP_ROOT))
       if (open) return open.focus().then(() => open.navigate(target)).catch(() => self.clients.openWindow(target))
       return self.clients.openWindow(target)
     }),

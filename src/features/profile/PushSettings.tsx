@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../../app/auth'
 import { useToast } from '../../components/Toast'
 import { Button, Card, ErrorBox } from '../../components/ui'
-import { disablePush, enablePush, testPush } from '../../lib/push'
+import { disablePush, enablePush, PushNotReadyError, testPush } from '../../lib/push'
 import { PhoneGuide } from '../attachments/VideoSizeGuide'
 import { usePushState } from './usePushState'
 
@@ -25,7 +25,7 @@ export function PushSettings() {
       await fn()
       if (done) toast(done)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(e instanceof PushNotReadyError ? `${t('push.notReady')} (${e.detail})` : e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
       void refresh()
