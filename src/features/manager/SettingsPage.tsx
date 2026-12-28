@@ -39,6 +39,7 @@ export function SettingsPage() {
     { to: '/manager/stock-items', icon: 'clipboard', label: t('stockItems.title'), sub: t('stockItems.sub') },
     { to: '/manager/equipment', icon: 'clipboard', label: t('equipment.title'), sub: t('equipment.sub') },
     { to: '/manager/emergency-contacts', icon: 'megaphone', label: t('emergency.title'), sub: t('emergency.sub') },
+    { to: '/manager/hq', icon: 'megaphone', label: t('hq.title'), sub: t('hq.settingsSub') },
     { to: '/manager/notify', icon: 'megaphone', label: t('notify.title'), sub: t('settings.notifySub') },
     { to: '/manager/sync', icon: 'calendar', label: t('sync.title'), sub: t('settings.syncSub') },
     { to: '/manager/system', icon: 'chart', label: t('system.title'), sub: t('system.subtitle') },

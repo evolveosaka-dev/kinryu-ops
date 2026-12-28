@@ -13,6 +13,7 @@ import { OpenShiftsHomeCard } from '../features/manager/OpenShiftsAdmin'
 import { LeadMissingCard } from '../features/lead/LeadMissingCard'
 import { MyDutyHomeCard } from '../features/lead/LeadParts'
 import { StoresNowLeads } from '../features/lead/LeadNow'
+import { HqNowCard } from '../features/hq/HqNowCard'
 import { InstallCard } from '../features/install/InstallCard'
 import { ShareAppCard } from '../features/install/ShareAppCard'
 import { ShiftNewsCard } from '../features/schedule/ShiftNews'
@@ -122,6 +123,8 @@ export function HomePage() {
           </Link>
         </div>
       </Card>
+
+      <HqNowCard />
 
       <ShareAppCard />
 

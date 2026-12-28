@@ -809,7 +809,8 @@
     "now": "Ca hiện tại",
     "next": "Ca tiếp theo",
     "phoneNote": "Điện thoại gọi vào số cửa hàng. Hãy gọi cửa hàng có trưởng ca.",
-    "callStore": "Gọi {{store}} ({{phone}})"
+    "callStore": "Gọi {{store}} ({{phone}})",
+    "navHq": "本部 trực"
   },
   "chat": {
     "title": "Liên lạc",
@@ -940,5 +941,31 @@
     "previewTitle": "Nội dung sẽ gửi",
     "note": "Sau khi đăng ký, quản lý duyệt xong thì dùng được. Không gửi cho khách hay người ngoài cửa hàng.",
     "message": "Cách bắt đầu dùng app 金龍ラーメン\n1. Mở link này: {{url}}\n2. Đăng ký bằng 「Google で続ける」 (Google) hoặc 「新規登録」 (email)\n3. Chờ quản lý duyệt (duyệt xong là dùng được)\n4. 「Thêm vào màn hình chính」 để mở bằng 1 lần chạm"
+  },
+  "hq": {
+    "title": "Liên hệ 金龍本部",
+    "now": "Người trực bây giờ",
+    "next": "Người trực tiếp theo",
+    "backup": "dự phòng",
+    "san": "{{name}}",
+    "nobody": "Không có người trực",
+    "call": "Gọi",
+    "callName": "Gọi {{name}}",
+    "ifNoAnswer": "Khi không liên lạc được",
+    "askLead": "Khi có vấn đề, hãy báo trưởng ca (責任者) trước.",
+    "askLeadSub": "Trưởng ca sẽ gọi cho 本部.",
+    "askLeadButton": "Liên hệ trưởng ca hiện tại",
+    "askPhone": "Bạn có nói chuyện được với {{name}} không?",
+    "askLine": "Bạn đã gửi LINE cho {{name}} chưa?",
+    "calledAt": "Đã gọi lúc {{time}}",
+    "sentAt": "Đã mở LINE lúc {{time}}",
+    "thenBackup": "Nếu không nghe máy, gọi người dự phòng",
+    "later": "Trả lời sau",
+    "result": {
+      "reached": "Đã nói chuyện",
+      "no_answer": "Không nghe máy",
+      "sent": "Đã gửi",
+      "not_sent": "Chưa gửi"
+    }
   }
 }

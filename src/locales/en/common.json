@@ -809,7 +809,8 @@
     "now": "Now",
     "next": "Next shift",
     "phoneNote": "Calls go to the store phone. Please call the store where the leader is.",
-    "callStore": "Call {{store}} ({{phone}})"
+    "callStore": "Call {{store}} ({{phone}})",
+    "navHq": "HQ duty"
   },
   "chat": {
     "title": "Messages",
@@ -940,5 +941,31 @@
     "previewTitle": "Text that will be sent",
     "note": "After signing up, they can use it once a manager approves. Do not send it to customers or people outside the stores.",
     "message": "How to start the Kinryu Ramen staff app\n1. Open this link: {{url}}\n2. Sign up with \"Google で続ける\" (Google) or \"新規登録\" (e-mail)\n3. Wait for a manager to approve you\n4. \"Add to Home Screen\" so you can open it with one tap"
+  },
+  "hq": {
+    "title": "金龍本部 contact",
+    "now": "On duty now",
+    "next": "Next",
+    "backup": "backup",
+    "san": "{{name}}",
+    "nobody": "Nobody is on duty",
+    "call": "Call",
+    "callName": "Call {{name}}",
+    "ifNoAnswer": "If nobody answers",
+    "askLead": "If there is a problem, contact the leader (責任者) first.",
+    "askLeadSub": "The leader calls 金龍本部.",
+    "askLeadButton": "Contact the current leader",
+    "askPhone": "Did you reach {{name}}?",
+    "askLine": "Did you send the LINE message to {{name}}?",
+    "calledAt": "Called at {{time}}",
+    "sentAt": "LINE opened at {{time}}",
+    "thenBackup": "No answer? Call the backup person",
+    "later": "Answer later",
+    "result": {
+      "reached": "Reached",
+      "no_answer": "No answer",
+      "sent": "Sent",
+      "not_sent": "Not sent"
+    }
   }
 }

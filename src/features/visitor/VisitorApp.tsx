@@ -18,12 +18,14 @@ import { RoleNow } from '../lead/LeadParts'
 // of each store (with the store's phone) and 全店舗シフト. Every other screen and table is closed to them in the database.
 
 const AllShiftsPage = lazy(async () => ({ default: (await import('../schedule/AllShiftsPage')).AllShiftsPage }))
+const HqPage = lazy(async () => ({ default: (await import('../hq/HqPage')).HqPage }))
 
 function VisitorLayout() {
   const { t } = useTranslation()
   const me = useMe()
   const items = [
     { to: '/', icon: '👔', label: t('visitor.navLeads') },
+    { to: '/hq', icon: '☎️', label: t('visitor.navHq') },
     { to: '/all-shifts', icon: '🗓️', label: t('visitor.navShifts') },
     { to: '/profile', icon: '⚙️', label: t('nav.profile') },
   ]
@@ -122,6 +124,7 @@ export function VisitorRoutes() {
     <Routes>
       <Route element={<VisitorLayout />}>
         <Route index element={<VisitorHome />} />
+        <Route path="hq" element={<HqPage />} />
         <Route path="all-shifts" element={<AllShiftsPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
