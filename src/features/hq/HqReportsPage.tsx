@@ -61,6 +61,8 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
   const messages = useHqMessages(r.id)
   const [text, setText] = useState('')
   const isHq = me.role === 'visitor'
+  // the demo account works on 🧪 reports only (hq_report_lock)
+  const readOnly = Boolean(me.is_test_account) && !r.is_test
   // a サブ責任者 may have sent somebody else's record: no link when it cannot be opened
   const record = useQuery({
     queryKey: ['hq', 'record', r.incident_id],
@@ -110,7 +112,7 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
       )}
       {r.status === 'open' &&
         (isHq ? (
-          <Button disabled={busy} onClick={() => act.mutate('confirmed')} className="min-h-14 text-lg">
+          <Button disabled={busy || readOnly} onClick={() => act.mutate('confirmed')} className="min-h-14 text-lg">
             ✅ {t('hqr.confirm')}
           </Button>
         ) : (
@@ -135,7 +137,7 @@ function Detail({ r, onClose }: { r: HqReport; onClose: () => void }) {
         )}
       </ul>
       {error && <ErrorBox message={errorMessage(error)} />}
-      {r.status === 'closed' ? (
+      {readOnly ? null : r.status === 'closed' ? (
         <Button variant="secondary" disabled={busy} onClick={() => act.mutate('reopened')}>
           🔄 {t('hqr.reopen')}
         </Button>
