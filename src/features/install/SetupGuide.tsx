@@ -54,6 +54,7 @@ export function SetupGuide() {
   const installed = useSyncExternalStore(onInstallChange, wasInstalled) || isStandalone()
   const [later, setLater] = useState(readLater)
   const [turnedOn, setTurnedOn] = useState(false)
+  const [video, setVideo] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const phones = useQuery({
@@ -97,6 +98,15 @@ export function SetupGuide() {
   return (
     <Sheet title={`🔔 ${t('setup.title')}`} onClose={close}>
       <p>{t('setup.intro')}</p>
+      {!turnedOn &&
+        (video ? (
+          // public/guide/*.mp4: not in the service worker's precache, loaded only on this tap
+          <video src={`${import.meta.env.BASE_URL}guide/${phone}.mp4`} controls autoPlay muted playsInline className="mx-auto aspect-[9/16] max-h-[70vh] rounded-2xl border border-line" />
+        ) : (
+          <Button variant="secondary" onClick={() => setVideo(true)}>
+            ▶ {t('setup.video')}
+          </Button>
+        ))}
       <Part n={1} title={t('setup.step1')} done={installed && t('setup.step1Done')}>
         {!installed &&
           (canPrompt ? (

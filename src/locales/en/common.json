@@ -1042,6 +1042,7 @@
     "testAsk": "We sent a test notification. Did it arrive?",
     "got": "Yes, it arrived (done)",
     "notGot": "It did not arrive",
-    "later": "Later (we will ask again tomorrow)"
+    "later": "Later (we will ask again tomorrow)",
+    "video": "Watch the video (45 sec)"
   }
 }

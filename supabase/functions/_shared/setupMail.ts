@@ -50,9 +50,20 @@ const TEXT: Record<string, { subject: string; hello: string; why: string; steps:
   }
 }
 
+const VIDEO: Record<string, string> = {
+  "ja": "動画（約45秒）",
+  "en": "Video (about 45 seconds)",
+  "vi": "Video hướng dẫn (khoảng 45 giây)",
+  "ne": "भिडियो (करिब ४५ सेकेन्ड)",
+  "si": "වීඩියෝව (තත්පර 45ක් පමණ)",
+  "my": "ဗီဒီယို (၄၅ စက္ကန့်ခန့်)"
+}
+
 export const SETUP_LOCALES = Object.keys(TEXT)
 
 export function setupMail(locale: string, name: string, url: string): { subject: string; text: string } {
   const t = TEXT[locale] ?? TEXT.ja!
-  return { subject: t.subject, text: [t.hello.replace('{name}', name), t.why, t.steps.replace('{url}', url), t.help, `${t.end}\n―\n金龍ラーメン専用アプリ`].join('\n\n') }
+  const base = url.split('#')[0]
+  const video = `▶ ${VIDEO[locale] ?? VIDEO.ja}\n   iPhone: ${base}guide/iphone.mp4\n   Android: ${base}guide/android.mp4`
+  return { subject: t.subject, text: [t.hello.replace('{name}', name), t.why, t.steps.replace('{url}', url), video, t.help, `${t.end}\n―\n金龍ラーメン専用アプリ`].join('\n\n') }
 }
