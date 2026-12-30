@@ -68,15 +68,17 @@ describe('visitor accounts (金龍社)', () => {
     expect(await t.as(visitor, `select id from public.chorei_records`)).toEqual([])
   })
 
-  it('a visitor reads 全店舗シフト of every store', async () => {
+  it('a visitor cannot read 全店舗シフト; staff can (2026-12-30)', async () => {
     await t.admin(
       `insert into public.shift_assignments (month, business_date, shift, roster_name, store_mark, store_id, start_min, end_min, raw)
        values (date_trunc('month', $1::date)::date, $1, 'early', 'リーダー', '①', (select id from public.stores where code = 'midosuji'), 420, 1020, 'x')`,
       [today],
     )
     const month = `${today.slice(0, 7)}-01`
-    expect(await t.as(visitor, `select roster_name from public.store_shift_month('①', $1)`, [month])).toEqual([{ roster_name: 'リーダー' }])
-    expect(await t.as(visitor, `select public.shift_month_imported($1) as ok`, [month])).toEqual([{ ok: true }])
+    expect(await t.as(visitor, `select roster_name from public.store_shift_month('①', $1)`, [month])).toEqual([])
+    expect(await t.as(visitor, `select public.shift_month_imported($1) as ok`, [month])).toEqual([{ ok: false }])
+    expect(await t.as(staff, `select roster_name from public.store_shift_month('①', $1)`, [month])).toEqual([{ roster_name: 'リーダー' }])
+    expect(await t.as(staff, `select public.shift_month_imported($1) as ok`, [month])).toEqual([{ ok: true }])
     expect(await t.as(null, `select public.shift_month_imported($1) as ok`, [month]).catch(() => 'denied')).toBe('denied')
   })
 })
@@ -106,17 +108,18 @@ describe('シフト担当', () => {
     await expect(t.as(leader, `update public.profiles set lead_phone = null where id = $1`, [leader])).rejects.toThrow(/lead_phone needed/)
   })
 
-  it('everyone sees the lead and the store they work at (the app shows that store phone)', async () => {
+  it('staff see the lead and the store they work at (the app shows that store phone)', async () => {
     const from = past
     const to = nowSlot.business_date > today ? nowSlot.business_date : today
-    const byVisitor = await leads(visitor, from, to)
-    expect(byVisitor).toHaveLength(2)
-    expect(byVisitor.every((l) => l.roster_name === 'リーダー')).toBe(true)
-    expect(byVisitor.find((l) => l.business_date === past)?.store_mark).toBeNull() // not working that shift
-    expect(await leads(staff, from, to)).toEqual(byVisitor)
+    const byStaff = await leads(staff, from, to)
+    expect(byStaff).toHaveLength(2)
+    expect(byStaff.every((l) => l.roster_name === 'リーダー')).toBe(true)
+    expect(byStaff.find((l) => l.business_date === past)?.store_mark).toBeNull() // not working that shift
+    // 金龍本部: only the shift running now, not the past one (2026-12-30)
+    expect(await leads(visitor, from, to)).toEqual(byStaff.filter((l) => l.is_now))
     await t.as(manager, `select public.set_shift_lead($1, 'early', 'リーダー')`, [today])
-    expect((await leads(visitor, today, today)).find((l) => l.shift === 'early')?.store_mark).toBe('①')
-    expect(await leads(visitor, '2026-01-01', '2026-12-31')).toEqual([]) // > 62 days
+    expect((await leads(staff, today, today)).find((l) => l.shift === 'early')?.store_mark).toBe('①')
+    expect(await leads(staff, '2026-01-01', '2026-12-31')).toEqual([]) // > 62 days
   })
 
   it('clearing a lead', async () => {
@@ -146,7 +149,7 @@ describe('責任者 / サブ責任者 (2026-12-22)', () => {
     expect((await t.admin<{ lead_role: string | null }>(`select lead_role from public.staff_roster where name = 'ボス'`))[0]!.lead_role).toBeNull()
   })
 
-  it('only managers set the lists; staff, managers and 金龍本部 read who is on duty', async () => {
+  it('only managers set the lists; staff and managers read who is on duty', async () => {
     await expect(t.as(staff, `update public.staff_roster set lead_role = 'chief' where name = 'スタッフ'`)).resolves.toBeDefined()
     expect((await t.admin<{ lead_role: string | null }>(`select lead_role from public.staff_roster where name = 'スタッフ'`))[0]?.lead_role ?? null).toBeNull()
     await expect(t.admin(`update public.staff_roster set lead_role = 'boss' where name = 'サブ'`)).rejects.toThrow()
@@ -165,8 +168,7 @@ describe('責任者 / サブ責任者 (2026-12-22)', () => {
       { roster_name: 'サブ', store_mark: '⑤', lead_role: 'sub', lead_rank: 2, start_min: 420 },
       { roster_name: 'リーダー', store_mark: '①', lead_role: 'chief', lead_rank: 1, start_min: 420 },
     ]
-    expect(await rows(visitor)).toEqual(expected) // ヒラ (no list) is not returned
-    expect(await rows(staff)).toEqual(expected)
+    expect(await rows(staff)).toEqual(expected) // ヒラ (no list) is not returned
     expect(await rows(manager)).toEqual(expected)
     expect(await rows(null).catch(() => 'denied')).toBe('denied')
   })
@@ -192,11 +194,11 @@ describe('責任者 / サブ責任者 chosen by a manager (2026-12-22)', () => {
     await expect(t.as(manager, `select public.set_lead_override($1, 'late', 'chief', '①', 'ダレ')`, [today])).rejects.toThrow(/unknown_person/)
     await t.as(manager, `select public.set_lead_override($1, 'late', 'chief', '①', 'サブ')`, [today])
     await t.as(manager, `select public.set_lead_override($1, 'late', 'sub', '⑤', null, $2)`, [today, manager])
-    const rows = await picks(visitor)
+    const rows = await picks(staff)
     expect(rows).toHaveLength(2)
     expect(rows.find((r) => r.lead_role === 'chief')).toMatchObject({ roster_name: 'サブ', store_mark: '①', start_min: 1380, end_min: 1860, profile_id: null })
     expect(rows.find((r) => r.lead_role === 'sub')).toMatchObject({ store_mark: '⑤', profile_id: manager })
-    expect(await picks(staff)).toEqual(rows)
+    expect(await picks(manager)).toEqual(rows)
   })
 
   it('a chosen person not in the shift table is called on their own phone; someone working there is not', async () => {
@@ -227,5 +229,40 @@ describe('責任者 / サブ責任者 chosen by a manager (2026-12-22)', () => {
     const accounts = await t.as<{ id: string }>(manager, `select id from public.lead_pick_accounts()`)
     expect(accounts.map((a) => a.id)).toContain(manager)
     expect(await t.as(staff, `select id from public.lead_pick_accounts()`)).toEqual([])
+  })
+})
+
+describe('金龍本部 reads only the running and the next shift (2026-12-30)', () => {
+  const at = (date: string, shift: string) =>
+    t.admin(`create or replace function public.current_slot(p_at timestamptz default now()) returns table (business_date date, shift text)
+             language sql stable set search_path = '' as $$ select date '${date}', '${shift}'::text $$`)
+  const slots = async (user: string) =>
+    (await t.as<{ s: string }>(user, `select distinct business_date::text || ' ' || shift as s from public.store_leads_between('2031-05-01', '2031-05-31') order by 1`)).map((r) => r.s)
+
+  beforeAll(async () => {
+    await t.admin(`update public.staff_roster set lead_role = 'chief', lead_rank = 1 where name = 'リーダー'`)
+    await t.admin(
+      `insert into public.shift_assignments (month, business_date, shift, roster_name, store_mark, store_id, start_min, end_min, raw)
+       select '2031-05-01', d::date, x.shift, 'リーダー', '①', (select id from public.stores where code = 'midosuji'), x.a, x.b, 'x'
+         from generate_series(date '2031-05-10', date '2031-05-13', interval '1 day') d, (values ('early', 420, 1020), ('middle', 1020, 1380), ('late', 1380, 1860)) x (shift, a, b)`,
+    )
+  })
+
+  it.each([
+    ['early', ['2031-05-11 early', '2031-05-11 middle']],
+    ['middle', ['2031-05-11 late', '2031-05-11 middle']],
+    ['late', ['2031-05-11 late', '2031-05-12 early']],
+  ])('while %s runs', async (shift, expected) => {
+    await at('2031-05-11', shift)
+    expect(await slots(visitor)).toEqual(expected)
+    expect(await slots(staff)).toHaveLength(12)
+    expect(await slots(manager)).toHaveLength(12)
+  })
+
+  it('cannot call the helper or read the tables directly', async () => {
+    await expect(t.as(visitor, `select public.is_now_or_next_slot('2031-05-11', 'late')`)).rejects.toThrow(/permission denied/)
+    expect(await t.as(visitor, `select id from public.shift_assignments`)).toEqual([])
+    expect(await t.as(visitor, `select name from public.staff_roster`)).toEqual([])
+    expect(await t.as(visitor, `select * from public.store_shift_month('①', '2031-05-01')`)).toEqual([])
   })
 })

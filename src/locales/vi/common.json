@@ -93,8 +93,8 @@
     "body3": "Dữ liệu chỉ dùng trong công ty và không bị xóa.",
     "accept": "Tôi đã hiểu",
     "updated": "Nội dung thông báo đã thay đổi. Vui lòng đọc lại.",
-    "body4": "Tuy nhiên, lịch làm việc (tên, giờ) và tên trưởng ca (責任者), phó ca (サブ責任者) cũng được nhân viên 金龍本部 – công ty vận hành cửa hàng – xem được (điện thoại gọi vào số của cửa hàng). Họ không xem được biên bản 朝礼・巡回 hay lý do nghỉ.",
-    "visitor1": "Trong ứng dụng này, bạn có thể xem lịch làm việc của hai cửa hàng và tên trưởng ca (責任者), phó ca (サブ責任者) của từng ca.",
+    "body4": "Tuy nhiên, tên và giờ làm của trưởng ca (責任者), phó ca (サブ責任者) trong ca hiện tại và ca tiếp theo cũng được nhân viên 金龍本部 – công ty vận hành cửa hàng – xem được (điện thoại gọi vào số của cửa hàng). Họ không xem được lịch làm việc trong tháng, biên bản 朝礼・巡回 hay lý do nghỉ.",
+    "visitor1": "Trong ứng dụng này, bạn có thể xem tên trưởng ca (責任者), phó ca (サブ責任者) của ca hiện tại và ca tiếp theo.",
     "visitor2": "Chỉ dùng tên nhân viên cho việc liên lạc công việc của cửa hàng, không chuyển cho người khác. Khi liên lạc, hãy gọi số điện thoại cửa hàng được hiển thị."
   },
   "home": {
@@ -806,7 +806,6 @@
   "visitor": {
     "role": "金龍本部",
     "navLeads": "Trưởng ca",
-    "navShifts": "Lịch các cửa hàng",
     "title": "Trưởng ca・phó ca",
     "subtitle": "Một trưởng ca (責任者) phụ trách cả hai cửa hàng. Cửa hàng còn lại do phó ca (サブ責任者) điều hành.",
     "now": "Ca hiện tại",

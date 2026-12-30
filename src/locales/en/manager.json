@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 account: sees only 全店舗シフト and the leader / sub-leader of each shift (calls go to the store phone)."
+    "visitorNote": "金龍本部 account: sees only the leader / sub-leader of the current and the next shift (calls go to the store phone). It cannot see staff schedules."
   },
   "sync": {
     "tab": "Spreadsheet",

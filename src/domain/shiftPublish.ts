@@ -1,4 +1,4 @@
-// The shift table of month M is shown to staff and 金龍本部 from the 25th of month M-1 (owner, 2026-12-22);
+// The shift table of month M is shown to staff from the 25th of month M-1 (owner, 2026-12-22);
 // managers see it at once. The database decides (shift_visible, migration 20261222000003); this is for the texts.
 export const PUBLISH_DAY = 25
 

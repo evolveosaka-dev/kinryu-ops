@@ -18,9 +18,9 @@ import { useStoreLeads } from '../lead/data'
 import { RoleNow } from '../lead/LeadParts'
 
 // 金龍本部 accounts (role / status visitor, 2026-12-06; renamed 2026-12-22): 責任者 (both stores) / サブ責任者
-// of each store (with the store's phone) and 全店舗シフト. Every other screen and table is closed to them in the database.
+// of each store now and in the next shift (with the store's phone). The shift table is closed to them (owner,
+// 2026-12-30: no staff schedule of the month). Every other screen and table is closed to them in the database.
 
-const AllShiftsPage = lazy(async () => ({ default: (await import('../schedule/AllShiftsPage')).AllShiftsPage }))
 const HqPage = lazy(async () => ({ default: (await import('../hq/HqPage')).HqPage }))
 const HqReportsPage = lazy(async () => ({ default: (await import('../hq/HqReportsPage')).HqReportsPage }))
 
@@ -36,7 +36,6 @@ function VisitorLayout() {
     { to: '/', icon: '👔', label: t('visitor.navLeads') },
     { to: '/hq-reports', icon: '📨', label: t('visitor.navReports'), badge: waiting },
     { to: '/hq', icon: '☎️', label: t('visitor.navHq') },
-    { to: '/all-shifts', icon: '🗓️', label: t('visitor.navShifts') },
     { to: '/profile', icon: '⚙️', label: t('nav.profile') },
   ]
   return (
@@ -144,7 +143,6 @@ export function VisitorRoutes() {
         <Route index element={<VisitorHome />} />
         <Route path="hq-reports" element={<HqReportsPage />} />
         <Route path="hq" element={<HqPage />} />
-        <Route path="all-shifts" element={<AllShiftsPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

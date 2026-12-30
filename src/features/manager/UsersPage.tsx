@@ -21,7 +21,7 @@ type Patch = Partial<Pick<Profile, 'role' | 'can_patrol' | 'can_lead_shift' | 's
 
 /** テスト管理者 = role manager + is_test_account (+ keep_test_data); only a システム管理者 gives it or admin */
 type RoleChoice = Role | 'test_manager'
-// visitor = 金龍本部 (2026-12-06, renamed 2026-12-22): sees only 全店舗シフト, シフト担当 and 責任者 / サブ責任者
+// visitor = 金龍本部 (2026-12-06, renamed 2026-12-22): sees only the 責任者 / サブ責任者 of this and the next shift (no shift table since 2026-12-30)
 const ROLES: RoleChoice[] = ['staff', 'manager', 'test_manager', 'admin', 'visitor']
 const ADMIN_ONLY = new Set<RoleChoice>(['test_manager', 'admin'])
 const STATUSES: ProfileStatus[] = ['pending', 'active', 'visitor', 'inactive', 'rejected']

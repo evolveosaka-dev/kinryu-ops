@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "Tài khoản 金龍本部: chỉ xem 全店舗シフト và trưởng ca・phó ca của từng ca (gọi vào số cửa hàng)."
+    "visitorNote": "Tài khoản 金龍本部: chỉ xem trưởng ca・phó ca của ca hiện tại và ca tiếp theo (gọi vào số cửa hàng). Không xem được lịch làm việc của nhân viên."
   },
   "sync": {
     "tab": "Bảng tính",

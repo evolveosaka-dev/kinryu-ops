@@ -43,7 +43,7 @@ describe('the next month is shown to staff on the 25th', () => {
     coworkers: await count(who, `public.shift_coworkers('2031-01-05', 'early')`),
   })
 
-  it('hides it from staff and 金龍本部 on the 24th, not from managers', async () => {
+  it('hides it from staff on the 24th, not from managers', async () => {
     await today('2030-12-24')
     expect(await reads(kita)).toEqual({ own: 0, store: 0, imported: false, leads: 0, coworkers: 0 })
     expect(await reads(guest)).toEqual({ own: 0, store: 0, imported: false, leads: 0, coworkers: 0 })
@@ -57,7 +57,8 @@ describe('the next month is shown to staff on the 25th', () => {
   it('shows it from the 25th; earlier corrections are no news', async () => {
     await today('2030-12-25')
     expect(await reads(kita)).toEqual({ own: 2, store: 3, imported: true, leads: 2, coworkers: 1 })
-    expect(await reads(guest)).toMatchObject({ own: 0, store: 3, imported: true, leads: 2 })
+    // 金龍本部 never reads the shift table (2026-12-30)
+    expect(await reads(guest)).toEqual({ own: 0, store: 0, imported: false, leads: 0, coworkers: 0 })
     expect(await count(kita, `public.my_shift_changes(7)`)).toBe(0)
   })
 })

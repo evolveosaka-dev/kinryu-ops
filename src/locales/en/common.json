@@ -93,8 +93,8 @@
     "body3": "Records are used only inside the company and are not deleted.",
     "accept": "I understand",
     "updated": "This notice has changed. Please read it again.",
-    "body4": "However, the work schedule (names and times) and the names of the leaders (責任者) and sub-leaders (サブ責任者) can also be seen by the staff of 金龍本部, the company that runs the stores (calls go to the store phone). They cannot see 朝礼 / patrol records or reasons for absence.",
-    "visitor1": "In this app you can see the work schedule of both stores and the names of the leader (責任者) and sub-leader (サブ責任者) of each shift.",
+    "body4": "However, the names and working hours of the leaders (責任者) and sub-leaders (サブ責任者) of the current and the next shift can also be seen by the staff of 金龍本部, the company that runs the stores (calls go to the store phone). They cannot see the monthly work schedule, 朝礼 / patrol records or reasons for absence.",
+    "visitor1": "In this app you can see the names of the leader (責任者) and sub-leader (サブ責任者) of the current and the next shift.",
     "visitor2": "Use staff names only for store business and do not pass them on. Please call the store phone number shown."
   },
   "home": {
@@ -806,7 +806,6 @@
   "visitor": {
     "role": "金龍本部",
     "navLeads": "Leaders",
-    "navShifts": "All shifts",
     "title": "Leaders (責任者・サブ責任者)",
     "subtitle": "One leader (責任者) covers both stores. The other store is run by a sub-leader (サブ責任者).",
     "now": "Now",

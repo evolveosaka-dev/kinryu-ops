@@ -44,7 +44,7 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 खाता: 全店舗シフト र प्रत्येक सिफ्टका जिम्मेवार / सहायक मात्र हेर्न सक्छ (फोन पसलको नम्बरमा)।"
+    "visitorNote": "金龍本部 खाता: अहिलेको र अर्को सिफ्टका जिम्मेवार / सहायक मात्र हेर्न सक्छ (फोन पसलको नम्बरमा)। कर्मचारीको कामको तालिका हेर्न सक्दैन।"
   },
   "sync": {
     "tab": "स्प्रेडसिट",
