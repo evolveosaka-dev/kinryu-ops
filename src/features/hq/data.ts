@@ -42,6 +42,8 @@ export interface HqDay {
   business_date: string
   cells: Record<string, string | null>
   note: string | null
+  /** 🧪 filled in as an example, not decided by 金龍本部 yet */
+  is_sample: boolean
   changed_by: string | null
   updated_at: string
 }
@@ -95,13 +97,13 @@ export const useHqBands = () =>
     queryFn: async () => unwrap<(HqBand & { id: string })[]>(await supabase.from('hq_duty_bands').select('id, start_min, end_min, days').order('start_min')),
   })
 
-export const useHqWeek = (from: string, to: string) =>
+export const useHqPlan = (from: string, to: string) =>
   useQuery({
-    queryKey: ['hq', 'week', from],
+    queryKey: ['hq', 'plan', from, to],
     queryFn: async () => {
       const [cells, days] = await Promise.all([
         supabase.rpc('hq_schedule', { p_from: from, p_to: to }),
-        supabase.from('hq_duty_days').select('business_date, cells, note, changed_by, updated_at').gte('business_date', from).lte('business_date', to),
+        supabase.from('hq_duty_days').select('business_date, cells, note, is_sample, changed_by, updated_at').gte('business_date', from).lte('business_date', to),
       ])
       return { cells: unwrap<HqCell[]>(cells), days: unwrap<HqDay[]>(days) }
     },

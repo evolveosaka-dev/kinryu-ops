@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bandsOverlap, minToTime, mondayOf, timesToBand } from './hqDuty'
+import { backToBack, bandsOverlap, dutyGaps, dutyTotals, minToTime, mondayOf, monthRange, timesToBand, type DutyCell } from './hqDuty'
 
 describe('hqDuty', () => {
   it('converts times, an end before the start is on the next day', () => {
@@ -17,5 +17,27 @@ describe('hqDuty', () => {
   it('weeks start on Monday', () => {
     expect(mondayOf('2026-12-28')).toBe('2026-12-28')
     expect(mondayOf('2027-01-03')).toBe('2026-12-28')
+  })
+  const cell = (business_date: string, start_min: number, end_min: number, contact_id: string | null): DutyCell => ({ business_date, band_id: String(start_min), start_min, end_min, contact_id })
+  it('lists the times without a person until they are over, also after midnight', () => {
+    const cells = [cell('2027-01-04', 1380, 1920, null), cell('2027-01-05', 480, 1020, null), cell('2027-01-05', 1020, 1380, 'a')]
+    expect(dutyGaps(cells, { date: '2027-01-05', min: 479 })).toHaveLength(2)
+    expect(dutyGaps(cells, { date: '2027-01-05', min: 480 })).toEqual([cells[1]])
+    expect(dutyGaps(cells, { date: '2027-01-05', min: 1020 })).toEqual([])
+  })
+  it('counts times and minutes per person', () => {
+    expect(dutyTotals([cell('2027-01-04', 480, 1020, 'a'), cell('2027-01-05', 1380, 1920, 'a'), cell('2027-01-05', 0, 60, null)])).toEqual(new Map([['a', { count: 2, min: 1080 }]]))
+  })
+  it('finds duties without a rest in between, also across midnight', () => {
+    const night = cell('2027-01-04', 1380, 1920, 'a')
+    const cells = [night, cell('2027-01-05', 1020, 1380, 'a')]
+    expect(backToBack(cells, cell('2027-01-05', 480, 1020, null), 'a')).toEqual(cells)
+    expect(backToBack(cells, cell('2027-01-05', 480, 1020, null), 'b')).toEqual([])
+    expect(backToBack(cells, cell('2027-01-06', 480, 1020, null), 'a')).toEqual([])
+  })
+  it('month ranges cross the year', () => {
+    expect(monthRange('2026-12-30')).toEqual({ from: '2026-12-01', to: '2026-12-31' })
+    expect(monthRange('2026-12-30', 1)).toEqual({ from: '2027-01-01', to: '2027-01-31' })
+    expect(monthRange('2027-01-31', 1)).toEqual({ from: '2027-02-01', to: '2027-02-28' })
   })
 })
