@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import i18n, { isLocale } from '../i18n'
+import { setBadge } from '../lib/appBadge'
 import { unwrap } from '../lib/queries'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
@@ -42,7 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       if (event === 'PASSWORD_RECOVERY') setRecovery(true)
-      if (event === 'SIGNED_OUT') queryClient.clear()
+      if (event === 'SIGNED_OUT') {
+        queryClient.clear()
+        void setBadge(0)
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [queryClient])

@@ -6,6 +6,7 @@ import { Card, ErrorBox, PageTitle, Spinner } from '../../components/ui'
 import { leadSlotAt, nextLeadSlot, telHref, type LeadSlot } from '../../domain/shiftLead'
 import { STORE_BY_MARK } from '../../domain/schedule'
 import { LEAD_STORES, minuteNow, SHIFT_WINDOW, shiftDuty, STORE_PHONE, type StoreLeadRow, type StoreSeg } from '../../domain/storeLeads'
+import { useAppBadge } from '../../lib/appBadge'
 import { cx } from '../../lib/cx'
 import { errorMessage } from '../../lib/format'
 import { syncPush } from '../../lib/push'
@@ -27,7 +28,9 @@ const HqReportsPage = lazy(async () => ({ default: (await import('../hq/HqReport
 function VisitorLayout() {
   const { t } = useTranslation()
   const me = useMe()
-  const waiting = (useHqReports().data ?? []).filter((r) => r.status === 'open' && !r.to_role).length
+  const reports = useHqReports().data
+  const waiting = (reports ?? []).filter((r) => r.status === 'open' && !r.to_role).length
+  useAppBadge(reports && waiting)
   // keep this phone saved for notifications (failures only mean no notifications)
   useEffect(() => {
     syncPush().catch(() => undefined)

@@ -1611,6 +1611,7 @@
     "cancelledToast": "Đã hủy.",
     "none": "Không có ngày nào thiếu người.",
     "homeCard": "Có {{n}} đơn ứng tuyển ca thiếu người chờ duyệt",
+    "todo": "Đăng ký vào ngày thiếu người (chờ duyệt)",
     "excelDone": "Đã ghi vào Excel",
     "excelWaiting": "Đang ghi vào Excel (1–2 phút)",
     "excelBusy": "File Excel đang có người mở. App sẽ tự ghi khi file được đóng",

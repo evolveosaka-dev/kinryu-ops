@@ -43,9 +43,13 @@ export function useOpenShifts(enabled = true) {
   })
 }
 
-export function useOpenShiftsAdmin() {
+/** 応募 no manager has decided yet */
+export const waitingApplications = (list: OpenShiftAdmin[]) => list.reduce((n, o) => n + o.applications.filter((x) => x.status === 'applied').length, 0)
+
+export function useOpenShiftsAdmin(enabled = true) {
   return useQuery({
     queryKey: ['open_shifts', 'admin'],
+    enabled,
     refetchInterval: 60_000,
     queryFn: async () => unwrap<OpenShiftAdmin[]>(await supabase.rpc('open_shift_admin')),
   })

@@ -1611,6 +1611,7 @@
     "cancelledToast": "取り消しました。",
     "none": "足りない日はありません。",
     "homeCard": "足りない日への応募が{{n}}件あります（承認待ち）",
+    "todo": "足りない日への応募（承認待ち）",
     "excelDone": "Excelに反映しました",
     "excelWaiting": "Excelに反映しています（1〜2分）",
     "excelBusy": "Excelが使用中です。閉じられたら自動で反映します",

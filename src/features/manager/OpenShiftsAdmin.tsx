@@ -12,7 +12,7 @@ import { supabase } from '../../lib/supabase'
 import { ShiftChip, StoreLabel, TimeRange } from '../schedule/parts'
 import { useDayLabel } from '../schedule/style'
 import { useProblemText } from '../shift/changeData'
-import { useOpenShiftsAdmin, useRefreshOpenShifts, type OpenShiftAdmin } from '../shift/openShiftData'
+import { useOpenShiftsAdmin, waitingApplications, useRefreshOpenShifts, type OpenShiftAdmin } from '../shift/openShiftData'
 
 type Act = { rpc: 'decide_open_shift' | 'cancel_open_shift' | 'close_open_shift'; args: Record<string, unknown>; done: string }
 
@@ -133,7 +133,7 @@ export function OpenShiftsAdmin() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{t('open.help')}</p>
-      <p className="font-bold">{t('open.summary', { free: all.reduce((n, o) => n + o.free, 0), waiting: waiting.reduce((n, o) => n + o.applications.filter((x) => x.status === 'applied').length, 0) })}</p>
+      <p className="font-bold">{t('open.summary', { free: all.reduce((n, o) => n + o.free, 0), waiting: waitingApplications(all) })}</p>
       {waiting.length > 0 && (
         <label className="flex min-h-10 items-center gap-2 font-bold">
           <input type="checkbox" className="size-5" checked={waitingOnly} onChange={(e) => setWaitingOnly(e.target.checked)} />
@@ -157,7 +157,7 @@ export function OpenShiftsAdmin() {
 export function OpenShiftsHomeCard() {
   const { t } = useTranslation('manager')
   const list = useOpenShiftsAdmin()
-  const n = (list.data ?? []).reduce((sum, o) => sum + o.applications.filter((x) => x.status === 'applied').length, 0)
+  const n = waitingApplications(list.data ?? [])
   if (!n) return null
   return (
     <Link to="/manager/attendance?tab=open" className="flex items-center gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-3 font-bold text-amber-950">

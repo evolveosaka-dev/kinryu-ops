@@ -1611,6 +1611,7 @@
     "cancelledToast": "Cancelled.",
     "none": "No days are short of people.",
     "homeCard": "{{n}} application(s) for open days waiting",
+    "todo": "Applications for open shifts (waiting)",
     "excelDone": "Written to Excel",
     "excelWaiting": "Writing to Excel (1–2 minutes)",
     "excelBusy": "The Excel file is in use. It will be written when it is closed",

@@ -19,6 +19,7 @@ import { ChoreiSlotSheets, DrillSheet, TapStat } from './drill'
 import { avgHow, score25Line, useDrill } from './drillState'
 import { VISA_LIMIT_MIN, visaRuns } from '../../domain/shiftChange'
 import { useChanges, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
+import { useOpenShiftsAdmin, waitingApplications } from '../shift/openShiftData'
 import { startAt } from '../../domain/schedule'
 import { today, useIncidents, useIssueStatus, usePeople, useRecords, useSystemStatus, weekOf, type AdminPatrol } from './data'
 import { URGENT_INCIDENTS } from '../../domain/incident'
@@ -112,6 +113,7 @@ export function DashboardPage() {
   const sysProblems = system.data ? systemProblems(system.data, now) : []
   const changes = useChanges(addDays(day, -1), addDays(day, 60))
   const pendingChanges = (changes.data ?? []).filter((c) => c.status === 'open')
+  const applications = waitingApplications(useOpenShiftsAdmin().data ?? [])
   const urgentChanges = pendingChanges.filter((c) => startAt(c).getTime() - now.getTime() < 12 * 3600_000)
   const [visaOpen, setVisaOpen] = useState(false)
   // シフト表の変更 (Office 365 / app imports of the last 7 days) and a failed automatic import
@@ -273,6 +275,16 @@ export function DashboardPage() {
                   {urgentChanges.length > 0 && <span className="text-xs">（{t('dashboard.pendingSoon', { n: urgentChanges.length })}）</span>}
                 </span>
                 <span>{pendingChanges.length} ›</span>
+              </Link>
+            </li>
+          )}
+          {applications > 0 && (
+            <li>
+              <Link to="/manager/attendance?tab=open" className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 font-semibold text-amber-900">
+                <span className="flex items-center gap-2">
+                  <Dot tone="amber" /> {t('open.todo')}
+                </span>
+                <span>{applications} ›</span>
               </Link>
             </li>
           )}
