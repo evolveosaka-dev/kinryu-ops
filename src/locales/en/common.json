@@ -64,13 +64,26 @@
     "noAccount": "First time? Sign up",
     "forgot": "Forgot password",
     "resetTitle": "Reset password",
-    "sendReset": "Send reset email",
-    "resetSent": "Email sent. Please open the link in the email.",
+    "sendReset": "Email me a code",
     "checkEmail": "We sent a confirmation email. Open the link in it, then log in.",
     "newPassword": "New password",
     "updatePassword": "Change password",
     "passwordUpdated": "Your password was changed.",
-    "invalid": "Wrong email or password."
+    "invalid": "Wrong email or password.",
+    "showPassword": "Show password",
+    "samePassword": "This is your current password. Please choose a different one.",
+    "weakPassword": "This password is too easy. Please choose a different one.",
+    "forgotGoogle": "Signed up with Google? You can also create a password for this app here (your Google password does not change). If you cannot open your email, contact a manager.",
+    "codeSent": "We sent a code to {{email}}. Keep this app open and check your email.",
+    "code": "Code in the email",
+    "codeHint": "If it does not arrive, check your spam folder too.",
+    "codeNext": "Next",
+    "codeBad": "The code is wrong or has expired. Enter the code from the newest email.",
+    "resend": "Send the code again",
+    "resendWait": "Send again (in {{s}} s)",
+    "otherEmail": "Change the email address",
+    "tooMany": "Too many emails were sent. Please wait a while and try again.",
+    "backToLogin": "Back to log in"
   },
   "pending": {
     "title": "Waiting for approval",
@@ -192,7 +205,13 @@
     "title": "Settings",
     "saved": "Saved",
     "role": "Role",
-    "patroller": "Patrol member"
+    "patroller": "Patrol member",
+    "password": {
+      "title": "App password",
+      "note": "With a password you can log in with {{email}} even if you can no longer use Google.",
+      "signOut": "After saving, you need to log in again on your other phones and browsers.",
+      "set": "Set or change password"
+    }
   },
   "attach": {
     "title": "Photos & video",

@@ -13,6 +13,7 @@ import { formatShortDate } from '../../domain/time'
 import { VISA_LIMIT_MIN, visaRuns, type Visa } from '../../domain/shiftChange'
 import { cx } from '../../lib/cx'
 import { useStaffLimits, useVisaWeekMode, useVisaWindows } from '../shift/changeData'
+import { LoginEmailBox } from './LoginEmailBox'
 import { ManagerTabs } from './ManagerTabs'
 import { LeadRoleControl, useLeadEntries, type LeadEntry } from '../lead/LeadRoleControl'
 import { VisaModeCard } from './VisaModeCard'
@@ -86,10 +87,11 @@ function VisaBox({ rosterName, visa, runs }: { rosterName: string | null; visa: 
   )
 }
 
-function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs, leadEntry }: {
+function UserRow({ user, onSave, isSelf, nameOf, rosterNames, takenNames, visa, runs, leadEntry }: {
   user: Profile
   onSave: (p: Patch) => void
   isSelf: boolean
+  nameOf: (id: string | null) => string
   rosterNames: string[]
   /** the 名簿 row of the saved shift-table name (責任者 / サブ責任者) */
   leadEntry: LeadEntry | undefined
@@ -188,6 +190,9 @@ function UserRow({ user, onSave, isSelf, rosterNames, takenNames, visa, runs, le
         <p className="rounded-lg bg-amber-50 p-2 text-xs font-bold text-amber-900">⚠ {t('users.testRoster')}</p>
       )}
       <VisaBox rosterName={user.roster_name} visa={visa} runs={runs} />
+      {!isSelf && !user.is_test_account && user.status !== 'inactive' && user.status !== 'rejected' && (isAdmin || (user.role !== 'manager' && user.role !== 'admin')) && (
+        <LoginEmailBox user={user} nameOf={nameOf} />
+      )}
       {rejecting && (
         <div className="flex flex-col gap-2 rounded-lg bg-red-50 p-2">
           <p className="text-sm">{t('users.rejectConfirm')}</p>
@@ -262,6 +267,7 @@ export function UsersPage() {
   if (users.isLoading) return <Spinner />
   if (users.error) return <ErrorBox message={errorMessage(users.error)} />
 
+  const nameOf = (id: string | null) => users.data?.find((u) => u.id === id)?.display_name ?? '—'
   const takenNames = new Set((users.data ?? []).flatMap((u) => (u.roster_name ? [u.roster_name] : [])))
   const visaOf = new Map((limits.data ?? []).map((l) => [l.roster_name, l.visa]))
   const runs = visaRuns(windows.data ?? [], VISA_LIMIT_MIN, visaMode)
@@ -286,6 +292,7 @@ export function UsersPage() {
                   key={u.id}
                   user={u}
                   isSelf={u.id === me.id}
+                  nameOf={nameOf}
                   rosterNames={roster.data ?? []}
                   takenNames={takenNames}
                   visa={(u.roster_name && visaOf.get(u.roster_name)) || null}

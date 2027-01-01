@@ -6,6 +6,7 @@ import { useToast } from '../../components/Toast'
 import { Button, Card, ErrorBox, TextInput, PageTitle } from '../../components/ui'
 import type { Locale } from '../../domain/types'
 import { supabase } from '../../lib/supabase'
+import { PasswordCard } from './PasswordCard'
 import { PushSettings } from './PushSettings'
 
 export function ProfilePage() {
@@ -33,6 +34,7 @@ export function ProfilePage() {
         </Button>
       </Card>
       <PushSettings />
+      <PasswordCard />
       <Card className="flex flex-col gap-2">
         <LanguageSelect onChange={(locale) => update({ locale })} />
       </Card>

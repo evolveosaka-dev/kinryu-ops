@@ -64,13 +64,26 @@
     "noAccount": "Lần đầu? Đăng ký tại đây",
     "forgot": "Quên mật khẩu",
     "resetTitle": "Đặt lại mật khẩu",
-    "sendReset": "Gửi email đặt lại",
-    "resetSent": "Đã gửi email. Hãy mở đường link trong email.",
+    "sendReset": "Gửi mã số qua email",
     "checkEmail": "Đã gửi email xác nhận. Hãy mở đường link trong email rồi đăng nhập.",
     "newPassword": "Mật khẩu mới",
     "updatePassword": "Đổi mật khẩu",
     "passwordUpdated": "Đã đổi mật khẩu.",
-    "invalid": "Email hoặc mật khẩu không đúng."
+    "invalid": "Email hoặc mật khẩu không đúng.",
+    "showPassword": "Hiện mật khẩu",
+    "samePassword": "Đây là mật khẩu đang dùng. Hãy chọn mật khẩu khác.",
+    "weakPassword": "Mật khẩu này quá dễ đoán. Hãy chọn mật khẩu khác.",
+    "forgotGoogle": "Người đăng ký bằng Google cũng tạo được mật khẩu riêng cho app này ở đây (mật khẩu Google không thay đổi). Nếu không mở được email, hãy liên hệ quản lý.",
+    "codeSent": "Đã gửi mã số đến {{email}}. Đừng đóng app này, hãy mở email để xem mã.",
+    "code": "Mã số trong email",
+    "codeHint": "Nếu không thấy email, hãy xem cả mục thư rác.",
+    "codeNext": "Tiếp tục",
+    "codeBad": "Mã số sai hoặc đã hết hạn. Hãy nhập mã trong email mới nhất.",
+    "resend": "Gửi lại mã số",
+    "resendWait": "Gửi lại (còn {{s}} giây)",
+    "otherEmail": "Sửa địa chỉ email",
+    "tooMany": "Đã gửi quá nhiều lần. Hãy chờ một lúc rồi thử lại.",
+    "backToLogin": "Quay lại đăng nhập"
   },
   "pending": {
     "title": "Đang chờ duyệt",
@@ -192,7 +205,13 @@
     "title": "Cài đặt",
     "saved": "Đã lưu",
     "role": "Quyền",
-    "patroller": "Thành viên tuần tra"
+    "patroller": "Thành viên tuần tra",
+    "password": {
+      "title": "Mật khẩu của app",
+      "note": "Khi đã đặt mật khẩu, bạn vẫn đăng nhập được bằng {{email}} và mật khẩu này dù không dùng được Google nữa.",
+      "signOut": "Sau khi lưu, các điện thoại và trình duyệt khác phải đăng nhập lại.",
+      "set": "Đặt hoặc đổi mật khẩu"
+    }
   },
   "attach": {
     "title": "Ảnh & video",

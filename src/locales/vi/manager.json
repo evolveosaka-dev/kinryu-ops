@@ -44,7 +44,28 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "Tài khoản 金龍本部: chỉ xem trưởng ca・phó ca của ca hiện tại và ca tiếp theo (gọi vào số cửa hàng). Không xem được lịch làm việc của nhân viên."
+    "visitorNote": "Tài khoản 金龍本部: chỉ xem trưởng ca・phó ca của ca hiện tại và ca tiếp theo (gọi vào số cửa hàng). Không xem được lịch làm việc của nhân viên.",
+    "loginEmail": {
+      "open": "Đổi email đăng nhập",
+      "note": "Dành cho người không dùng được email hoặc tài khoản Google cũ. Ca làm và các ghi chép vẫn giữ nguyên. Google và mật khẩu cũ sẽ không đăng nhập được nữa, mọi thiết bị đều bị đăng xuất.",
+      "new": "Email mới",
+      "confirm": "Tôi đã xác nhận trực tiếp với người này (hoặc qua số điện thoại đã biết) và đã cùng kiểm tra địa chỉ email.",
+      "submit": "Đổi sang email này",
+      "done": "Đã đổi sang {{email}}",
+      "tell": "Hãy báo cho người đó:",
+      "step1": "Ở màn hình đăng nhập, bấm “Quên mật khẩu”",
+      "step2": "Nhập email mới, rồi nhập mã số nhận được",
+      "step3": "Đặt mật khẩu mới (và bật lại thông báo)",
+      "history": "Lịch sử thay đổi",
+      "error": {
+        "forbidden": "Không thể đổi tài khoản này.",
+        "admin_only": "Chỉ quản trị viên hệ thống mới đổi được email của quản lý.",
+        "not_found": "Không tìm thấy người dùng.",
+        "bad_email": "Hãy kiểm tra lại địa chỉ email.",
+        "same_email": "Đây là email đang dùng.",
+        "email_taken": "Email này đang được tài khoản khác dùng. Hãy kiểm tra xem người này đã đăng ký lại chưa."
+      }
+    }
   },
   "sync": {
     "tab": "Bảng tính",

@@ -44,7 +44,28 @@
     "leadPhone": "Shift leader phone number",
     "leadPhoneEmpty": "none",
     "leadPhoneBad": "Please check the phone number",
-    "visitorNote": "金龍本部 account: sees only the leader / sub-leader of the current and the next shift (calls go to the store phone). It cannot see staff schedules."
+    "visitorNote": "金龍本部 account: sees only the leader / sub-leader of the current and the next shift (calls go to the store phone). It cannot see staff schedules.",
+    "loginEmail": {
+      "open": "Change login email",
+      "note": "For people who can no longer use their email or Google account. Shifts and records stay. The old Google login and password stop working, and the person is logged out on all devices.",
+      "new": "New email address",
+      "confirm": "I confirmed this with the person directly (or by a phone number I know), and we checked the address together.",
+      "submit": "Change to this address",
+      "done": "Changed to {{email}}",
+      "tell": "Please tell the person:",
+      "step1": "On the login screen, tap “Forgot password”",
+      "step2": "Enter the new email address, then the code that arrives",
+      "step3": "Set a new password (and turn notifications on again)",
+      "history": "Change history",
+      "error": {
+        "forbidden": "This account cannot be changed.",
+        "admin_only": "Only a system admin can change a manager’s address.",
+        "not_found": "User not found.",
+        "bad_email": "Please check the email address.",
+        "same_email": "This is the current email address.",
+        "email_taken": "Another account already uses this address. Check whether the person signed up again."
+      }
+    }
   },
   "sync": {
     "tab": "Spreadsheet",
